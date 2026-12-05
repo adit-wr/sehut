@@ -70,6 +70,8 @@ interface Ringkasan {
   totalProtein: number;
   rataKaloriPerHariTercatat: number;
   rataProteinPerHariTercatat: number;
+  rataOlahragaPerHariTercatat: number;
+  totalTidurMenit: number;
   rataKalori: number;
   totalOlahragaMenit: number;
   totalSesiOlahraga: number;
@@ -117,6 +119,7 @@ export function DashboardClient({ name }: { name: string }) {
   const [bulan, setBulan] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -127,6 +130,7 @@ export function DashboardClient({ name }: { name: string }) {
       .then((json) => {
         if (json.error) throw new Error(json.error);
         if (!active) return;
+        setError("");
         setData(json);
         if (!bulan && json.period?.mode === "month") setBulan(json.period.start.slice(0, 7));
       })
@@ -135,12 +139,29 @@ export function DashboardClient({ name }: { name: string }) {
           setError(err instanceof Error ? err.message : "Gagal memuat dashboard");
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       });
     return () => {
       active = false;
     };
   }, [mode, bulan]);
+
+  function pilihMode(next: "7" | "30") {
+    if (next === mode) return;
+    setRefreshing(true);
+    setMode(next);
+  }
+
+  function pilihBulan(next: string) {
+    if (!next) return;
+    if (next === bulan && mode === "month") return;
+    setRefreshing(true);
+    setBulan(next);
+    setMode("month");
+  }
 
   if (loading) {
     return <LoadingState />;
@@ -258,7 +279,8 @@ export function DashboardClient({ name }: { name: string }) {
             {(["7", "30"] as const).map((r) => (
               <button
                 key={r}
-                onClick={() => setMode(r)}
+                onClick={() => pilihMode(r)}
+                disabled={refreshing}
                 aria-pressed={mode === r}
                 className={`px-3.5 py-2 text-sm font-medium transition-colors ${
                   mode === r
@@ -273,10 +295,8 @@ export function DashboardClient({ name }: { name: string }) {
           <select
             aria-label="Pilih bulan monitoring"
             value={mode === "month" ? bulan || data.period.start.slice(0, 7) : ""}
-            onChange={(e) => {
-              setBulan(e.target.value);
-              setMode("month");
-            }}
+            disabled={refreshing}
+            onChange={(e) => pilihBulan(e.target.value)}
             className={`px-3 py-2 border text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
               mode === "month"
                 ? "border-emerald-600 text-emerald-700"
@@ -298,6 +318,16 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       </div>
 
+      {error && (
+        <div className="p-3 border border-red-200 bg-red-50 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
+
+      {refreshing ? (
+        <LoadingState />
+      ) : (
+        <>
       {data.pengingat.length > 0 && (
         <div className="rounded-none border-2 border-emerald-200 bg-emerald-50 p-4">
           <div className="flex items-start gap-2 mb-2">
@@ -314,7 +344,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Scale className="w-4 h-4" /> BB Terbaru
@@ -350,15 +380,28 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
-            <Dumbbell className="w-4 h-4" /> Olahraga / Minggu
+            <Dumbbell className="w-4 h-4" /> Olahraga Hari Ini
           </div>
           <p className="text-2xl font-bold text-slate-900">
-            {durasi(lastWeek?.totalOlahragaMenit ?? 0)}
+            {durasi(today?.olahragaMenit ?? 0)}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {lastWeek
-              ? `${lastWeek.sesiOlahraga} sesi · ${formatTanggalIndo(lastWeek.senin)}–${formatTanggalIndo(addDays(lastWeek.senin, 6))}`
-              : "Belum ada data"}
+            {today && today.sesiOlahraga > 0
+              ? `${today.sesiOlahraga} sesi · ${formatTanggalIndo(data.today)}`
+              : "Belum ada olahraga hari ini"}
+          </p>
+        </div>
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Moon className="w-4 h-4" /> Tidur Hari Ini
+          </div>
+          <p className="text-2xl font-bold text-slate-900">
+            {jamTidur(today?.tidurMenit ?? 0)}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {today && today.jumlahTidur > 0
+              ? `${today.jumlahTidur} catatan · ${formatTanggalIndo(data.today)}`
+              : "Belum ada catatan tidur"}
           </p>
         </div>
       </div>
@@ -378,7 +421,7 @@ export function DashboardClient({ name }: { name: string }) {
             { l: "Total kalori", v: `${data.ringkasan.totalKalori} kkal` },
             { l: "Total protein", v: `${data.ringkasan.totalProtein} g` },
             {
-              l: "Rata-rata/hari tercatat",
+              l: "Rata-rata kalori",
               v: `${data.ringkasan.rataKaloriPerHariTercatat} kkal`,
             },
             {
@@ -386,13 +429,21 @@ export function DashboardClient({ name }: { name: string }) {
               v: `${data.ringkasan.rataProteinPerHariTercatat} g`,
             },
             {
-              l: "Olahraga",
+              l: "Total olahraga",
               v: `${data.ringkasan.totalOlahragaMenit} mnt`,
+            },
+            {
+              l: "Rata-rata olahraga",
+              v: `${data.ringkasan.rataOlahragaPerHariTercatat} mnt`,
             },
             { l: "Hari olahraga", v: `${data.ringkasan.hariOlahraga} hari` },
             {
               l: "Sesi olahraga",
               v: `${data.ringkasan.totalSesiOlahraga} sesi`,
+            },
+            {
+              l: "Total tidur",
+              v: jamTidur(data.ringkasan.totalTidurMenit),
             },
             {
               l: "Rata-rata tidur",
@@ -728,6 +779,8 @@ export function DashboardClient({ name }: { name: string }) {
         )}
       </div>
 
+        </>
+      )}
       <div className="text-xs text-slate-400 text-center pb-2">
         Menampilkan {data.period.label} • {data.daily.length} hari berisi data •
         Sehut Tracker

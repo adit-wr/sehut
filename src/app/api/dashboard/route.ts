@@ -195,6 +195,10 @@ export async function GET(req: Request) {
     const rataProteinPerHariTercatat = hariTerisi
       ? Math.round(totalProtein / hariTerisi)
       : 0;
+    const rataOlahragaPerHariTercatat = hariTerisi
+      ? Math.round(totalOlahragaMenit / hariTerisi)
+      : 0;
+    const totalTidurMenit = periode.reduce((acc, d) => acc + d.tidurMenit, 0);
 
     const byWeek = new Map<
       string,
@@ -351,6 +355,8 @@ export async function GET(req: Request) {
         totalProtein,
         rataKaloriPerHariTercatat,
         rataProteinPerHariTercatat,
+        rataOlahragaPerHariTercatat,
+        totalTidurMenit,
         rataKalori,
         totalOlahragaMenit,
         hariOlahraga,
