@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents: true,  // disabled: incompatible with dynamic auth routes
+  // partialPrefetching: true,  // requires cacheComponents
   turbopack: {
     rules: {
       "*.css": {

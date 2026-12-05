@@ -1,5 +1,3 @@
-export const instant = false;
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
