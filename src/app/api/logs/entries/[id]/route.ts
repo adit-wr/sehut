@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(req: Request, { params }: Params) {
+  const guardError = await guardMutation(req, {
+    key: "entries-delete",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {

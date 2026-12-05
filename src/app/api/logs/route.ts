@@ -3,6 +3,8 @@ export const instant = false;
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
+import { cleanText } from "@/lib/security";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -34,6 +36,12 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "logs-save",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -45,14 +53,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Tanggal tidak valid" }, { status: 400 });
     }
     const isGym = Boolean(body.isGym);
-    const catatanWorkout =
-      typeof body.catatanWorkout === "string" && body.catatanWorkout.trim()
-        ? body.catatanWorkout.trim()
-        : null;
-    const catatan =
-      typeof body.catatan === "string" && body.catatan.trim()
-        ? body.catatan.trim()
-        : null;
+    const catatanWorkout = cleanText(body.catatanWorkout, 500);
+    const catatan = cleanText(body.catatan, 500);
 
     const log = await prisma.dailyLog.upsert({
       where: { userId_tanggal: { userId: user.id, tanggal } },

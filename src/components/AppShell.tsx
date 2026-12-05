@@ -24,13 +24,10 @@ const navItems = [
 
 export function AppShell({
   children,
-  userName,
-  userEmail,
+  username,
 }: {
   children: React.ReactNode;
-  userName: string;
-  userEmail: string;
-  hasProfile: boolean;
+  username: string;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -111,9 +108,9 @@ export function AppShell({
               Akun
             </p>
             <p className="text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-slate-900 truncate">
-              {userName}
+              {username}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">{userEmail}</p>
+            <p className="text-[11px] text-slate-500 truncate">Username</p>
           </div>
           <ThemeToggle />
           <button

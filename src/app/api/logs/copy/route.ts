@@ -1,9 +1,16 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
 import { addDays } from "@/lib/calc";
 
 export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "logs-copy",
+    limit: 20,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {

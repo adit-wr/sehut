@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
+import { cleanText } from "@/lib/security";
 import {
   konversiKeGram,
   hitungNutrisiDariGram,
@@ -9,6 +11,12 @@ import {
 } from "@/lib/calc";
 
 export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "entries-create",
+    limit: 120,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -36,7 +44,7 @@ export async function POST(req: Request) {
         })
       : null;
 
-    const namaSnapshot = String(body.namaSnapshot ?? food?.nama ?? "").trim();
+    const namaSnapshot = cleanText(body.namaSnapshot) ?? food?.nama ?? "";
     if (!namaSnapshot) {
       return NextResponse.json(
         { error: "Nama makanan wajib diisi" },

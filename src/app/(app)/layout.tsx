@@ -13,12 +13,6 @@ export default async function AppLayout({
   }
 
   return (
-    <AppShell
-      userName={user.name}
-      userEmail={user.email}
-      hasProfile={Boolean(user.profile)}
-    >
-      {children}
-    </AppShell>
+    <AppShell username={user.username}>{children}</AppShell>
   );
 }

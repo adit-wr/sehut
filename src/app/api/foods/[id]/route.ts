@@ -1,10 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
+import { cleanText } from "@/lib/security";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function PUT(req: Request, { params }: Params) {
+  const guardError = await guardMutation(req, {
+    key: "foods-edit",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -20,7 +28,7 @@ export async function PUT(req: Request, { params }: Params) {
     }
 
     const body = await req.json();
-    const nama = String(body.nama ?? "").trim();
+    const nama = cleanText(body.nama) ?? food.nama;
     const parseOptional = (val: unknown) => {
       if (val === null || val === "" || val === undefined) return null;
       const n = Number(val);
@@ -57,7 +65,13 @@ export async function PUT(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(req: Request, { params }: Params) {
+  const guardError = await guardMutation(req, {
+    key: "foods-edit",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {

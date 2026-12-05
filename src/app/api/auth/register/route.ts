@@ -1,54 +1,64 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import {
+  consumeRateLimit,
+  getClientIp,
+  isAllowedOrigin,
+  isValidUsername,
+  normalizeUsername,
+  validatePassword,
+} from "@/lib/security";
 
 export async function POST(req: Request) {
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  const limit = await consumeRateLimit(`register:${ip}`, 5, 60 * 60 * 1000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: `Terlalu banyak percobaan. Coba lagi dalam ${limit.retryAfter} detik.` },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfter) } }
+    );
+  }
+
   try {
     const body = await req.json();
-    const email = String(body.email ?? "")
-      .trim()
-      .toLowerCase();
-    const name = String(body.name ?? "").trim();
+    const username = normalizeUsername(body.username);
     const password = String(body.password ?? "");
 
-    if (!email || !email.includes("@")) {
+    if (!isValidUsername(username)) {
       return NextResponse.json(
-        { error: "Email tidak valid" },
+        {
+          error:
+            "Username harus 3–20 karakter, hanya huruf kecil, angka, dan underscore",
+        },
         { status: 400 }
       );
     }
-    if (!name || name.length < 2) {
-      return NextResponse.json(
-        { error: "Nama minimal 2 karakter" },
-        { status: 400 }
-      );
-    }
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: "Password minimal 6 karakter" },
-        { status: 400 }
-      );
+    const passwordError = validatePassword(password, username);
+    if (passwordError) {
+      return NextResponse.json({ error: passwordError }, { status: 400 });
     }
 
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const existing = await prisma.user.findUnique({ where: { username } });
     if (existing) {
+      // Pesan generik agar tidak membedakan "sudah terdaftar" dengan error lain
       return NextResponse.json(
-        { error: "Email sudah terdaftar" },
+        { error: "Registrasi gagal. Username tidak tersedia." },
         { status: 409 }
       );
     }
 
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
-      data: {
-        email,
-        name,
-        passwordHash,
-      },
-      select: { id: true, email: true, name: true },
+      data: { username, passwordHash },
+      select: { id: true, username: true },
     });
 
-    await setSessionCookie(user.id, user.email);
+    await setSessionCookie({ userId: user.id, username: user.username });
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (err) {

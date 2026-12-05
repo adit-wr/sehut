@@ -1,57 +1,76 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { verifyPassword, setSessionCookie } from "@/lib/auth";
+import {
+  DUMMY_PASSWORD_HASH,
+  setSessionCookie,
+  verifyPassword,
+} from "@/lib/auth";
+import {
+  consumeRateLimit,
+  getClientIp,
+  isAllowedOrigin,
+  normalizeUsername,
+} from "@/lib/security";
+
+const MAX_ATTEMPTS = 8;
+const WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const email = String(body.email ?? "")
-      .trim()
-      .toLowerCase();
-    const password = String(body.password ?? "");
+  if (!isAllowedOrigin(req)) {
+    return NextResponse.json({ error: "Origin tidak diizinkan" }, { status: 403 });
+  }
 
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email dan password wajib diisi" },
-        { status: 400 }
-      );
-    }
+  const ip = getClientIp(req);
+  const body = await req.json().catch(() => ({}));
+  const username = normalizeUsername(body.username);
+  const password = String(body.password ?? "");
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-      include: { profile: true },
-    });
-
-    if (!user) {
-      return NextResponse.json(
-        { error: "Email atau password salah" },
-        { status: 401 }
-      );
-    }
-
-    const valid = await verifyPassword(password, user.passwordHash);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Email atau password salah" },
-        { status: 401 }
-      );
-    }
-
-    await setSessionCookie(user.id, user.email);
-
-    return NextResponse.json({
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        hasProfile: Boolean(user.profile),
-      },
-    });
-  } catch (err) {
-    console.error("Login error:", err);
+  // Batasi per IP dan per username untuk mencegah credential stuffing
+  const [byIp, byUser] = await Promise.all([
+    consumeRateLimit(`login:ip:${ip}`, MAX_ATTEMPTS, WINDOW_MS),
+    consumeRateLimit(`login:user:${username || "blank"}`, MAX_ATTEMPTS, WINDOW_MS),
+  ]);
+  const limited = !byIp.allowed || !byUser.allowed;
+  if (limited) {
+    const retryAfter = Math.max(byIp.retryAfter, byUser.retryAfter);
     return NextResponse.json(
-      { error: "Terjadi kesalahan saat login" },
-      { status: 500 }
+      { error: `Terlalu banyak percobaan login. Coba lagi dalam ${retryAfter} detik.` },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
     );
   }
+
+  if (!username || !password) {
+    return NextResponse.json(
+      { error: "Username dan password wajib diisi" },
+      { status: 400 }
+    );
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { username },
+    include: { profile: true },
+  });
+
+  // Selalu jalankan bcrypt comparison untuk menyamakan timing
+  const valid = await verifyPassword(
+    password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH
+  );
+
+  if (!user || !valid) {
+    return NextResponse.json(
+      { error: "Username atau password salah" },
+      { status: 401 }
+    );
+  }
+
+  await setSessionCookie({ userId: user.id, username: user.username });
+
+  return NextResponse.json({
+    user: {
+      id: user.id,
+      username: user.username,
+      hasProfile: Boolean(user.profile),
+    },
+  });
 }

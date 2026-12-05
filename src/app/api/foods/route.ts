@@ -3,6 +3,8 @@ export const instant = false;
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
+import { cleanText } from "@/lib/security";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -32,6 +34,12 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "foods-create",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -39,7 +47,13 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const nama = String(body.nama ?? "").trim();
+    const nama = cleanText(body.nama) ?? "";
+    if (!nama) {
+      return NextResponse.json(
+        { error: "Nama makanan wajib diisi" },
+        { status: 400 }
+      );
+    }
     const kaloriPer100g = Number(body.kaloriPer100g);
     const proteinPer100g = Number(body.proteinPer100g ?? 0);
     const karboPer100g = Number(body.karboPer100g ?? 0);

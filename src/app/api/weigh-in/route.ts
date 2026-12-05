@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
 
 export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "weighin",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
@@ -44,6 +51,12 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "weighin",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {

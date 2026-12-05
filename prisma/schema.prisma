@@ -9,8 +9,7 @@ datasource db {
 
 model User {
   id           String     @id @default(cuid())
-  email        String     @unique
-  name         String
+  username     String     @unique
   passwordHash String
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
@@ -126,4 +125,14 @@ model WeighIn {
 
   @@unique([userId, tanggal])
   @@index([userId, tanggal])
+}
+
+model RateLimit {
+  id          String   @id @default(cuid())
+  key         String
+  windowStart DateTime
+  count       Int      @default(1)
+
+  @@unique([key, windowStart])
+  @@index([windowStart])
 }

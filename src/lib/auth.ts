@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 
 const COOKIE_NAME = "sehut_session";
+const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 hari
 
 function getSecretKey() {
   const secret = process.env.AUTH_SECRET;
@@ -14,7 +15,7 @@ function getSecretKey() {
 }
 
 export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10);
+  return bcrypt.hash(password, 12);
 }
 
 export async function verifyPassword(
@@ -24,27 +25,32 @@ export async function verifyPassword(
   return bcrypt.compare(password, hash);
 }
 
-export async function createSessionToken(payload: {
+// Hash palsu untuk menyamakan waktu response saat username tidak ditemukan
+// (melawan user enumeration berbasis timing).
+export const DUMMY_PASSWORD_HASH =
+  "$2b$12$W2MNsAE03bfI8mNhlqXs6O2.SbFo2TjsgURWjRcTgU3dD6CXCcyfW";
+
+interface SessionPayload {
   userId: string;
-  email: string;
-}): Promise<string> {
-  return new SignJWT(payload)
+  username: string;
+}
+
+export async function createSessionToken(payload: SessionPayload): Promise<string> {
+  return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("30d")
+    .setExpirationTime("7d")
     .sign(getSecretKey());
 }
 
-export async function verifySessionToken(
-  token: string
-): Promise<{ userId: string; email: string } | null> {
+export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
   try {
     const { payload } = await jwtVerify(token, getSecretKey());
     if (
       typeof payload.userId === "string" &&
-      typeof payload.email === "string"
+      typeof payload.username === "string"
     ) {
-      return { userId: payload.userId, email: payload.email };
+      return { userId: payload.userId, username: payload.username };
     }
     return null;
   } catch {
@@ -52,15 +58,15 @@ export async function verifySessionToken(
   }
 }
 
-export async function setSessionCookie(userId: string, email: string) {
-  const token = await createSessionToken({ userId, email });
+export async function setSessionCookie(payload: SessionPayload) {
+  const token = await createSessionToken(payload);
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30, // 30 hari
+    maxAge: SESSION_MAX_AGE,
   });
 }
 
@@ -83,8 +89,7 @@ export async function getCurrentUser() {
     where: { id: session.userId },
     select: {
       id: true,
-      email: true,
-      name: true,
+      username: true,
       profile: true,
     },
   });

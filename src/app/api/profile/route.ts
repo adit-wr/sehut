@@ -3,6 +3,7 @@ export const instant = false;
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
 import { hitungTargetNutrisi } from "@/lib/calc";
 
 export async function GET() {
@@ -17,6 +18,12 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "profile",
+    limit: 30,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
   try {
     const user = await getCurrentUser();
     if (!user) {
