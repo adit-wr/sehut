@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
-import { hitungNutrisiDariGram, type JenisMakan } from "@/lib/calc";
+import type { JenisMakan } from "@/lib/calc";
 
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
@@ -37,14 +37,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const gram = Number(body.gram);
     const jenisMakan = String(body.jenisMakan ?? "SIANG") as JenisMakan;
-    if (!Number.isFinite(gram) || gram <= 0 || gram > 5000) {
-      return NextResponse.json(
-        { error: "Jumlah gram tidak valid (1–5000)" },
-        { status: 400 }
-      );
-    }
     if (!["SARAPAN", "SIANG", "MALAM", "SNACK"].includes(jenisMakan)) {
       return NextResponse.json(
         { error: "Jenis makan tidak valid" },
@@ -52,14 +45,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const kaloriPer100g = Number(body.kaloriPer100g);
-    const proteinPer100g = Number(body.proteinPer100g);
-    const karboPer100g = Number(body.karboPer100g);
-    const lemakPer100g = Number(body.lemakPer100g);
+    const kalori = Number(body.kalori);
+    const protein = Number(body.protein);
+    const karbo = Number(body.karbo);
+    const lemak = Number(body.lemak);
     if (
-      ![kaloriPer100g, proteinPer100g, karboPer100g, lemakPer100g].every(
-        (v) => Number.isFinite(v) && v >= 0 && v <= 2000
-      )
+      ![kalori, protein, karbo, lemak].every(
+        (v) => Number.isFinite(v) && v >= 0 && v <= 20000
+      ) ||
+      kalori > 10000
     ) {
       return NextResponse.json(
         { error: "Data nutrisi tidak valid" },
@@ -67,23 +61,18 @@ export async function POST(req: Request) {
       );
     }
 
-    const nutrisi = hitungNutrisiDariGram({
-      gram,
-      kaloriPer100g,
-      proteinPer100g,
-      karboPer100g,
-      lemakPer100g,
-    });
-
     const entry = await prisma.foodEntry.create({
       data: {
         dailyLogId: log.id,
         jenisMakan,
         namaSnapshot,
-        jumlah: gram,
-        satuan: "GRAM",
-        gramDihitung: gram,
-        ...nutrisi,
+        jumlah: 1,
+        satuan: "PORSI",
+        gramDihitung: 0,
+        kalori,
+        protein,
+        karbo,
+        lemak,
       },
     });
 

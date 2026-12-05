@@ -133,7 +133,7 @@ export function AppShell({
       )}
 
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
+        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
           <button
             onClick={() => setOpen(true)}
             className="p-2 border border-slate-300"

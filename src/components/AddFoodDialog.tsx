@@ -1,29 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator, Loader2, Plus, Sparkles, X } from "lucide-react";
-import {
-  hitungNutrisiDariGram,
-  JENIS_MAKAN_LABEL,
-  type JenisMakan,
-} from "@/lib/calc";
+import { Loader2, Plus, Sparkles, X } from "lucide-react";
+import { JENIS_MAKAN_LABEL, type JenisMakan } from "@/lib/calc";
 
 export interface EntryPayload {
   namaSnapshot: string;
-  gram: number;
   jenisMakan: JenisMakan;
-  kaloriPer100g: number;
-  proteinPer100g: number;
-  karboPer100g: number;
-  lemakPer100g: number;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
 }
 
 interface Estimasi {
   nama: string;
-  kaloriPer100g: number;
-  proteinPer100g: number;
-  karboPer100g: number;
-  lemakPer100g: number;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
   catatan?: string;
 }
 
@@ -37,7 +32,6 @@ export function AddFoodDialog({
   defaultJenisMakan?: JenisMakan;
 }) {
   const [nama, setNama] = useState("");
-  const [gram, setGram] = useState("");
   const [jenisMakan, setJenisMakan] = useState<JenisMakan>(defaultJenisMakan);
   const [estimasi, setEstimasi] = useState<Estimasi | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -45,21 +39,9 @@ export function AddFoodDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const gramNum = Number(gram);
-  const nutrisi =
-    estimasi && Number.isFinite(gramNum) && gramNum > 0
-      ? hitungNutrisiDariGram({
-          gram: gramNum,
-          kaloriPer100g: estimasi.kaloriPer100g,
-          proteinPer100g: estimasi.proteinPer100g,
-          karboPer100g: estimasi.karboPer100g,
-          lemakPer100g: estimasi.lemakPer100g,
-        })
-      : null;
-
   async function handleEstimasi() {
     if (nama.trim().length < 3) {
-      setAiMessage("Tulis nama makanan minimal 3 karakter");
+      setAiMessage("Tulis makanan yang kamu makan minimal 3 karakter");
       return;
     }
     setAiLoading(true);
@@ -78,7 +60,7 @@ export function AddFoodDialog({
         setEstimasi(data.estimate);
         setAiMessage(
           data.estimate.catatan
-            ? `Estimasi Gemini: ${data.estimate.catatan}`
+            ? `Asumsi Gemini: ${data.estimate.catatan}`
             : "Estimasi Gemini siap. Periksa hasilnya sebelum menambahkan."
         );
       }
@@ -95,20 +77,15 @@ export function AddFoodDialog({
       setError("Hitung dulu nilai gizinya dengan AI");
       return;
     }
-    if (!Number.isFinite(gramNum) || gramNum <= 0) {
-      setError("Isi jumlah gram dengan benar");
-      return;
-    }
     setSaving(true);
     try {
       await onAdd({
-        namaSnapshot: nama.trim() || estimasi.nama,
-        gram: gramNum,
+        namaSnapshot: estimasi.nama || nama.trim(),
         jenisMakan,
-        kaloriPer100g: estimasi.kaloriPer100g,
-        proteinPer100g: estimasi.proteinPer100g,
-        karboPer100g: estimasi.karboPer100g,
-        lemakPer100g: estimasi.lemakPer100g,
+        kalori: estimasi.kalori,
+        protein: estimasi.protein,
+        karbo: estimasi.karbo,
+        lemak: estimasi.lemak,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menambah makanan");
@@ -150,49 +127,38 @@ export function AddFoodDialog({
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Makanan apa yang kamu makan?
             </label>
-            <input
+            <textarea
               value={nama}
               onChange={(e) => {
                 setNama(e.target.value);
                 setEstimasi(null);
                 setAiMessage("");
               }}
-              placeholder="Contoh: nasi putih 200 gram + ayam goreng paha"
-              className={inputCls}
+              rows={3}
+              placeholder="Contoh: nasi 750 gram, 2 butir telur, 1 indomie cabe ijo"
+              className={`${inputCls} resize-none`}
             />
+            <p className="text-xs text-slate-500 mt-1">
+              Tulis semua makanan sekaligus beserta jumlahnya. AI akan
+              menghitung total kalori dan makronya.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Jumlah (gram)
-              </label>
-              <input
-                type="number"
-                min={1}
-                step="1"
-                value={gram}
-                onChange={(e) => setGram(e.target.value)}
-                placeholder="200"
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Waktu Makan
-              </label>
-              <select
-                value={jenisMakan}
-                onChange={(e) => setJenisMakan(e.target.value as JenisMakan)}
-                className={inputCls}
-              >
-                {(Object.keys(JENIS_MAKAN_LABEL) as JenisMakan[]).map((key) => (
-                  <option key={key} value={key}>
-                    {JENIS_MAKAN_LABEL[key]}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Waktu Makan
+            </label>
+            <select
+              value={jenisMakan}
+              onChange={(e) => setJenisMakan(e.target.value as JenisMakan)}
+              className={inputCls}
+            >
+              {(Object.keys(JENIS_MAKAN_LABEL) as JenisMakan[]).map((key) => (
+                <option key={key} value={key}>
+                  {JENIS_MAKAN_LABEL[key]}
+                </option>
+              ))}
+            </select>
           </div>
 
           <button
@@ -209,53 +175,39 @@ export function AddFoodDialog({
             Hitung Kalori & Makro dengan AI
           </button>
 
-          {aiMessage && (
-            <p className="text-xs text-emerald-700">{aiMessage}</p>
-          )}
+          {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
 
           {estimasi && (
             <div className="p-4 rounded-none border border-emerald-200 bg-emerald-50/70 space-y-3">
               <p className="text-sm font-semibold text-emerald-800">
                 {estimasi.nama}
               </p>
-              <p className="text-xs text-slate-600">
-                Per 100 g: {estimasi.kaloriPer100g} kkal • P{" "}
-                {estimasi.proteinPer100g}g • K {estimasi.karboPer100g}g • L{" "}
-                {estimasi.lemakPer100g}g
-              </p>
-              {nutrisi ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                  <div className="bg-white p-2 border border-emerald-100">
-                    <p className="text-[11px] text-slate-500">Kalori</p>
-                    <p className="font-semibold text-sm text-emerald-700">
-                      {nutrisi.kalori}
-                    </p>
-                  </div>
-                  <div className="bg-white p-2 border border-emerald-100">
-                    <p className="text-[11px] text-slate-500">Protein</p>
-                    <p className="font-semibold text-sm text-emerald-700">
-                      {nutrisi.protein}g
-                    </p>
-                  </div>
-                  <div className="bg-white p-2 border border-emerald-100">
-                    <p className="text-[11px] text-slate-500">Karbo</p>
-                    <p className="font-semibold text-sm text-emerald-700">
-                      {nutrisi.karbo}g
-                    </p>
-                  </div>
-                  <div className="bg-white p-2 border border-emerald-100">
-                    <p className="text-[11px] text-slate-500">Lemak</p>
-                    <p className="font-semibold text-sm text-emerald-700">
-                      {nutrisi.lemak}g
-                    </p>
-                  </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div className="bg-white p-2 border border-emerald-100">
+                  <p className="text-[11px] text-slate-500">Kalori</p>
+                  <p className="font-semibold text-sm text-emerald-700">
+                    {estimasi.kalori}
+                  </p>
                 </div>
-              ) : (
-                <p className="text-xs text-slate-500 flex items-center gap-1">
-                  <Calculator className="w-3.5 h-3.5" />
-                  Isi jumlah gram untuk melihat total.
-                </p>
-              )}
+                <div className="bg-white p-2 border border-emerald-100">
+                  <p className="text-[11px] text-slate-500">Protein</p>
+                  <p className="font-semibold text-sm text-emerald-700">
+                    {estimasi.protein}g
+                  </p>
+                </div>
+                <div className="bg-white p-2 border border-emerald-100">
+                  <p className="text-[11px] text-slate-500">Karbo</p>
+                  <p className="font-semibold text-sm text-emerald-700">
+                    {estimasi.karbo}g
+                  </p>
+                </div>
+                <div className="bg-white p-2 border border-emerald-100">
+                  <p className="text-[11px] text-slate-500">Lemak</p>
+                  <p className="font-semibold text-sm text-emerald-700">
+                    {estimasi.lemak}g
+                  </p>
+                </div>
+              </div>
             </div>
           )}
 
@@ -268,7 +220,7 @@ export function AddFoodDialog({
             </button>
             <button
               onClick={handleSubmit}
-              disabled={saving || !nutrisi}
+              disabled={saving || !estimasi}
               className="flex-1 py-2.5 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
             >
               {saving ? (

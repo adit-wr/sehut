@@ -2,35 +2,29 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 
 export interface GeminiFoodEstimate {
   nama: string;
-  kaloriPer100g: number;
-  proteinPer100g: number;
-  karboPer100g: number;
-  lemakPer100g: number;
-  gramPerPorsi: number | null;
-  gramPerButir: number | null;
-  gramPerSdm: number | null;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
   catatan?: string;
 }
 
-const SYSTEM_PROMPT = `Kamu adalah ahli gizi Indonesia yang membantu memperkirakan nilai nutrisi makanan per 100 gram.
-Balas HANYA dengan JSON valid (tanpa markdown code block, tanpa penjelasan tambahan) sesuai format berikut:
+const SYSTEM_PROMPT = `Kamu adalah ahli gizi Indonesia yang membantu menghitung total kalori dan makro dari makanan yang disebutkan pengguna.
+Pengguna akan menyebutkan makanan beserta jumlahnya (contoh: "nasi 750 gram 2 butir telur dan 1 indomie cabe ijo").
+Hitung TOTAL gizi untuk SELURUH makanan yang disebutkan (bukan per 100 gram), dengan porsi/berat yang wajar bila jumlah tidak disebut.
+Balas HANYA dengan JSON valid (tanpa markdown code block, tanpa penjelasan tambahan) sesuai format:
 {
-  "nama": "Nama makanan yang rapi dalam Bahasa Indonesia",
-  "kaloriPer100g": number,
-  "proteinPer100g": number,
-  "karboPer100g": number,
-  "lemakPer100g": number,
-  "gramPerPorsi": number | null,
-  "gramPerButir": number | null,
-  "gramPerSdm": number | null,
-  "catatan": "Asumsi singkat (misal: matang, goreng, tanpa tulang)"
+  "nama": "ringkasan singkat makanan (maks 60 karakter)",
+  "kalori": number,
+  "protein": number,
+  "karbo": number,
+  "lemak": number,
+  "catatan": "asumsi singkat (misal: nasi 750g matang, 2 telur rebus, 1 bungkus indomie)"
 }
 Aturan:
-- Semua nilai nutrisi adalah per 100 gram makanan tersebut (dalam kondisi siap makan jika tidak disebutkan mentah).
-- gramPerPorsi: perkiraan berat 1 porsi wajar di Indonesia dalam gram (atau null jika tidak relevan).
-- gramPerButir: perkiraan berat 1 butir/buah/potong kecil jika relevan (misal telur/pisang/bakso), atau null.
-- gramPerSdm: perkiraan berat 1 sendok makan jika relevan (misal nasi/selai/minyak/gula), atau null.
-- Pastikan angka realistis dan positif (>= 0).`;
+- Semua angka adalah total untuk seluruh makanan, bukan per 100 gram.
+- Angka harus realistis dan >= 0.
+- nama harus ringkas dan jelas.`;
 
 export async function estimateFoodWithGemini(
   query: string
@@ -68,7 +62,7 @@ export async function estimateFoodWithGemini(
 
       const result = await model.generateContent([
         { text: SYSTEM_PROMPT },
-        { text: `Perkirakan nutrisi per 100g untuk makanan: "${query}"` },
+        { text: `Hitung total gizi untuk: "${query}"` },
       ]);
 
       const raw = result.response.text().trim();
@@ -82,38 +76,20 @@ export async function estimateFoodWithGemini(
 
       if (
         typeof parsed.nama !== "string" ||
-        typeof parsed.kaloriPer100g !== "number"
+        typeof parsed.kalori !== "number"
       ) {
         throw new Error("Respons AI tidak sesuai format nutrisi");
       }
 
+      const clamp = (value: unknown) =>
+        Math.max(0, Math.round((Number(value) || 0) * 10) / 10);
+
       return {
-        nama: parsed.nama.trim(),
-        kaloriPer100g: Math.max(0, Math.round(parsed.kaloriPer100g * 10) / 10),
-        proteinPer100g: Math.max(
-          0,
-          Math.round((parsed.proteinPer100g ?? 0) * 10) / 10
-        ),
-        karboPer100g: Math.max(
-          0,
-          Math.round((parsed.karboPer100g ?? 0) * 10) / 10
-        ),
-        lemakPer100g: Math.max(
-          0,
-          Math.round((parsed.lemakPer100g ?? 0) * 10) / 10
-        ),
-        gramPerPorsi:
-          typeof parsed.gramPerPorsi === "number" && parsed.gramPerPorsi > 0
-            ? Math.round(parsed.gramPerPorsi)
-            : null,
-        gramPerButir:
-          typeof parsed.gramPerButir === "number" && parsed.gramPerButir > 0
-            ? Math.round(parsed.gramPerButir)
-            : null,
-        gramPerSdm:
-          typeof parsed.gramPerSdm === "number" && parsed.gramPerSdm > 0
-            ? Math.round(parsed.gramPerSdm)
-            : null,
+        nama: parsed.nama.trim().slice(0, 80),
+        kalori: clamp(parsed.kalori),
+        protein: clamp(parsed.protein),
+        karbo: clamp(parsed.karbo),
+        lemak: clamp(parsed.lemak),
         catatan: typeof parsed.catatan === "string" ? parsed.catatan : undefined,
       };
     } catch (err) {

@@ -461,7 +461,9 @@ export function DailyLogClient({
                             {e.namaSnapshot}
                           </p>
                           <p className="text-xs text-slate-500">
-                            {e.jumlah} {e.satuan.toLowerCase()} ≈ {e.gramDihitung} g
+                            {e.satuan === "GRAM"
+                              ? `${e.gramDihitung} g`
+                              : `${e.jumlah} porsi`}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
