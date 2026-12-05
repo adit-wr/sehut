@@ -29,7 +29,9 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      if (data.user?.hasProfile) {
+      if (data.user?.role === "ADMIN") {
+        router.push("/admin");
+      } else if (data.user?.hasProfile) {
         router.push("/dashboard");
       } else {
         router.push("/onboarding");

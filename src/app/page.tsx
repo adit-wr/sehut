@@ -6,6 +6,9 @@ export default async function HomePage() {
   if (!user) {
     redirect("/login");
   }
+  if (user.role === "ADMIN") {
+    redirect("/admin");
+  }
   if (!user.profile) {
     redirect("/onboarding");
   }

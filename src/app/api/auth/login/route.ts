@@ -87,6 +87,7 @@ export async function POST(req: Request) {
         id: admin.id,
         username: admin.username,
         name: admin.name,
+        role: admin.role,
         hasProfile: Boolean(admin.profile),
       },
     });
@@ -114,6 +115,7 @@ export async function POST(req: Request) {
       id: user.id,
       username: user.username,
       name: user.name,
+      role: user.role,
       hasProfile: Boolean(user.profile),
     },
   });
