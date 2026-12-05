@@ -6,7 +6,6 @@ import { useState } from "react";
 import {
   CalendarDays,
   ChartNoAxesCombined,
-  Dumbbell,
   LogOut,
   Menu,
   Settings2,
@@ -14,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
+import { Logo } from "./Logo";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
@@ -55,13 +55,8 @@ export function AppShell({
         } lg:flex flex-col bg-white border-r-2 border-slate-900 dark:border-slate-200 p-5 z-40 w-64 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto`}
       >
         <div className="flex items-center justify-between mb-10">
-          <Link href="/dashboard" className="flex items-center gap-3">
-            <span className="w-9 h-9 bg-emerald-600 text-white flex items-center justify-center">
-              <Dumbbell className="w-5 h-5" />
-            </span>
-            <span className="font-black text-xl tracking-tighter uppercase text-slate-900 dark:text-slate-900">
-              Sehut
-            </span>
+          <Link href="/dashboard" aria-label="Sehut">
+            <Logo withText />
           </Link>
           <button
             onClick={() => setOpen(false)}
@@ -143,9 +138,7 @@ export function AppShell({
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-black text-lg uppercase tracking-tighter text-slate-900 dark:text-slate-900">
-            Sehut
-          </span>
+          <Logo size="sm" withText textClassName="text-lg font-black uppercase tracking-tighter text-slate-900" />
           <ThemeToggle compact />
         </header>
         <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 w-full">

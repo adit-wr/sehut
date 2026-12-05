@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Copy, Download, Dumbbell, Loader2, ShieldAlert } from "lucide-react";
+import { Check, Copy, Download, Loader2, ShieldAlert } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function RegisterPage() {
@@ -138,9 +139,7 @@ export default function RegisterPage() {
       </div>
       <div className="w-full max-w-md bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-6 sm:p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-none bg-emerald-600 text-white flex items-center justify-center">
-            <Dumbbell className="w-6 h-6" />
-          </div>
+          <Logo size="lg" />
           <div>
             <h1 className="text-xl font-bold text-slate-900">Daftar Akun Baru</h1>
             <p className="text-sm text-slate-500">

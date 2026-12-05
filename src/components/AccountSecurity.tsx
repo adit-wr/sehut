@@ -137,7 +137,7 @@ export function AccountSecurity({ username }: { username: string }) {
         </div>
       )}
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 mb-4 pb-3 border-b border-slate-200 flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-emerald-600" /> Keamanan Akun
         </h2>
@@ -197,7 +197,7 @@ export function AccountSecurity({ username }: { username: string }) {
         </p>
       </section>
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 mb-4 pb-3 border-b border-slate-200 flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-emerald-600" /> Kode Pemulihan
         </h2>
@@ -245,7 +245,7 @@ export function AccountSecurity({ username }: { username: string }) {
         )}
       </section>
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 mb-4 pb-3 border-b border-slate-200 flex items-center gap-2">
           <Download className="w-4 h-4 text-emerald-600" /> Data Saya
         </h2>

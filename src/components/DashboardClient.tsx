@@ -319,7 +319,7 @@ export function DashboardClient({ name }: { name: string }) {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-none border border-slate-200 p-4">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Scale className="w-4 h-4" /> BB Terbaru
           </div>
@@ -332,7 +332,7 @@ export function DashboardClient({ name }: { name: string }) {
               : "Belum ada timbangan"}
           </p>
         </div>
-        <div className="bg-white rounded-none border border-slate-200 p-4">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Flame className="w-4 h-4" /> Kalori Hari Ini
           </div>
@@ -343,16 +343,16 @@ export function DashboardClient({ name }: { name: string }) {
               / {data.profile.targetKalori}
             </span>
           </p>
-          <div className="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+          <div className="mt-2 h-1.5 rounded-none bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-emerald-500 rounded-full"
+              className="h-full bg-emerald-500 rounded-none"
               style={{
                 width: `${progress(today?.kalori ?? 0, data.profile.targetKalori)}%`,
               }}
             />
           </div>
         </div>
-        <div className="bg-white rounded-none border border-slate-200 p-4">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Activity className="w-4 h-4" /> Rata-rata Kalori/Minggu
           </div>
@@ -366,7 +366,7 @@ export function DashboardClient({ name }: { name: string }) {
               : "Belum ada data"}
           </p>
         </div>
-        <div className="bg-white rounded-none border border-slate-200 p-4">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Dumbbell className="w-4 h-4" /> Olahraga / Minggu
           </div>
@@ -381,7 +381,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
             <Target className="w-4 h-4 text-emerald-600" />
@@ -451,7 +451,7 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4">
-        <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -524,7 +524,7 @@ export function DashboardClient({ name }: { name: string }) {
           )}
         </div>
 
-        <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -584,7 +584,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-1">
           <Target className="w-4 h-4 text-emerald-600" />
           Ringkasan Makro Hari Ini
@@ -620,9 +620,9 @@ export function DashboardClient({ name }: { name: string }) {
                   {m.value}g / {m.target}g
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div className="h-2 rounded-none bg-slate-100 overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${m.color}`}
+                  className={`h-full rounded-none ${m.color}`}
                   style={{ width: `${progress(m.value, m.target)}%` }}
                 />
               </div>
@@ -631,7 +631,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -701,7 +701,7 @@ export function DashboardClient({ name }: { name: string }) {
         )}
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-4">
           <CalendarDays className="w-4 h-4 text-emerald-600" />
           Progres Mingguan

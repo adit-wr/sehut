@@ -156,7 +156,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
       )}
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
           <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
             01 · Data Tubuh
@@ -239,7 +239,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
       </section>
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
           <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
             02 · Tujuan Program
@@ -305,7 +305,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
       </section>
 
-      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
           <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-emerald-600" />

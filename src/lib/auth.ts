@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
@@ -88,7 +89,8 @@ export async function getSession() {
   return verifySessionToken(token);
 }
 
-export async function getCurrentUser() {
+// Di-cache per request agar layout & page tidak query user dua kali.
+export const getCurrentUser = cache(async () => {
   const session = await getSession();
   if (!session) return null;
   const user = await prisma.user.findUnique({
@@ -104,4 +106,4 @@ export async function getCurrentUser() {
   });
   if (!user || user.sessionVersion !== session.v) return null;
   return user;
-}
+});

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ThemeToggle } from "./ThemeToggle";
+import { Logo } from "./Logo";
 
 const MANFAAT = [
   {
@@ -74,13 +75,8 @@ export function LandingPage() {
       {/* Header publik */}
       <header className="sticky top-0 z-30 bg-white border-b-2 border-slate-900 dark:border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="w-8 h-8 bg-emerald-600 text-white flex items-center justify-center font-black">
-              S
-            </span>
-            <span className="font-black text-lg uppercase tracking-tighter text-slate-900">
-              Sehut
-            </span>
+          <Link href="/" aria-label="Sehut">
+            <Logo size="sm" withText textClassName="text-lg font-black uppercase tracking-tighter text-slate-900" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">

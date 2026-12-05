@@ -104,7 +104,7 @@ export function AddFoodDialog({
         onClick={onClose}
         aria-label="Tutup"
       />
-      <div className="relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-none shadow-xl p-5 sm:p-6">
+      <div className="relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white rounded-none p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-slate-900">Tambah Makanan</h2>
           <button

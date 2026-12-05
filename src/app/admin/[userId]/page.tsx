@@ -229,7 +229,7 @@ export default async function AdminUserDetail({
                     <div className="text-right whitespace-nowrap tabular-nums">
                       <p className="font-semibold text-slate-800">{Math.round(e.kalori)} kkal</p>
                       <p className="text-[11px] text-slate-500">
-                        P {Math.round(e.protein)} • K {Math.round(e.karbo)} • L {Math.round(e.lemak)}
+                        Protein {Math.round(e.protein)}g · Karbo {Math.round(e.karbo)}g · Lemak {Math.round(e.lemak)}g
                       </p>
                     </div>
                   </div>

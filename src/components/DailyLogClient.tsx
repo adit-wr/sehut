@@ -574,7 +574,7 @@ export function DailyLogClient({
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
@@ -648,7 +648,7 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-semibold text-slate-900">
             Makanan {formatTanggalIndo(tanggal)}
@@ -691,10 +691,10 @@ export function DailyLogClient({
                     {items.map((e) => (
                       <div
                         key={e.id}
-                        className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3 hover:bg-slate-50"
+                        className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-800 truncate">
+                          <p className="text-sm font-medium text-slate-800 break-words">
                             {e.namaSnapshot}
                           </p>
                           <p className="text-xs text-slate-500 tabular-nums">
@@ -702,14 +702,12 @@ export function DailyLogClient({
                               ? `${e.gramDihitung} g`
                               : `${e.jumlah} porsi`}
                           </p>
-                        </div>
-                        <div className="text-right tabular-nums">
-                          <p className="text-sm font-semibold text-slate-800 whitespace-nowrap">
+                          <p className="text-sm font-semibold text-slate-800 tabular-nums mt-1">
                             {Math.round(e.kalori)} kkal
                           </p>
-                          <p className="text-[11px] text-slate-500 whitespace-nowrap">
-                            P {Math.round(e.protein)}g • K {Math.round(e.karbo)}g • L{" "}
-                            {Math.round(e.lemak)}g
+                          <p className="text-[11px] text-slate-500 tabular-nums">
+                            Protein {Math.round(e.protein)}g · Karbo{" "}
+                            {Math.round(e.karbo)}g · Lemak {Math.round(e.lemak)}g
                           </p>
                         </div>
                         <div className="flex items-center justify-self-end">
@@ -738,7 +736,7 @@ export function DailyLogClient({
         )}
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
@@ -758,10 +756,10 @@ export function DailyLogClient({
             {sleeps.map((s) => (
               <div
                 key={s.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3"
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border ${
                         s.tipe === "SIANG"
@@ -775,14 +773,14 @@ export function DailyLogClient({
                       {s.tipe === "SIANG" ? "Tidur Siang" : "Tidur Malam"}
                     </p>
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 break-words">
                     {formatTanggalIndo(s.mulai.slice(0, 10))} {s.mulai.slice(11)} →{" "}
                     {formatTanggalIndo(s.bangun.slice(0, 10))} {s.bangun.slice(11)}
                   </p>
+                  <p className="text-xs font-semibold text-slate-700 tabular-nums mt-1">
+                    {formatDurasi(s.durasiMenit)}
+                  </p>
                 </div>
-                <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-                  {formatDurasi(s.durasiMenit)}
-                </span>
                 <div className="flex items-center justify-self-end">
                   <button
                     onClick={() => setEditingSleep(s)}
@@ -883,7 +881,7 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-3">
           <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
             <ActivityIcon className="w-5 h-5" />
@@ -901,25 +899,25 @@ export function DailyLogClient({
             {activities.map((a) => (
               <div
                 key={a.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3"
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border border-emerald-600 bg-emerald-600 text-white">
                       {INTENSITAS_LABEL[a.intensitas] ?? a.intensitas}
                     </span>
-                    <p className="text-sm font-medium text-slate-800 truncate">
+                    <p className="text-sm font-medium text-slate-800 break-words">
                       {a.nama}
                     </p>
                   </div>
-                  <p className="text-xs text-slate-500 truncate">
+                  <p className="text-xs text-slate-500 break-words">
                     {a.durasiMenit} menit
                     {a.catatan ? ` • ${a.catatan}` : ""}
                   </p>
+                  <p className="text-xs font-semibold text-slate-700 tabular-nums mt-1">
+                    {formatDurasi(a.durasiMenit)}
+                  </p>
                 </div>
-                <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-                  {formatDurasi(a.durasiMenit)}
-                </span>
                 <div className="flex items-center justify-self-end">
                   <button
                     onClick={() => setEditingActivity(a)}
@@ -1036,7 +1034,7 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-3">
           <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
             <Scale className="w-5 h-5" />
@@ -1088,7 +1086,7 @@ export function DailyLogClient({
         )}
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center gap-3">
           <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
             <Save className="w-5 h-5" />
