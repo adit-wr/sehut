@@ -100,7 +100,6 @@ interface DashboardData {
   weekly: WeekPoint[];
   weighIns: { tanggal: string; bbKg: number }[];
   bbTerbaru: { tanggal: string; bbKg: number } | null;
-  hariSejakTimbang: number | null;
   tidurTerakhir: {
     mulai: string;
     bangun: string;
@@ -168,20 +167,13 @@ export function DashboardClient({ name }: { name: string }) {
       ? Math.round((lastWeek.bbTerakhir - prevWeek.bbTerakhir) * 10) / 10
       : null;
 
-  // Rata-rata bergerak 7 titik untuk tren berat badan
-  const bbChart = data.weighIns.map((w, i, arr) => {
-    const window = arr.slice(Math.max(0, i - 6), i + 1);
-    const avg =
-      window.reduce((acc, x) => acc + x.bbKg, 0) / window.length;
-    return {
-      ...w,
-      avg: Math.round(avg * 10) / 10,
-      label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-      }),
-    };
-  });
+  const bbChart = data.weighIns.map((w) => ({
+    ...w,
+    label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+    }),
+  }));
   const bbValues = data.weighIns.map((w) => w.bbKg);
   const bbDomain: [number, number] = bbValues.length
     ? [Math.floor(Math.min(...bbValues) - 1), Math.ceil(Math.max(...bbValues) + 1)]
@@ -375,11 +367,9 @@ export function DashboardClient({ name }: { name: string }) {
             <span className="text-sm font-normal text-slate-500"> hari</span>
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {data.hariSejakTimbang === null
-              ? "Belum pernah timbang"
-              : data.hariSejakTimbang === 0
-                ? "Timbang hari ini"
-                : `${data.hariSejakTimbang} hari sejak timbang terakhir`}
+            {data.bbTerbaru
+              ? `BB terakhir ${data.bbTerbaru.bbKg} kg · ${formatTanggalIndo(data.bbTerbaru.tanggal)}`
+              : "Belum ada data BB"}
           </p>
         </div>
       </div>
@@ -510,16 +500,6 @@ export function DashboardClient({ name }: { name: string }) {
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
                   />
-                  {bbChart.length >= 3 && (
-                    <Line
-                      type="monotone"
-                      dataKey="avg"
-                      stroke="var(--color-slate-400)"
-                      strokeDasharray="4 4"
-                      strokeWidth={1.5}
-                      dot={false}
-                    />
-                  )}
                 </LineChart>
               </ResponsiveContainer>
             </div>

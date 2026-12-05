@@ -253,9 +253,6 @@ export async function GET(req: Request) {
     const bbTerbaru = semuaWeighIn.length
       ? semuaWeighIn[semuaWeighIn.length - 1]
       : null;
-    const hariSejakTimbang = bbTerbaru
-      ? diffDays(bbTerbaru.tanggal, today)
-      : null;
 
     const semuaTidur = logs
       .flatMap((log) => log.sleeps)
@@ -285,19 +282,11 @@ export async function GET(req: Request) {
     if (todayLog?.isGym && todayLog.bbKg === null) {
       pengingat.push("Kamu gym hari ini — jangan lupa isi berat badan di timbangan gym.");
     }
-    if (hariSejakTimbang === null) {
-      pengingat.push("Belum ada data berat badan. Timbang saat gym pertama kali.");
-    }
     if (todayLog && todayLog.jumlahTidur === 0) {
       pengingat.push("Belum ada catatan tidur untuk hari ini. Isi jam tidur & bangunmu.");
     }
     if (tidurTerakhir && tidurTerakhir.durasiMenit < 360) {
       pengingat.push("Tidur terakhir kurang dari 6 jam. Usahakan istirahat cukup.");
-    }
-    if (hariSejakTimbang !== null && hariSejakTimbang >= 7 && !todayLog?.isGym) {
-      pengingat.push(
-        `Sudah ${hariSejakTimbang} hari belum timbang. Saat gym nanti, isi BB ya.`
-      );
     }
 
     return NextResponse.json({
@@ -340,7 +329,6 @@ export async function GET(req: Request) {
       weekly,
       weighIns: weighInPeriode,
       bbTerbaru,
-      hariSejakTimbang,
       tidurTerakhir: tidurTerakhir
         ? {
             mulai: tidurTerakhir.mulai,

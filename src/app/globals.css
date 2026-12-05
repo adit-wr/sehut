@@ -165,3 +165,21 @@ textarea {
 .dark .swal2-html-container {
   color: #b7bec8;
 }
+
+/* Input tanggal/jam agar tidak keluar layar di mobile */
+input[type="date"],
+input[type="datetime-local"],
+input[type="month"],
+input[type="time"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="month"],
+  input[type="time"] {
+    font-size: 16px; /* mencegah auto-zoom di iOS */
+  }
+}

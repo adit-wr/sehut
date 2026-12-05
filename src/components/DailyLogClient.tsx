@@ -603,6 +603,7 @@ export function DailyLogClient({
               type="date"
               value={tanggal}
               max={getTodayString()}
+              style={{ minWidth: 0 }}
               onChange={(e) => {
                 setTanggal(e.target.value);
                 setLoading(true);
@@ -816,7 +817,7 @@ export function DailyLogClient({
           </div>
         )}
 
-        <div className="grid sm:grid-cols-3 gap-3 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
               Tidur Mulai
