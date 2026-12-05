@@ -18,7 +18,7 @@ export default async function OnboardingPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Selamat datang, {user.username}!</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Selamat datang, {user.name || user.username}!</h1>
         <p className="text-slate-600 mt-1">
           Sebelum mulai, isi data tubuh dan tujuan program Anda. Sistem akan
           menghitung target kalori & makro harian sebagai titik awal.

@@ -70,6 +70,7 @@ export async function POST(req: Request) {
     user: {
       id: user.id,
       username: user.username,
+      name: user.name,
       hasProfile: Boolean(user.profile),
     },
   });

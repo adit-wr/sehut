@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import {
   consumeRateLimit,
+  cleanText,
   getClientIp,
   isAllowedOrigin,
   isValidUsername,
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const username = normalizeUsername(body.username);
+    const name = cleanText(body.name, 100) ?? "";
     const password = String(body.password ?? "");
 
     if (!isValidUsername(username)) {
@@ -35,6 +37,12 @@ export async function POST(req: Request) {
           error:
             "Username harus 3–20 karakter, hanya huruf kecil, angka, dan underscore",
         },
+        { status: 400 }
+      );
+    }
+    if (name.length < 2) {
+      return NextResponse.json(
+        { error: "Nama lengkap minimal 2 karakter" },
         { status: 400 }
       );
     }
@@ -54,8 +62,8 @@ export async function POST(req: Request) {
 
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
-      data: { username, passwordHash },
-      select: { id: true, username: true },
+      data: { username, name, passwordHash },
+      select: { id: true, username: true, name: true },
     });
 
     await setSessionCookie({ userId: user.id, username: user.username });

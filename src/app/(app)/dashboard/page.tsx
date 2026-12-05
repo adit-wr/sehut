@@ -11,5 +11,5 @@ export default async function DashboardPage() {
     select: { id: true },
   });
   if (!profile) redirect("/onboarding");
-  return <DashboardClient />;
+  return <DashboardClient name={user.name || user.username} />;
 }

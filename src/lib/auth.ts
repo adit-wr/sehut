@@ -90,6 +90,7 @@ export async function getCurrentUser() {
     select: {
       id: true,
       username: true,
+      name: true,
       profile: true,
     },
   });

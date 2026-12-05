@@ -13,6 +13,11 @@ export default async function AppLayout({
   }
 
   return (
-    <AppShell username={user.username}>{children}</AppShell>
+    <AppShell
+      name={user.name || user.username}
+      username={user.username}
+    >
+      {children}
+    </AppShell>
   );
 }

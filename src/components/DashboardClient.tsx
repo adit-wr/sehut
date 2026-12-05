@@ -67,7 +67,7 @@ interface DashboardData {
   pengingat: string[];
 }
 
-export function DashboardClient() {
+export function DashboardClient({ name }: { name: string }) {
   const [data, setData] = useState<DashboardData | null>(null);
   const [range, setRange] = useState<7 | 30>(7);
   const [error, setError] = useState("");
@@ -140,6 +140,7 @@ export function DashboardClient() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-slate-600 text-sm mt-1">
+            Halo, <span className="font-semibold text-slate-900">{name}</span>.
             Ringkasan progres {" "}
             <span className="font-semibold text-emerald-700">{goalLabel}</span>
           </p>

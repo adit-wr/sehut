@@ -24,9 +24,11 @@ const navItems = [
 
 export function AppShell({
   children,
+  name,
   username,
 }: {
   children: React.ReactNode;
+  name: string;
   username: string;
 }) {
   const pathname = usePathname();
@@ -108,9 +110,9 @@ export function AppShell({
               Akun
             </p>
             <p className="text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-slate-900 truncate">
-              {username}
+              {name}
             </p>
-            <p className="text-[11px] text-slate-500 truncate">Username</p>
+            <p className="text-[11px] text-slate-500 truncate">@{username}</p>
           </div>
           <ThemeToggle />
           <button
