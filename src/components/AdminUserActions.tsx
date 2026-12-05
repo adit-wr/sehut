@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, LogOut, ShieldOff, ShieldCheck } from "lucide-react";
+import { konfirmasi } from "@/lib/alert";
 
 export function AdminUserActions({
   userId,
@@ -20,14 +21,13 @@ export function AdminUserActions({
 
   async function handleToggleRole() {
     setError("");
-    if (
-      !confirm(
-        isAdmin
-          ? `Cabut role admin dari @${username}?`
-          : `Jadikan @${username} admin? (akses /admin)`
-      )
-    )
-      return;
+    const lanjut = await konfirmasi(
+      isAdmin
+        ? `Role admin akan dicabut dari @${username}.`
+        : `@${username} akan mendapat akses /admin.`,
+      isAdmin ? "Cabut admin?" : "Jadikan admin?"
+    );
+    if (!lanjut) return;
     setLoading("role");
     try {
       const res = await fetch(`/api/admin/users/${userId}/role`, {
@@ -47,7 +47,7 @@ export function AdminUserActions({
 
   async function handleForceLogout() {
     setError("");
-    if (!confirm(`Keluarkan @${username} dari semua perangkat?`)) return;
+    if (!(await konfirmasi(`@${username} akan dikeluarkan dari semua perangkat.`, "Paksa logout?"))) return;
     setLoading("logout");
     try {
       const res = await fetch(`/api/admin/users/${userId}/logout`, {

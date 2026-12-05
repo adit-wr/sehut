@@ -119,3 +119,49 @@ textarea {
   background: #dc2626;
   color: #fff;
 }
+
+/* SweetAlert2: gaya Swiss (kotak, garis tegas, aksen merah) */
+.swal2-popup {
+  border-radius: 0 !important;
+  border: 2px solid #0f172a;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #ffffff;
+  color: #0f172a;
+  padding-bottom: 1.5rem;
+}
+
+.swal2-title {
+  font-weight: 900 !important;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  font-size: 1.15rem !important;
+}
+
+.swal2-html-container {
+  font-size: 0.9rem !important;
+  color: #475569;
+}
+
+.swal2-confirm,
+.swal2-cancel {
+  border-radius: 0 !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 11px !important;
+  padding: 0.7rem 1.1rem !important;
+}
+
+.swal2-timer-progress-bar {
+  background: #dc2626 !important;
+}
+
+.dark .swal2-popup {
+  border-color: #e5e9ee;
+  background: #111318;
+  color: #f6f8fa;
+}
+
+.dark .swal2-html-container {
+  color: #b7bec8;
+}

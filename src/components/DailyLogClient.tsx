@@ -23,6 +23,7 @@ import {
   type JenisMakan,
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
+import { konfirmasi } from "@/lib/alert";
 import { EditFoodDialog } from "./EditFoodDialog";
 import { EditSleepDialog } from "./EditSleepDialog";
 import { EditActivityDialog } from "./EditActivityDialog";
@@ -349,7 +350,7 @@ export function DailyLogClient({
   }
 
   async function handleDeleteActivity(id: string) {
-    if (!confirm("Hapus catatan olahraga ini?")) return;
+    if (!(await konfirmasi("Catatan olahraga ini akan dihapus.", "Hapus olahraga?"))) return;
     const res = await fetch(`/api/activities/${id}`, { method: "DELETE" });
     const data = await res.json();
     if (!res.ok) {
@@ -454,7 +455,7 @@ export function DailyLogClient({
   }
 
   async function handleDeleteSleep(id: string) {
-    if (!confirm("Hapus catatan tidur ini?")) return;
+    if (!(await konfirmasi("Catatan tidur ini akan dihapus.", "Hapus tidur?"))) return;
     const res = await fetch(`/api/sleep/${id}`, { method: "DELETE" });
     const data = await res.json();
     if (!res.ok) {
@@ -494,7 +495,7 @@ export function DailyLogClient({
   }
 
   async function handleDeleteEntry(id: string) {
-    if (!confirm("Hapus entri makanan ini?")) return;
+    if (!(await konfirmasi("Entri makanan ini akan dihapus.", "Hapus makanan?"))) return;
     const res = await fetch(`/api/logs/entries/${id}`, { method: "DELETE" });
     const data = await res.json();
     if (!res.ok) {
@@ -540,7 +541,7 @@ export function DailyLogClient({
   }
 
   async function handleDeleteBb() {
-    if (!confirm("Hapus catatan berat badan tanggal ini?")) return;
+    if (!(await konfirmasi("Catatan berat badan tanggal ini akan dihapus.", "Hapus berat badan?"))) return;
     const res = await fetch(`/api/weigh-in?tanggal=${tanggal}`, {
       method: "DELETE",
     });
@@ -1033,6 +1034,58 @@ export function DailyLogClient({
         </div>
       </div>
 
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
+            <Scale className="w-5 h-5" />
+          </span>
+          <div>
+            <h2 className="font-semibold text-slate-900">Timbang Berat Badan</h2>
+            <p className="text-xs text-slate-500">
+              Catat berat badan pada tanggal ini
+            </p>
+          </div>
+        </div>
+        <div className="flex gap-2 items-end">
+          <div className="flex-1">
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Berat Badan (kg)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              min={20}
+              max={300}
+              value={bbInput}
+              onChange={(e) => setBbInput(e.target.value)}
+              placeholder="65.5"
+              className={inputCls}
+            />
+          </div>
+          <button
+            onClick={handleSaveBb}
+            disabled={savingBb || !bbInput}
+            className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
+          >
+            {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
+            Simpan BB
+          </button>
+        </div>
+        {log?.weighIn && (
+          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+            <p className="text-xs text-emerald-700 flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
+            </p>
+            <button
+              onClick={handleDeleteBb}
+              className="text-xs text-slate-400 hover:text-red-600 underline"
+            >
+              Hapus
+            </button>
+          </div>
+        )}
+      </div>
+
       <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -1092,56 +1145,6 @@ export function DailyLogClient({
             />
           </div>
         )}
-
-        <div className="p-4 rounded-none bg-slate-50 border border-slate-200">
-          <div className="flex items-center gap-2 mb-1">
-            <Scale className="w-4 h-4 text-emerald-600" />
-            <p className="text-sm font-semibold text-slate-800">
-              Timbang Berat Badan
-            </p>
-          </div>
-          <p className="text-xs text-slate-500 mb-3">
-            Bisa diisi kapan saja, tidak harus saat gym.
-          </p>
-          <div className="flex gap-2 items-end">
-            <div className="flex-1">
-              <label className="block text-xs font-medium text-slate-600 mb-1">
-                Berat Badan (kg)
-              </label>
-              <input
-                type="number"
-                step="0.1"
-                min={20}
-                max={300}
-                value={bbInput}
-                onChange={(e) => setBbInput(e.target.value)}
-                placeholder="65.5"
-                className={inputCls}
-              />
-            </div>
-            <button
-              onClick={handleSaveBb}
-              disabled={savingBb || !bbInput}
-              className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
-            >
-              {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
-              Simpan BB
-            </button>
-          </div>
-          {log?.weighIn && (
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <p className="text-xs text-emerald-700 flex items-center gap-1">
-                <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
-              </p>
-              <button
-                onClick={handleDeleteBb}
-                className="text-xs text-slate-400 hover:text-red-600 underline"
-              >
-                Hapus
-              </button>
-            </div>
-          )}
-        </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
           <div className="flex-1">

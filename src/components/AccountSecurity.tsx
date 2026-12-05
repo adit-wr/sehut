@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, KeyRound, Loader2, LogOut, Trash2 } from "lucide-react";
+import { konfirmasi } from "@/lib/alert";
 
 export function AccountSecurity({ username }: { username: string }) {
   const router = useRouter();
@@ -56,9 +57,10 @@ export function AccountSecurity({ username }: { username: string }) {
       return;
     }
     if (
-      !confirm(
-        "Kode pemulihan lama akan tidak berlaku. Buat kode baru?"
-      )
+      !(await konfirmasi(
+        "Kode pemulihan lama akan tidak berlaku.",
+        "Buat kode baru?"
+      ))
     )
       return;
     setLoading("recovery");
@@ -81,7 +83,7 @@ export function AccountSecurity({ username }: { username: string }) {
 
   async function handleLogoutAll() {
     reset();
-    if (!confirm("Keluar dari semua perangkat?")) return;
+    if (!(await konfirmasi("Semua sesi di perangkat lain akan berakhir.", "Keluar dari semua perangkat?"))) return;
     setLoading("logout");
     try {
       const res = await fetch("/api/account/logout-all", { method: "POST" });
@@ -98,9 +100,10 @@ export function AccountSecurity({ username }: { username: string }) {
   async function handleDelete() {
     reset();
     if (
-      !confirm(
-        `Hapus akun @${username} beserta SEMUA data (log, tidur, olahraga, timbangan, profil)? Tindakan ini permanen.`
-      )
+      !(await konfirmasi(
+        `Akun @${username} beserta SEMUA data (log, tidur, olahraga, timbangan, profil) akan dihapus permanen.`,
+        "Hapus akun?"
+      ))
     )
       return;
     setLoading("delete");
