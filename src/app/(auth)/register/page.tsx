@@ -38,8 +38,7 @@ export default function RegisterPage() {
         setLoading(false);
         return;
       }
-      router.push("/onboarding");
-      router.refresh();
+      router.replace("/onboarding");
     } catch {
       setError("Terjadi kesalahan jaringan");
       setLoading(false);
@@ -120,8 +119,7 @@ export default function RegisterPage() {
 
           <button
             onClick={() => {
-              router.push("/onboarding");
-              router.refresh();
+              router.replace("/onboarding");
             }}
             className="w-full mt-4 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2"
           >

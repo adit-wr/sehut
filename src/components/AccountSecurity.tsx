@@ -88,8 +88,7 @@ export function AccountSecurity({ username }: { username: string }) {
     try {
       const res = await fetch("/api/account/logout-all", { method: "POST" });
       if (!res.ok) throw new Error("Gagal keluar dari semua perangkat");
-      router.push("/login");
-      router.refresh();
+      router.replace("/login");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal");
     } finally {
@@ -115,8 +114,7 @@ export function AccountSecurity({ username }: { username: string }) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menghapus akun");
-      router.push("/register");
-      router.refresh();
+      router.replace("/register");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menghapus akun");
     } finally {

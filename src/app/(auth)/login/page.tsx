@@ -36,14 +36,13 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      if (data.user?.role === "ADMIN") {
-        router.push("/admin");
-      } else if (data.user?.hasProfile) {
-        router.push("/dashboard");
-      } else {
-        router.push("/onboarding");
-      }
-      router.refresh();
+      const target =
+        data.user?.role === "ADMIN"
+          ? "/admin"
+          : data.user?.hasProfile
+            ? "/dashboard"
+            : "/onboarding";
+      router.replace(target);
     } catch {
       setError("Terjadi kesalahan jaringan");
       setLoading(false);

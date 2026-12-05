@@ -127,8 +127,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       setSuccess("Profil & target berhasil disimpan.");
       setLoading(false);
       if (mode === "onboarding") {
-        router.push("/dashboard");
-        router.refresh();
+        router.replace("/dashboard");
       }
     } catch {
       setError("Terjadi kesalahan jaringan");

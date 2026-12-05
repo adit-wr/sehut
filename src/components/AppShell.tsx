@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   CalendarDays,
   ChartNoAxesCombined,
   LogOut,
+  Loader2,
   Menu,
   Settings2,
   ShieldCheck,
@@ -14,6 +15,12 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
+
+function LinkPending() {
+  const { pending } = useLinkStatus();
+  if (!pending) return null;
+  return <Loader2 className="w-3.5 h-3.5 animate-spin ml-auto" />;
+}
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
@@ -40,8 +47,7 @@ export function AppShell({
     setLoggingOut(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
-      router.refresh();
+      router.replace("/login");
     } finally {
       setLoggingOut(false);
     }
@@ -78,6 +84,7 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch
                 onClick={() => setOpen(false)}
                 className={`group flex items-center gap-3 px-3 py-3 border-t border-slate-200 last:border-b text-[13px] font-bold uppercase tracking-[0.08em] transition-colors ${
                   active
@@ -94,6 +101,7 @@ export function AppShell({
                 </span>
                 <Icon className="w-4 h-4" />
                 {item.label}
+                <LinkPending />
               </Link>
             );
           })}
