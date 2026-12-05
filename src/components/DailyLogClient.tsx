@@ -252,11 +252,11 @@ export function DailyLogClient({
   }, [entries]);
 
   const inputCls =
-    "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
+    "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
 
   return (
     <div className="space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
@@ -276,24 +276,24 @@ export function DailyLogClient({
                 setLoading(true);
                 setError("");
               }}
-              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="px-3 py-2 rounded-none border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="mt-4 p-3 rounded-none bg-red-50 border border-red-200 text-red-700 text-sm">
             {error}
           </div>
         )}
         {notice && (
-          <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center gap-2">
+          <div className="mt-4 p-3 rounded-none bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center gap-2">
             <Check className="w-4 h-4" /> {notice}
           </div>
         )}
 
         <div className="mt-5 grid sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
             <p className="text-xs text-slate-600">Kalori</p>
             <p className="text-lg font-bold text-emerald-700">
               {Math.round(totals.kalori)}
@@ -303,7 +303,7 @@ export function DailyLogClient({
               </span>
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-blue-50 border border-blue-100">
+          <div className="p-3 rounded-none bg-blue-50 border border-blue-100">
             <p className="text-xs text-slate-600">Protein</p>
             <p className="text-lg font-bold text-blue-700">
               {Math.round(totals.protein)}g
@@ -313,13 +313,13 @@ export function DailyLogClient({
               </span>
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-100">
+          <div className="p-3 rounded-none bg-amber-50 border border-amber-100">
             <p className="text-xs text-slate-600">Karbo</p>
             <p className="text-lg font-bold text-amber-700">
               {Math.round(totals.karbo)}g
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-100">
+          <div className="p-3 rounded-none bg-rose-50 border border-rose-100">
             <p className="text-xs text-slate-600">Lemak</p>
             <p className="text-lg font-bold text-rose-700">
               {Math.round(totals.lemak)}g
@@ -328,7 +328,7 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-semibold text-slate-900">
             Makanan {formatTanggalIndo(tanggal)}
@@ -336,13 +336,13 @@ export function DailyLogClient({
           <div className="flex gap-2">
             <button
               onClick={handleCopyYesterday}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
             >
               <Copy className="w-3.5 h-3.5" /> Salin kemarin
             </button>
             <button
               onClick={() => setShowPicker(true)}
-              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
             >
               <Plus className="w-4 h-4" /> Tambah Makanan
             </button>
@@ -367,7 +367,7 @@ export function DailyLogClient({
                   <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
                     {JENIS_MAKAN_LABEL[key]}
                   </h3>
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
                     {items.map((e) => (
                       <div
                         key={e.id}
@@ -392,7 +392,7 @@ export function DailyLogClient({
                         </div>
                         <button
                           onClick={() => handleDeleteEntry(e.id)}
-                          className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                          className="p-2 rounded-none text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
                           aria-label="Hapus entri"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -407,11 +407,11 @@ export function DailyLogClient({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+              className={`w-10 h-10 rounded-none flex items-center justify-center ${
                 isGym ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"
               }`}
             >
@@ -455,7 +455,7 @@ export function DailyLogClient({
               />
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="p-4 rounded-none bg-slate-50 border border-slate-200">
               <div className="flex items-center gap-2 mb-3">
                 <Scale className="w-4 h-4 text-emerald-600" />
                 <p className="text-sm font-semibold text-slate-800">
@@ -481,7 +481,7 @@ export function DailyLogClient({
                 <button
                   onClick={handleSaveBb}
                   disabled={savingBb || !bbInput}
-                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
+                  className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
                 >
                   {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
                   Simpan BB
@@ -511,7 +511,7 @@ export function DailyLogClient({
           <button
             onClick={() => saveLog()}
             disabled={savingLog}
-            className="self-end px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
+            className="self-end px-4 py-2.5 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {savingLog ? (
               <Loader2 className="w-4 h-4 animate-spin" />

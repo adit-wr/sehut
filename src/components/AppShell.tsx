@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
@@ -25,7 +26,6 @@ export function AppShell({
   children,
   userName,
   userEmail,
-  hasProfile,
 }: {
   children: React.ReactNode;
   userName: string;
@@ -48,37 +48,36 @@ export function AppShell({
     }
   }
 
-  if (!hasProfile && pathname !== "/onboarding") {
-    // Server-side redirect ditangani di (app)/layout.tsx
-  }
-
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-50">
       <aside
         className={`${
-          open ? "block" : "hidden"
-        } lg:flex lg:w-64 flex-col bg-white border-r border-slate-200 p-4 fixed inset-y-0 left-0 z-40 w-64 lg:static lg:translate-x-0`}
+          open ? "flex" : "hidden"
+        } lg:flex lg:w-64 flex-col bg-white border-r-2 border-slate-900 dark:border-slate-200 p-5 fixed inset-y-0 left-0 z-40 w-64 lg:static`}
       >
-        <div className="flex items-center justify-between mb-7">
-          <Link href="/dashboard" className="flex items-center gap-2">
-            <span className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+        <div className="flex items-center justify-between mb-10">
+          <Link href="/dashboard" className="flex items-center gap-3">
+            <span className="w-9 h-9 bg-emerald-600 text-white flex items-center justify-center">
               <Dumbbell className="w-5 h-5" />
             </span>
-            <span className="font-bold text-lg tracking-tight text-slate-900">
+            <span className="font-black text-xl tracking-tighter uppercase text-slate-900 dark:text-slate-900">
               Sehut
             </span>
           </Link>
           <button
             onClick={() => setOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg hover:bg-slate-100"
+            className="lg:hidden p-1.5 hover:bg-slate-100 dark:hover:bg-slate-100"
             aria-label="Tutup menu"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <nav className="space-y-1 flex-1">
-          {navItems.map((item) => {
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400 mb-3">
+          Navigasi
+        </p>
+        <nav className="space-y-0 flex-1">
+          {navItems.map((item, index) => {
             const active = pathname === item.href;
             const Icon = item.icon;
             return (
@@ -86,30 +85,41 @@ export function AppShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                className={`group flex items-center gap-3 px-3 py-3 border-t border-slate-200 last:border-b text-[13px] font-bold uppercase tracking-[0.08em] transition-colors ${
                   active
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-emerald-600 text-white border-emerald-600"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-600 dark:hover:text-slate-900"
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <span
+                  className={`text-[10px] w-4 ${
+                    active ? "text-white/70" : "text-slate-400"
+                  }`}
+                >
+                  0{index + 1}
+                </span>
+                <Icon className="w-4 h-4" />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-auto pt-4 border-t border-slate-200">
-          <div className="mb-3 px-2">
-            <p className="text-sm font-semibold text-slate-800 truncate">
+        <div className="mt-8 pt-5 border-t-2 border-slate-900 dark:border-slate-200 space-y-3">
+          <div className="mb-1">
+            <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400 mb-1">
+              Akun
+            </p>
+            <p className="text-sm font-bold uppercase tracking-tight text-slate-900 dark:text-slate-900 truncate">
               {userName}
             </p>
-            <p className="text-xs text-slate-500 truncate">{userEmail}</p>
+            <p className="text-[11px] text-slate-500 truncate">{userEmail}</p>
           </div>
+          <ThemeToggle />
           <button
             onClick={handleLogout}
             disabled={loggingOut}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-red-50 hover:text-red-600 transition disabled:opacity-60"
+            className="w-full flex items-center gap-2 px-3 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 hover:bg-red-50 hover:text-red-700 transition disabled:opacity-60"
           >
             <LogOut className="w-4 h-4" />
             Keluar
@@ -119,23 +129,25 @@ export function AppShell({
 
       {open && (
         <button
-          className="lg:hidden fixed inset-0 bg-black/30 z-30"
+          className="lg:hidden fixed inset-0 bg-black/50 z-30"
           onClick={() => setOpen(false)}
           aria-label="Tutup menu"
         />
       )}
 
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden flex items-center justify-between p-4 bg-white border-b border-slate-200">
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
           <button
             onClick={() => setOpen(true)}
-            className="p-2 rounded-lg border border-slate-200"
+            className="p-2 border border-slate-300"
             aria-label="Buka menu"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="font-bold text-slate-900">Sehut</span>
-          <div className="w-9" />
+          <span className="font-black text-lg uppercase tracking-tighter text-slate-900 dark:text-slate-900">
+            Sehut
+          </span>
+          <ThemeToggle compact />
         </header>
         <main className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
           {children}

@@ -23,7 +23,7 @@ interface FoodFormProps {
 }
 
 const inputCls =
-  "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
+  "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
 
 export function FoodForm({
   initial,
@@ -112,7 +112,7 @@ export function FoodForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {showAi && (
-        <div className="p-3 rounded-xl bg-violet-50 border border-violet-200">
+        <div className="p-3 rounded-none bg-violet-50 border border-violet-200">
           <label className="block text-xs font-semibold text-violet-800 mb-1">
             <Sparkles className="w-3.5 h-3.5 inline mr-1" />
             Bantu isi pakai Gemini AI (opsional)
@@ -128,7 +128,7 @@ export function FoodForm({
               type="button"
               onClick={handleAi}
               disabled={aiLoading}
-              className="shrink-0 px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-60 flex items-center gap-1.5"
+              className="shrink-0 px-3 py-2 rounded-none bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-60 flex items-center gap-1.5"
             >
               {aiLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Estimasi
@@ -244,14 +244,14 @@ export function FoodForm({
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="px-4 py-2 rounded-none border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           Batal
         </button>
         <button
           type="submit"
           disabled={saving}
-          className="flex-1 py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+          className="flex-1 py-2 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           Simpan Makanan

@@ -129,23 +129,23 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   }
 
   const inputCls =
-    "w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white";
+    "w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white";
   const labelCls = "block text-sm font-medium text-slate-700 mb-1";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3 rounded-none bg-red-50 border border-red-200 text-red-700 text-sm">
           {error}
         </div>
       )}
       {success && (
-        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+        <div className="p-3 rounded-none bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
           {success}
         </div>
       )}
 
-      <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <h2 className="font-semibold text-slate-900 mb-4">Data Tubuh Saat Ini</h2>
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
@@ -218,7 +218,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
       </section>
 
-      <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <h2 className="font-semibold text-slate-900 mb-1">Tujuan Program</h2>
         <p className="text-xs text-slate-500 mb-4">
           Pilih salah satu. Target kalori & makro akan disesuaikan otomatis.
@@ -229,7 +229,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               key={key}
               type="button"
               onClick={() => changeGoal(key)}
-              className={`text-left p-3.5 rounded-xl border-2 text-sm font-medium transition ${
+              className={`text-left p-3.5 rounded-none border-2 text-sm font-medium transition ${
                 goal === key
                   ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                   : "border-slate-200 hover:border-emerald-300 text-slate-700"
@@ -260,7 +260,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
       </section>
 
-      <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -348,7 +348,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+        className="w-full py-3 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         {mode === "onboarding" ? "Simpan & Lihat Dashboard" : "Simpan Perubahan"}

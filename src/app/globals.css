@@ -1,23 +1,121 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  color-scheme: light;
+
+  /* Swiss accent: merah keras, netral abu, hitam/putih */
+  --color-emerald-50: #fef2f2;
+  --color-emerald-100: #fee2e2;
+  --color-emerald-200: #fecaca;
+  --color-emerald-400: #f87171;
+  --color-emerald-500: #ef4444;
+  --color-emerald-600: #dc2626;
+  --color-emerald-700: #b91c1c;
+  --color-emerald-800: #991b1b;
+  --color-emerald-900: #7f1d1d;
+
+  --color-teal-50: #fef2f2;
+  --color-slate-950: #09090b;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-slate-50: #0a0b0d;
+  --color-slate-100: #15171b;
+  --color-slate-200: #2a2e35;
+  --color-slate-300: #3a4049;
+  --color-slate-400: #878f9b;
+  --color-slate-500: #9aa2ae;
+  --color-slate-600: #b7bec8;
+  --color-slate-700: #d2d7de;
+  --color-slate-800: #e5e9ee;
+  --color-slate-900: #f6f8fa;
+
+  --color-emerald-50: #3a0d12;
+  --color-emerald-100: #5b1118;
+  --color-emerald-200: #7f1d1d;
+  --color-emerald-400: #f87171;
+  --color-emerald-500: #ef4444;
+  --color-emerald-600: #dc2626;
+  --color-emerald-700: #fca5a5;
+  --color-emerald-800: #fecaca;
+
+  --color-blue-50: #0c1b30;
+  --color-blue-100: #132b4a;
+  --color-blue-700: #93c5fd;
+  --color-amber-50: #2a1d06;
+  --color-amber-100: #3d2b08;
+  --color-amber-500: #f59e0b;
+  --color-amber-700: #fcd34d;
+  --color-rose-50: #2a0d14;
+  --color-rose-100: #43121d;
+  --color-rose-500: #f43f5e;
+  --color-rose-700: #fda4af;
+  --color-violet-50: #1a1030;
+  --color-violet-100: #261a45;
+  --color-violet-200: #3b2a5e;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-red-50: #3a0d12;
+  --color-red-100: #5b1118;
+  --color-red-200: #7f1d1d;
+  --color-red-700: #fca5a5;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: #f8fafc;
+  --color-foreground: #09090b;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 html {
-  color-scheme: light;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: #dc2626;
+  z-index: 60;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.035em;
+}
+
+h1 {
+  font-weight: 900;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-slate-50);
+  color: var(--color-slate-900);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Kartu putih jadi gelap di mode gelap, teks putih tetap putih */
+.dark .bg-white {
+  background-color: #111318;
+}
+
+/* Detail khas Swiss: garis tegas, sudut kotak, tanpa bayangan lembut */
+button,
+input,
+select,
+textarea {
+  border-radius: 0;
+}
+
+::selection {
+  background: #dc2626;
+  color: #fff;
 }

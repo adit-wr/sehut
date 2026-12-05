@@ -11,6 +11,7 @@ Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, a
 - Toggle **gym** harian + catatan workout sederhana; input **berat badan saat gym**
 - Riwayat timbangan (boleh lebih dari sekali seminggu) dan grafik BB
 - Dashboard: grafik BB, grafik kalori harian (7/30 hari), ringkasan makro, progress mingguan, pengingat harian
+- UI Bahasa Indonesia, grid Swiss (tipografi grotesk, aksen merah, sudut kotak), responsif, dengan tombol **dark / light mode** yang tersimpan di browser
 - Pustaka makanan bawaan Indonesia + makanan custom + estimasi Gemini AI
 - Salin log kemarin untuk input cepat
 

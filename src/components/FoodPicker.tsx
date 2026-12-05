@@ -203,7 +203,7 @@ export function FoodPicker({
   }
 
   const inputCls =
-    "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
+    "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -212,12 +212,12 @@ export function FoodPicker({
         onClick={onClose}
         aria-label="Tutup"
       />
-      <div className="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-5 sm:p-6">
+      <div className="relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-none p-5 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-slate-900">Tambah Makanan</h2>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-slate-100"
+            className="p-1.5 rounded-none hover:bg-slate-100"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -225,13 +225,13 @@ export function FoodPicker({
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+          <div className="mb-4 p-3 rounded-none bg-red-50 border border-red-200 text-red-700 text-sm">
             {error}
           </div>
         )}
 
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-violet-50 border border-violet-200">
+          <div className="p-3 rounded-none bg-violet-50 border border-violet-200">
             <label className="block text-xs font-semibold text-violet-800 mb-1">
               <Sparkles className="w-3.5 h-3.5 inline mr-1" />
               Estimasi cepat dengan Gemini (opsional)
@@ -246,7 +246,7 @@ export function FoodPicker({
               <button
                 onClick={handleAi}
                 disabled={aiLoading}
-                className="shrink-0 px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-60 flex items-center gap-1.5"
+                className="shrink-0 px-3 py-2 rounded-none bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 disabled:opacity-60 flex items-center gap-1.5"
               >
                 {aiLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Estimasi
@@ -273,7 +273,7 @@ export function FoodPicker({
                 className={`${inputCls} pl-9`}
               />
             </div>
-            <div className="mt-2 border border-slate-200 rounded-xl max-h-44 overflow-y-auto divide-y divide-slate-100">
+            <div className="mt-2 border border-slate-200 rounded-none max-h-44 overflow-y-auto divide-y divide-slate-100">
               {loadingFoods && (
                 <div className="p-4 text-center text-sm text-slate-500 flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" /> Memuat...
@@ -320,7 +320,7 @@ export function FoodPicker({
           </div>
 
           {current && (
-            <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+            <div className="p-4 rounded-none bg-emerald-50/70 border border-emerald-200 space-y-3">
               <p className="text-sm font-semibold text-emerald-800">
                 {current.nama}
               </p>
@@ -378,31 +378,31 @@ export function FoodPicker({
 
               {nutrisi ? (
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
-                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                  <div className="bg-white rounded-none p-2 border border-emerald-100">
                     <p className="text-[11px] text-slate-500">Gram</p>
                     <p className="font-semibold text-sm text-slate-800">
                       {konversi.gram}
                     </p>
                   </div>
-                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                  <div className="bg-white rounded-none p-2 border border-emerald-100">
                     <p className="text-[11px] text-slate-500">Kalori</p>
                     <p className="font-semibold text-sm text-emerald-700">
                       {nutrisi.kalori}
                     </p>
                   </div>
-                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                  <div className="bg-white rounded-none p-2 border border-emerald-100">
                     <p className="text-[11px] text-slate-500">Protein</p>
                     <p className="font-semibold text-sm text-emerald-700">
                       {nutrisi.protein}g
                     </p>
                   </div>
-                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                  <div className="bg-white rounded-none p-2 border border-emerald-100">
                     <p className="text-[11px] text-slate-500">Karbo</p>
                     <p className="font-semibold text-sm text-emerald-700">
                       {nutrisi.karbo}g
                     </p>
                   </div>
-                  <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                  <div className="bg-white rounded-none p-2 border border-emerald-100">
                     <p className="text-[11px] text-slate-500">Lemak</p>
                     <p className="font-semibold text-sm text-emerald-700">
                       {nutrisi.lemak}g
@@ -420,14 +420,14 @@ export function FoodPicker({
           <div className="flex gap-2 pt-1">
             <button
               onClick={onClose}
-              className="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="px-4 py-2.5 rounded-none border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Batal
             </button>
             <button
               onClick={handleSubmit}
               disabled={saving || !nutrisi}
-              className="flex-1 py-2.5 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" />}
               <Plus className="w-4 h-4" />

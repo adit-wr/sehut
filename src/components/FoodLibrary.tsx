@@ -82,7 +82,7 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari makanan..."
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full pl-9 pr-3 py-2.5 rounded-none border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
           />
         </div>
         <button
@@ -90,7 +90,7 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
             setEditing(null);
             setShowForm(true);
           }}
-          className="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
+          className="shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-none bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
         >
           <Plus className="w-4 h-4" />
           Tambah Makanan
@@ -98,13 +98,13 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-3 rounded-none bg-red-50 border border-red-200 text-red-700 text-sm">
           {error}
         </div>
       )}
 
       {(showForm || editing) && (
-        <div className="bg-white rounded-2xl border border-emerald-200 shadow-sm p-5 sm:p-6">
+        <div className="bg-white rounded-none border border-emerald-200 p-5 sm:p-6">
           <h2 className="font-semibold text-slate-900 mb-4">
             {editing ? `Ubah: ${editing.nama}` : "Makanan Baru"}
           </h2>
@@ -119,7 +119,7 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="bg-white rounded-none border border-slate-200 overflow-hidden">
         <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
           <h2 className="font-semibold text-slate-900 text-sm">
             Daftar Makanan ({filtered.length})
@@ -162,7 +162,7 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
                       setEditing(food);
                       setShowForm(false);
                     }}
-                    className="p-2 rounded-lg text-slate-500 hover:bg-emerald-50 hover:text-emerald-600"
+                    className="p-2 rounded-none text-slate-500 hover:bg-emerald-50 hover:text-emerald-600"
                     aria-label="Ubah"
                   >
                     <Pencil className="w-4 h-4" />
@@ -170,7 +170,7 @@ export function FoodLibrary({ initialFoods }: { initialFoods: FoodItem[] }) {
                   <button
                     onClick={() => handleDelete(food)}
                     disabled={busyId === food.id}
-                    className="p-2 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                    className="p-2 rounded-none text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                     aria-label="Hapus"
                   >
                     {busyId === food.id ? (

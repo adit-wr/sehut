@@ -95,7 +95,7 @@ export function DashboardClient() {
   }
   if (error || !data) {
     return (
-      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+      <div className="p-4 rounded-none bg-red-50 border border-red-200 text-red-700">
         {error || "Gagal memuat dashboard"}
       </div>
     );
@@ -144,7 +144,7 @@ export function DashboardClient() {
             <span className="font-semibold text-emerald-700">{goalLabel}</span>
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-300 overflow-hidden bg-white w-fit">
+        <div className="inline-flex rounded-none border border-slate-300 overflow-hidden bg-white w-fit">
           {([7, 30] as const).map((r) => (
             <button
               key={r}
@@ -162,7 +162,7 @@ export function DashboardClient() {
       </div>
 
       {data.pengingat.length > 0 && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+        <div className="rounded-none border border-amber-200 bg-amber-50 p-4">
           <div className="flex items-start gap-2 mb-2">
             <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
             <p className="font-semibold text-sm text-amber-900">
@@ -178,7 +178,7 @@ export function DashboardClient() {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <div className="bg-white rounded-none border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Scale className="w-4 h-4" /> BB Terbaru
           </div>
@@ -191,7 +191,7 @@ export function DashboardClient() {
               : "Belum ada timbangan"}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <div className="bg-white rounded-none border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Flame className="w-4 h-4" /> Kalori Hari Ini
           </div>
@@ -211,7 +211,7 @@ export function DashboardClient() {
             />
           </div>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <div className="bg-white rounded-none border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Activity className="w-4 h-4" /> Rata-rata Kalori/Minggu
           </div>
@@ -225,7 +225,7 @@ export function DashboardClient() {
               : "Belum ada data"}
           </p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+        <div className="bg-white rounded-none border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Dumbbell className="w-4 h-4" /> Hari Gym / Minggu
           </div>
@@ -244,7 +244,7 @@ export function DashboardClient() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+        <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -257,7 +257,7 @@ export function DashboardClient() {
             </div>
             {deltaBb !== null && (
               <span
-                className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg ${
+                className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-none ${
                   deltaBb > 0
                     ? "bg-emerald-50 text-emerald-700"
                     : deltaBb < 0
@@ -306,7 +306,7 @@ export function DashboardClient() {
                   <Line
                     type="monotone"
                     dataKey="bbKg"
-                    stroke="#059669"
+                    stroke="#dc2626"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
@@ -317,7 +317,7 @@ export function DashboardClient() {
           )}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+        <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-slate-900 flex items-center gap-2">
@@ -339,8 +339,8 @@ export function DashboardClient() {
                 <AreaChart data={calorieChart}>
                   <defs>
                     <linearGradient id="kaloriFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.5} />
-                      <stop offset="100%" stopColor="#10b981" stopOpacity={0.05} />
+                      <stop offset="0%" stopColor="#ef4444" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -356,7 +356,7 @@ export function DashboardClient() {
                   <Area
                     type="monotone"
                     dataKey="kalori"
-                    stroke="#059669"
+                    stroke="#dc2626"
                     strokeWidth={2}
                     fill="url(#kaloriFill)"
                   />
@@ -375,7 +375,7 @@ export function DashboardClient() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-1">
           <Target className="w-4 h-4 text-emerald-600" />
           Ringkasan Makro Hari Ini
@@ -422,7 +422,7 @@ export function DashboardClient() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-4">
           <CalendarDays className="w-4 h-4 text-emerald-600" />
           Progres Mingguan
