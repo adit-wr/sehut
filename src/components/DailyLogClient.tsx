@@ -671,7 +671,7 @@ export function DailyLogClient({
         </div>
 
         {loading ? (
-          <LoadingState label="Memuat log" compact />
+          <LoadingState compact />
         ) : entries.length === 0 ? (
           <div className="py-10 text-center text-slate-500">
             Belum ada makanan tercatat untuk tanggal ini.

@@ -14,7 +14,6 @@ import {
   YAxis,
 } from "recharts";
 import {
-  Activity,
   AlertCircle,
   ArrowDownRight,
   ArrowUpRight,
@@ -144,7 +143,7 @@ export function DashboardClient({ name }: { name: string }) {
   }, [mode, bulan]);
 
   if (loading) {
-    return <LoadingState label="Memuat dashboard" />;
+    return <LoadingState />;
   }
   if (error || !data) {
     return (
@@ -315,7 +314,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Scale className="w-4 h-4" /> BB Terbaru
@@ -348,20 +347,6 @@ export function DashboardClient({ name }: { name: string }) {
               }}
             />
           </div>
-        </div>
-        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
-          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
-            <Activity className="w-4 h-4" /> Rata-rata Kalori/Minggu
-          </div>
-          <p className="text-2xl font-bold text-slate-900">
-            {lastWeek?.rataKalori ?? 0}
-            <span className="text-sm font-normal text-slate-500"> kkal</span>
-          </p>
-          <p className="text-[11px] text-slate-500 mt-1">
-            {lastWeek
-              ? `${lastWeek.hariTerisi} hari · ${formatTanggalIndo(lastWeek.senin)}–${formatTanggalIndo(addDays(lastWeek.senin, 6))}`
-              : "Belum ada data"}
-          </p>
         </div>
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
@@ -413,10 +398,6 @@ export function DashboardClient({ name }: { name: string }) {
               l: "Rata-rata tidur",
               v: jamTidur(data.ringkasan.rataTidurPeriode),
             },
-            {
-              l: "Rata-rata kalori/periode",
-              v: `${data.ringkasan.rataKalori} kkal`,
-            },
           ].map((x) => (
             <div key={x.l} className="p-2.5 border border-slate-200 bg-slate-50">
               <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">
@@ -456,7 +437,7 @@ export function DashboardClient({ name }: { name: string }) {
                 Grafik Berat Badan
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Data dari timbangan saat gym
+                Data dari catatan timbang berat badan
               </p>
             </div>
             {deltaBb !== null && (
