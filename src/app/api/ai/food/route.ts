@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
-import { estimateFoodWithGemini } from "@/lib/gemini";
+import { estimateFoodWithGemini, BukanMakananError } from "@/lib/gemini";
 import { cleanText } from "@/lib/security";
 
 export async function POST(req: Request) {
@@ -28,6 +28,9 @@ export async function POST(req: Request) {
     const estimate = await estimateFoodWithGemini(query);
     return NextResponse.json({ estimate });
   } catch (err) {
+    if (err instanceof BukanMakananError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     console.error("Gemini estimate error:", err);
     return NextResponse.json(
       {
