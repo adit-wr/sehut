@@ -322,11 +322,10 @@ export function DashboardClient({ name }: { name: string }) {
                   }))}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
+                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <YAxis
                     domain={bbDomain}
-                    fontSize={11}
-                    stroke="var(--color-slate-500)"
+                    tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
                     unit=" kg"
                   />
                   <Tooltip
@@ -376,8 +375,8 @@ export function DashboardClient({ name }: { name: string }) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
-                  <YAxis fontSize={11} stroke="var(--color-slate-500)" />
+                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} kkal`,
@@ -506,8 +505,8 @@ export function DashboardClient({ name }: { name: string }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={tidurChart}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
-                  <YAxis fontSize={11} stroke="var(--color-slate-500)" unit=" j" />
+                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} unit=" j" />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} jam`,
