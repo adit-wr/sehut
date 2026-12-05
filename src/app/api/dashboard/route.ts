@@ -296,6 +296,39 @@ export async function GET(req: Request) {
       pengingat.push("Tidur terakhir kurang dari 6 jam. Usahakan istirahat cukup.");
     }
 
+    const kaloriHariIni = todayLog?.kalori ?? 0;
+    const target = profile.targetKalori;
+    if (todayLog && kaloriHariIni > 0) {
+      const selisih = kaloriHariIni - target;
+      if (profile.goal === "BULKING") {
+        if (selisih < 0) {
+          pengingat.push(
+            `Kalori hari ini ${kaloriHariIni} kkal, kurang ${-selisih} kkal dari target bulking (${target} kkal).`
+          );
+        } else if (selisih > 300) {
+          pengingat.push(
+            `Kalori hari ini ${kaloriHariIni} kkal, ${selisih} kkal di atas target bulking (${target} kkal). Jaga surplus tetap wajar.`
+          );
+        }
+      } else if (profile.goal === "CUTTING") {
+        if (selisih > 0) {
+          pengingat.push(
+            `Kalori hari ini ${kaloriHariIni} kkal, melebihi target cutting (${target} kkal) sebanyak ${selisih} kkal.`
+          );
+        } else if (selisih < -400) {
+          pengingat.push(
+            `Kalori hari ini jauh di bawah target cutting (${target} kkal). Risiko kehilangan otot, tambah protein/makan.`
+          );
+        }
+      } else if (Math.abs(selisih) > 200) {
+        pengingat.push(
+          selisih > 0
+            ? `Kalori hari ini ${kaloriHariIni} kkal, ${selisih} kkal di atas target maintenance (${target} kkal).`
+            : `Kalori hari ini ${kaloriHariIni} kkal, kurang ${-selisih} kkal dari target maintenance (${target} kkal).`
+        );
+      }
+    }
+
     return NextResponse.json({
       today,
       period: {

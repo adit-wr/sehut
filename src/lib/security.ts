@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { prisma } from "./db";
-import { getLatestValidDate } from "./calc";
+import { DEFAULT_TIMEZONE, getTodayString } from "./calc";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const RESERVED_USERNAMES = new Set([
@@ -49,8 +49,14 @@ export function cleanText(value: unknown, maxLength = 300): string | null {
   return cleaned.slice(0, maxLength);
 }
 
-/** Format YYYY-MM-DD, tidak di masa depan, dan tidak sebelum 2000. */
-export function isTanggalWajar(value: unknown): boolean {
+/**
+ * Format YYYY-MM-DD, tidak di masa depan (menurut zona waktu user),
+ * dan tidak sebelum 2000.
+ */
+export function isTanggalWajar(
+  value: unknown,
+  timeZone: string = DEFAULT_TIMEZONE
+): boolean {
   const tanggal = String(value ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return false;
   const [y, m, d] = tanggal.split("-").map(Number);
@@ -58,7 +64,7 @@ export function isTanggalWajar(value: unknown): boolean {
   if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
     return false;
   }
-  return tanggal >= "2000-01-01" && tanggal <= getLatestValidDate();
+  return tanggal >= "2000-01-01" && tanggal <= getTodayString(timeZone);
 }
 
 export function getClientIp(req: Request): string {

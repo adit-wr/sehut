@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
-import { isTanggalWajar, cleanText } from "@/lib/security";
+import { cleanText } from "@/lib/security";
+import { isTanggalWajarUser } from "@/lib/timezone";
 import { isGymActivityName, syncDailyLogGym } from "@/lib/activity-gym";
 
 const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
@@ -36,7 +37,7 @@ export async function PUT(req: Request, { params }: Params) {
 
     const body = await req.json();
     const tanggal = String(body.tanggal ?? existing.dailyLog.tanggal);
-    if (!isTanggalWajar(tanggal)) {
+    if (!(await isTanggalWajarUser(tanggal))) {
       return NextResponse.json(
         { error: "Tanggal tidak valid atau di masa depan" },
         { status: 400 }

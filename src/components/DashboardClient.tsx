@@ -362,7 +362,7 @@ export function DashboardClient({ name }: { name: string }) {
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
             {lastWeek
-              ? `Minggu ${formatTanggalIndo(lastWeek.senin)}`
+              ? `${lastWeek.hariTerisi} hari · ${formatTanggalIndo(lastWeek.senin)}–${formatTanggalIndo(addDays(lastWeek.senin, 6))}`
               : "Belum ada data"}
           </p>
         </div>

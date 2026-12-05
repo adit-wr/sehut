@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Loader2, X } from "lucide-react";
+import { getNowLocalString } from "@/lib/calc";
 
 export function EditSleepDialog({
   sleep,
@@ -65,8 +66,15 @@ export function EditSleepDialog({
             <label className="block text-xs font-medium text-slate-600 mb-1">Tidur Mulai</label>
             <input
               type="datetime-local"
+              max={getNowLocalString()}
               value={mulai}
-              onChange={(e) => setMulai(e.target.value)}
+              onChange={(e) =>
+                setMulai(
+                  e.target.value > getNowLocalString()
+                    ? getNowLocalString()
+                    : e.target.value
+                )
+              }
               className={inputCls}
             />
           </div>
@@ -74,8 +82,15 @@ export function EditSleepDialog({
             <label className="block text-xs font-medium text-slate-600 mb-1">Bangun</label>
             <input
               type="datetime-local"
+              max={getNowLocalString()}
               value={bangun}
-              onChange={(e) => setBangun(e.target.value)}
+              onChange={(e) =>
+                setBangun(
+                  e.target.value > getNowLocalString()
+                    ? getNowLocalString()
+                    : e.target.value
+                )
+              }
               className={inputCls}
             />
           </div>

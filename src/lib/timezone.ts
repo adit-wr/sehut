@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { DEFAULT_TIMEZONE, getTodayString } from "./calc";
+import { isTanggalWajar } from "./security";
 
 export const TIMEZONE_COOKIE = "sehut_tz";
 
@@ -24,4 +25,9 @@ export async function getUserTimeZone(): Promise<string> {
 
 export async function getUserToday(): Promise<string> {
   return getTodayString(await getUserTimeZone());
+}
+
+/** Validasi tanggal memakai zona waktu user (menolak tanggal masa depan). */
+export async function isTanggalWajarUser(value: unknown): Promise<boolean> {
+  return isTanggalWajar(value, await getUserTimeZone());
 }

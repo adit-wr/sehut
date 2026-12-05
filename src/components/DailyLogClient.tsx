@@ -17,6 +17,7 @@ import {
 import {
   formatDurasi,
   formatTanggalIndo,
+  getNowLocalString,
   getTodayString,
   JENIS_MAKAN_LABEL,
   type JenisMakan,
@@ -590,7 +591,8 @@ export function DailyLogClient({
               max={getTodayString()}
               style={{ minWidth: 0 }}
               onChange={(e) => {
-                setTanggal(e.target.value);
+                const value = e.target.value;
+                setTanggal(value > getTodayString() ? getTodayString() : value);
                 setLoading(true);
                 setError("");
               }}
@@ -809,8 +811,15 @@ export function DailyLogClient({
             </label>
             <input
               type="datetime-local"
+              max={getNowLocalString()}
               value={sleepMulai}
-              onChange={(e) => setSleepMulai(e.target.value)}
+              onChange={(e) =>
+                setSleepMulai(
+                  e.target.value > getNowLocalString()
+                    ? getNowLocalString()
+                    : e.target.value
+                )
+              }
               className={inputCls}
             />
           </div>
@@ -820,8 +829,15 @@ export function DailyLogClient({
             </label>
             <input
               type="datetime-local"
+              max={getNowLocalString()}
               value={sleepBangun}
-              onChange={(e) => setSleepBangun(e.target.value)}
+              onChange={(e) =>
+                setSleepBangun(
+                  e.target.value > getNowLocalString()
+                    ? getNowLocalString()
+                    : e.target.value
+                )
+              }
               className={inputCls}
             />
           </div>

@@ -8,13 +8,21 @@ import { normalizeUsername } from "./security";
  */
 export async function isAdminUser() {
   const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") {
+    return null;
+  }
+  return user;
+}
+
+/**
+ * Super admin adalah akun admin utama yang username-nya diatur
+ * lewat environment variable ADMIN_USERNAME. Hanya super admin yang
+ * boleh mengubah role admin lain atau memaksa logout.
+ */
+export async function isSuperAdmin() {
+  const user = await isAdminUser();
   const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
-  if (
-    !user ||
-    user.role !== "ADMIN" ||
-    !adminUsername ||
-    user.username !== adminUsername
-  ) {
+  if (!user || !adminUsername || user.username !== adminUsername) {
     return null;
   }
   return user;

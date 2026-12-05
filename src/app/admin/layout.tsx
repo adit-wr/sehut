@@ -9,7 +9,9 @@ export default async function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  const isSuper =
+    (process.env.ADMIN_USERNAME ?? "").trim().toLowerCase() === admin.username;
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -24,7 +26,7 @@ export default async function AdminLayout({
                 Sehut Admin
               </span>
               <span className="block text-[10px] uppercase tracking-[0.22em] text-slate-400 mt-1">
-                Control panel
+                {isSuper ? "Super admin" : "Admin"} · Control panel
               </span>
             </span>
           </Link>

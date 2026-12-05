@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
-import { cleanText, isTanggalWajar } from "@/lib/security";
+import { cleanText } from "@/lib/security";
+import { isTanggalWajarUser } from "@/lib/timezone";
 
 export async function GET(req: Request) {
   const user = await getCurrentUser();
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
     }
     const body = await req.json();
     const tanggal = String(body.tanggal ?? "");
-    if (!isTanggalWajar(tanggal)) {
+    if (!(await isTanggalWajarUser(tanggal))) {
       return NextResponse.json(
         { error: "Tanggal tidak valid atau di masa depan" },
         { status: 400 }

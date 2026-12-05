@@ -201,7 +201,11 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               min="1900-01-01"
               max={hariIni}
               value={tanggalLahir}
-              onChange={(e) => setTanggalLahir(e.target.value)}
+              onChange={(e) =>
+                setTanggalLahir(
+                  e.target.value > hariIni ? hariIni : e.target.value
+                )
+              }
               className={inputCls}
             />
           </div>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft as BackIcon, BedDouble, Dumbbell, Moon, Scale, Utensils } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { isSuperAdmin } from "@/lib/admin";
 import { getCurrentUser } from "@/lib/auth";
 import {
   formatDurasi,
@@ -19,7 +20,10 @@ export default async function AdminUserDetail({
   params: Promise<{ userId: string }>;
 }) {
   const { userId } = await params;
-  const me = await getCurrentUser();
+  const [me, superAdmin] = await Promise.all([
+    getCurrentUser(),
+    isSuperAdmin(),
+  ]);
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -41,7 +45,7 @@ export default async function AdminUserDetail({
   if (!user) notFound();
 
   await prisma.adminAuditLog.create({
-    data: { adminId: me!.id, action: "VIEW_USER", targetId: user.id },
+    data: { adminId: me?.id ?? "unknown", action: "VIEW_USER", targetId: user.id },
   });
 
   const totalMakanan = user.dailyLogs.reduce((a, l) => a + l.entries.length, 0);
@@ -82,7 +86,7 @@ export default async function AdminUserDetail({
           </span>
         </div>
 
-        {me?.id !== user.id && (
+        {superAdmin && superAdmin.id !== user.id && (
           <AdminUserActions
             userId={user.id}
             username={user.username}

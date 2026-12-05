@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { isAdminUser } from "@/lib/admin";
+import { isSuperAdmin } from "@/lib/admin";
 import { guardMutation } from "@/lib/api-guard";
 import { normalizeUsername } from "@/lib/security";
 
@@ -15,7 +15,7 @@ export async function PATCH(req: Request, { params }: Params) {
   if (guardError) return guardError;
 
   try {
-    const me = await isAdminUser();
+    const me = await isSuperAdmin();
     if (!me) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }

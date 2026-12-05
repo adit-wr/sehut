@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { isTanggalWajarUser } from "@/lib/timezone";
 import { guardMutation } from "@/lib/api-guard";
 import { hitungDurasiTidur } from "@/lib/calc";
-import { isTanggalWajar } from "@/lib/security";
 
 const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
 
     // Tidur dicatat pada tanggal BANGUN
     const tanggalBangun = bangun.slice(0, 10);
-    if (!isTanggalWajar(tanggalBangun)) {
+    if (!(await isTanggalWajarUser(tanggalBangun))) {
       return NextResponse.json(
         { error: "Tanggal bangun tidak valid atau di masa depan" },
         { status: 400 }
