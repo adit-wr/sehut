@@ -24,6 +24,7 @@ import {
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 import { konfirmasi } from "@/lib/alert";
+import { LoadingState } from "./LoadingState";
 import { EditFoodDialog } from "./EditFoodDialog";
 import { EditSleepDialog } from "./EditSleepDialog";
 import { EditActivityDialog } from "./EditActivityDialog";
@@ -670,9 +671,7 @@ export function DailyLogClient({
         </div>
 
         {loading ? (
-          <div className="py-10 text-center text-slate-500 flex items-center justify-center gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> Memuat...
-          </div>
+          <LoadingState label="Memuat log" compact />
         ) : entries.length === 0 ? (
           <div className="py-10 text-center text-slate-500">
             Belum ada makanan tercatat untuk tanggal ini.

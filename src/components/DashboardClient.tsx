@@ -26,6 +26,7 @@ import {
   Scale,
   Target,
 } from "lucide-react";
+import { LoadingState } from "./LoadingState";
 import {
   addDays,
   formatTanggalIndo,
@@ -143,11 +144,7 @@ export function DashboardClient({ name }: { name: string }) {
   }, [mode, bulan]);
 
   if (loading) {
-    return (
-      <div className="py-20 text-center text-slate-500 flex items-center justify-center gap-2">
-        <Loader2 className="w-5 h-5 animate-spin" /> Memuat dashboard...
-      </div>
-    );
+    return <LoadingState label="Memuat dashboard" />;
   }
   if (error || !data) {
     return (

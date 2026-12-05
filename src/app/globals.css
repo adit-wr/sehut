@@ -198,3 +198,13 @@ input[type="time"] {
     font-size: 16px !important;
   }
 }
+
+/* Indikator loading seragam */
+@keyframes sehut-loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
