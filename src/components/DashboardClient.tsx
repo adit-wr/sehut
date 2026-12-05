@@ -536,16 +536,16 @@ export function DashboardClient({ name }: { name: string }) {
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm tabular-nums">
               <thead>
                 <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
                   <th className="py-2 pr-3 font-medium">Minggu</th>
-                  <th className="py-2 pr-3 font-medium">Rata Kalori</th>
-                  <th className="py-2 pr-3 font-medium">Rata Protein</th>
-                  <th className="py-2 pr-3 font-medium">Hari Gym</th>
-                  <th className="py-2 pr-3 font-medium">BB Terakhir</th>
-                  <th className="py-2 pr-3 font-medium">Tidur</th>
-                  <th className="py-2 font-medium">Timbangan</th>
+                  <th className="py-2 pr-3 font-medium text-right">Rata Kalori</th>
+                  <th className="py-2 pr-3 font-medium text-right">Rata Protein</th>
+                  <th className="py-2 pr-3 font-medium text-right">Hari Gym</th>
+                  <th className="py-2 pr-3 font-medium text-right">BB Terakhir</th>
+                  <th className="py-2 pr-3 font-medium text-right">Tidur</th>
+                  <th className="py-2 font-medium text-right">Timbangan</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -554,14 +554,14 @@ export function DashboardClient({ name }: { name: string }) {
                     <td className="py-2.5 pr-3 whitespace-nowrap">
                       {formatTanggalIndo(w.senin)}
                     </td>
-                    <td className="py-2.5 pr-3">{w.rataKalori} kkal</td>
-                    <td className="py-2.5 pr-3">{w.rataProtein} g</td>
-                    <td className="py-2.5 pr-3">{w.hariGym} hari</td>
-                    <td className="py-2.5 pr-3">
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataKalori} kkal</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataProtein} g</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.hariGym} hari</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                       {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
                     </td>
-                    <td className="py-2.5 pr-3">{jamTidur(w.rataTidurMenit)}</td>
-                    <td className="py-2.5">{w.jumlahTimbangan}x</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{jamTidur(w.rataTidurMenit)}</td>
+                    <td className="py-2.5 text-right">{w.jumlahTimbangan}x</td>
                   </tr>
                 ))}
               </tbody>

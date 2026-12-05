@@ -83,6 +83,7 @@ export function DailyLogClient({
   const [sleepBangun, setSleepBangun] = useState("");
   const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
   const [savingSleep, setSavingSleep] = useState(false);
+  const [sleepError, setSleepError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -187,9 +188,9 @@ export function DailyLogClient({
   }
 
   async function handleAddSleep() {
-    setError("");
+    setSleepError("");
     if (!sleepMulai || !sleepBangun) {
-      setError("Isi jam tidur dan jam bangun");
+      setSleepError("Isi jam tidur dan jam bangun");
       return;
     }
     setSavingSleep(true);
@@ -208,20 +209,29 @@ export function DailyLogClient({
       if (data.tanggal === tanggal) {
         setLog((prev) =>
           prev
-            ? { ...prev, sleeps: [...prev.sleeps, data.sleep] }
+            ? {
+                ...prev,
+                sleeps: [...(prev.sleeps ?? []), data.sleep].sort((a, b) =>
+                  a.mulai.localeCompare(b.mulai)
+                ),
+              }
             : prev
         );
         setNotice("Jadwal tidur tersimpan");
+        setTimeout(() => setNotice(""), 2500);
+        setSleepMulai("");
+        setSleepBangun("");
       } else {
+        // Tidur tercatat pada tanggal bangun yang berbeda: pindah ke tanggal itu
         setNotice(
           `Tidur dicatat pada tanggal bangun: ${formatTanggalIndo(data.tanggal)}`
         );
+        setSleepMulai("");
+        setSleepBangun("");
+        setTanggal(data.tanggal);
       }
-      setTimeout(() => setNotice(""), 2500);
-      setSleepMulai("");
-      setSleepBangun("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menyimpan tidur");
+      setSleepError(err instanceof Error ? err.message : "Gagal menyimpan tidur");
     } finally {
       setSavingSleep(false);
     }
@@ -454,30 +464,30 @@ export function DailyLogClient({
                     {items.map((e) => (
                       <div
                         key={e.id}
-                        className="px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50"
+                        className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3 hover:bg-slate-50"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-slate-800 truncate">
                             {e.namaSnapshot}
                           </p>
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs text-slate-500 tabular-nums">
                             {e.satuan === "GRAM"
                               ? `${e.gramDihitung} g`
                               : `${e.jumlah} porsi`}
                           </p>
                         </div>
-                        <div className="text-right shrink-0">
-                          <p className="text-sm font-semibold text-slate-800">
+                        <div className="text-right tabular-nums">
+                          <p className="text-sm font-semibold text-slate-800 whitespace-nowrap">
                             {Math.round(e.kalori)} kkal
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-[11px] text-slate-500 whitespace-nowrap">
                             P {Math.round(e.protein)}g • K {Math.round(e.karbo)}g • L{" "}
                             {Math.round(e.lemak)}g
                           </p>
                         </div>
                         <button
                           onClick={() => handleDeleteEntry(e.id)}
-                          className="p-2 rounded-none text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
                           aria-label="Hapus entri"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -512,7 +522,7 @@ export function DailyLogClient({
             {sleeps.map((s) => (
               <div
                 key={s.id}
-                className="px-3.5 py-3 flex items-center justify-between gap-3"
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -534,12 +544,12 @@ export function DailyLogClient({
                     {formatTanggalIndo(s.bangun.slice(0, 10))} {s.bangun.slice(11)}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-slate-700 shrink-0">
+                <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                   {formatDurasi(s.durasiMenit)}
                 </span>
                 <button
                   onClick={() => handleDeleteSleep(s.id)}
-                  className="p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
                   aria-label="Hapus tidur"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -588,6 +598,12 @@ export function DailyLogClient({
             </select>
           </div>
         </div>
+
+        {sleepError && (
+          <p className="text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-2">
+            {sleepError}
+          </p>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p className="text-xs text-slate-500">
