@@ -52,6 +52,12 @@ export async function GET() {
         { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
       );
       const tidurMenit = log.sleeps.reduce((acc, s) => acc + s.durasiMenit, 0);
+      const tidurMalamMenit = log.sleeps
+        .filter((s) => s.tipe !== "SIANG")
+        .reduce((acc, s) => acc + s.durasiMenit, 0);
+      const tidurSiangMenit = log.sleeps
+        .filter((s) => s.tipe === "SIANG")
+        .reduce((acc, s) => acc + s.durasiMenit, 0);
       return {
         tanggal: log.tanggal,
         kalori: Math.round(totals.kalori),
@@ -62,6 +68,8 @@ export async function GET() {
         jumlahMakanan: log.entries.length,
         bbKg: log.weighIn?.bbKg ?? null,
         tidurMenit,
+        tidurMalamMenit,
+        tidurSiangMenit,
         jumlahTidur: log.sleeps.length,
       };
     });

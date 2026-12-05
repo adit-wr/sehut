@@ -43,6 +43,8 @@ interface DailyPoint {
   jumlahMakanan: number;
   bbKg: number | null;
   tidurMenit: number;
+  tidurMalamMenit: number;
+  tidurSiangMenit: number;
   jumlahTidur: number;
 }
 
@@ -150,8 +152,11 @@ export function DashboardClient({ name }: { name: string }) {
     menit > 0 ? `${Math.floor(menit / 60)}j ${menit % 60}m` : "—";
   const tidurChart = visibleChart.map((d) => ({
     label: d.label,
-    jam: Math.round((d.tidurMenit / 60) * 10) / 10,
+    malam: Math.round((d.tidurMalamMenit / 60) * 10) / 10,
+    siang: Math.round((d.tidurSiangMenit / 60) * 10) / 10,
   }));
+  const labelTipeTidur = (tipe: string) =>
+    tipe === "SIANG" ? "Tidur siang" : "Tidur malam";
 
   return (
     <div className="space-y-5">
@@ -455,7 +460,11 @@ export function DashboardClient({ name }: { name: string }) {
           </div>
           <div className="flex gap-2">
             <div className="px-3 py-2 border border-slate-200 bg-slate-50">
-              <p className="text-[11px] text-slate-500">Tidur terakhir</p>
+              <p className="text-[11px] text-slate-500">
+                {data.tidurTerakhir
+                  ? labelTipeTidur(data.tidurTerakhir.tipe)
+                  : "Tidur terakhir"}
+              </p>
               <p className="text-sm font-bold text-slate-900">
                 {data.tidurTerakhir
                   ? jamTidur(data.tidurTerakhir.durasiMenit)
@@ -470,25 +479,39 @@ export function DashboardClient({ name }: { name: string }) {
             </div>
           </div>
         </div>
-        {tidurChart.every((d) => d.jam === 0) ? (
+        {tidurChart.every((d) => d.malam === 0 && d.siang === 0) ? (
           <p className="py-10 text-center text-sm text-slate-500">
             Belum ada catatan tidur pada rentang ini.
           </p>
         ) : (
-          <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={tidurChart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
-                <YAxis fontSize={11} stroke="#64748b" unit=" j" />
-                <Tooltip
-                  formatter={(value) => [`${value} jam`, "Tidur"]}
-                  contentStyle={{ fontSize: 12 }}
-                />
-                <Bar dataKey="jam" fill="#4f46e5" radius={0} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <>
+            <div className="flex items-center gap-4 mb-2 text-xs text-slate-600">
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 bg-indigo-600 inline-block" /> Tidur malam
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-3 h-3 bg-sky-400 inline-block" /> Tidur siang
+              </span>
+            </div>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={tidurChart}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
+                  <YAxis fontSize={11} stroke="#64748b" unit=" j" />
+                  <Tooltip
+                    formatter={(value, name) => [
+                      `${value} jam`,
+                      name === "malam" ? "Tidur malam" : "Tidur siang",
+                    ]}
+                    contentStyle={{ fontSize: 12 }}
+                  />
+                  <Bar dataKey="malam" stackId="tidur" fill="#4f46e5" radius={0} />
+                  <Bar dataKey="siang" stackId="tidur" fill="#38bdf8" radius={0} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
         )}
       </div>
 
