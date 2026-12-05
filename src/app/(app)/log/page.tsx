@@ -18,6 +18,7 @@ export default async function LogPage() {
     include: {
       entries: { orderBy: { createdAt: "asc" } },
       sleeps: { orderBy: { mulai: "asc" } },
+      activities: { orderBy: { createdAt: "asc" } },
       weighIn: true,
     },
   });

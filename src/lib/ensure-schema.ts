@@ -78,6 +78,16 @@ const DDL: string[] = [
     "count" INTEGER NOT NULL DEFAULT 1,
     CONSTRAINT "RateLimit_pkey" PRIMARY KEY ("id")
   )`,
+  `CREATE TABLE IF NOT EXISTS "Activity" (
+    "id" TEXT NOT NULL,
+    "dailyLogId" TEXT NOT NULL,
+    "nama" TEXT NOT NULL,
+    "durasiMenit" INTEGER NOT NULL,
+    "intensitas" TEXT NOT NULL DEFAULT 'SEDANG',
+    "catatan" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Activity_pkey" PRIMARY KEY ("id")
+  )`,
   `CREATE TABLE IF NOT EXISTS "SleepEntry" (
     "id" TEXT NOT NULL,
     "dailyLogId" TEXT NOT NULL,
@@ -111,6 +121,7 @@ const DDL: string[] = [
   `CREATE INDEX IF NOT EXISTS "RateLimit_windowStart_idx" ON "RateLimit"("windowStart")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "RateLimit_key_windowStart_key" ON "RateLimit"("key", "windowStart")`,
   `CREATE INDEX IF NOT EXISTS "SleepEntry_dailyLogId_idx" ON "SleepEntry"("dailyLogId")`,
+  `CREATE INDEX IF NOT EXISTS "Activity_dailyLogId_idx" ON "Activity"("dailyLogId")`,
 
   // Foreign key (dibungkus DO block karena tidak ada IF NOT EXISTS)
   `DO $$ BEGIN
@@ -141,6 +152,11 @@ const DDL: string[] = [
   `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SleepEntry_dailyLogId_fkey') THEN
       ALTER TABLE "SleepEntry" ADD CONSTRAINT "SleepEntry_dailyLogId_fkey" FOREIGN KEY ("dailyLogId") REFERENCES "DailyLog"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+  END $$`,
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Activity_dailyLogId_fkey') THEN
+      ALTER TABLE "Activity" ADD CONSTRAINT "Activity_dailyLogId_fkey" FOREIGN KEY ("dailyLogId") REFERENCES "DailyLog"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     END IF;
   END $$`,
 ];

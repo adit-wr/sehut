@@ -57,6 +57,7 @@ model DailyLog {
 
   entries        FoodEntry[]
   sleeps         SleepEntry[]
+  activities     Activity[]
   weighIn        WeighIn?
 
   @@unique([userId, tanggal])
@@ -94,6 +95,21 @@ model FoodEntry {
   lemak        Float
 
   createdAt    DateTime @default(now())
+
+  @@index([dailyLogId])
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  dailyLogId  String
+  dailyLog    DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+
+  nama        String
+  durasiMenit Int
+  intensitas  String   @default("SEDANG") // "RINGAN" | "SEDANG" | "BERAT"
+  catatan     String?
+
+  createdAt   DateTime @default(now())
 
   @@index([dailyLogId])
 }

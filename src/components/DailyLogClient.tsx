@@ -8,6 +8,7 @@ import {
   Dumbbell,
   Loader2,
   Moon,
+  Activity as ActivityIcon,
   Plus,
   Save,
   Scale,
@@ -43,6 +44,14 @@ interface SleepEntry {
   tipe: string;
 }
 
+interface ActivityEntry {
+  id: string;
+  nama: string;
+  durasiMenit: number;
+  intensitas: string;
+  catatan: string | null;
+}
+
 interface LogData {
   id: string;
   tanggal: string;
@@ -51,8 +60,42 @@ interface LogData {
   catatan: string | null;
   entries: Entry[];
   sleeps: SleepEntry[];
+  activities: ActivityEntry[];
   weighIn: { id: string; bbKg: number } | null;
 }
+
+const OLAHRAGA = [
+  "Lari",
+  "Jalan Cepat",
+  "Badminton",
+  "Voli",
+  "Sepak Bola",
+  "Futsal",
+  "Basket",
+  "Renang",
+  "Bersepeda",
+  "Tenis",
+  "Tenis Meja",
+  "Yoga",
+  "Pilates",
+  "HIIT",
+  "Senam",
+  "Mendaki",
+  "Tinju",
+  "Muay Thai",
+  "Karate",
+  "Panahan",
+  "Golf",
+  "Skateboard",
+  "Dansa",
+  "Lainnya",
+];
+
+const INTENSITAS_LABEL: Record<string, string> = {
+  RINGAN: "Ringan",
+  SEDANG: "Sedang",
+  BERAT: "Berat",
+};
 
 export function DailyLogClient({
   initialTanggal,
@@ -84,6 +127,15 @@ export function DailyLogClient({
   const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
   const [savingSleep, setSavingSleep] = useState(false);
   const [sleepError, setSleepError] = useState("");
+  const [actNama, setActNama] = useState("Lari");
+  const [actNamaLain, setActNamaLain] = useState("");
+  const [actDurasi, setActDurasi] = useState("");
+  const [actIntensitas, setActIntensitas] = useState<"RINGAN" | "SEDANG" | "BERAT">(
+    "SEDANG"
+  );
+  const [actCatatan, setActCatatan] = useState("");
+  const [savingAct, setSavingAct] = useState(false);
+  const [actError, setActError] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -113,6 +165,11 @@ export function DailyLogClient({
 
   const entries = useMemo(() => log?.entries ?? [], [log]);
   const sleeps = useMemo(() => log?.sleeps ?? [], [log]);
+  const activities = useMemo(() => log?.activities ?? [], [log]);
+  const totalOlahraga = useMemo(
+    () => activities.reduce((acc, a) => acc + a.durasiMenit, 0),
+    [activities]
+  );
   const totalTidur = useMemo(
     () => sleeps.reduce((acc, s) => acc + s.durasiMenit, 0),
     [sleeps]
@@ -156,6 +213,7 @@ export function DailyLogClient({
           tanggal,
           entries: [],
           sleeps: [],
+          activities: [],
           weighIn: null,
           catatanWorkout: null,
           catatan: null,
@@ -237,6 +295,65 @@ export function DailyLogClient({
     }
   }
 
+  async function handleAddActivity() {
+    setActError("");
+    const nama = actNama === "Lainnya" ? actNamaLain.trim() : actNama;
+    const durasi = Number(actDurasi);
+    if (!nama) {
+      setActError("Isi nama olahraga");
+      return;
+    }
+    if (!Number.isFinite(durasi) || durasi < 1 || durasi > 600) {
+      setActError("Durasi harus 1–600 menit");
+      return;
+    }
+    setSavingAct(true);
+    try {
+      const res = await fetch("/api/activities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tanggal,
+          nama,
+          durasiMenit: durasi,
+          intensitas: actIntensitas,
+          catatan: actCatatan,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan olahraga");
+      setLog((prev) =>
+        prev
+          ? { ...prev, activities: [...(prev.activities ?? []), data.activity] }
+          : prev
+      );
+      setActDurasi("");
+      setActCatatan("");
+      if (actNama === "Lainnya") setActNamaLain("");
+      setNotice("Olahraga tersimpan");
+      setTimeout(() => setNotice(""), 2500);
+    } catch (err) {
+      setActError(err instanceof Error ? err.message : "Gagal menyimpan olahraga");
+    } finally {
+      setSavingAct(false);
+    }
+  }
+
+  async function handleDeleteActivity(id: string) {
+    if (!confirm("Hapus catatan olahraga ini?")) return;
+    const res = await fetch(`/api/activities/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      setActError(data.error || "Gagal menghapus olahraga");
+      return;
+    }
+    setLog((prev) =>
+      prev
+        ? { ...prev, activities: prev.activities.filter((a) => a.id !== id) }
+        : prev
+    );
+  }
+
   async function handleDeleteSleep(id: string) {
     if (!confirm("Hapus catatan tidur ini?")) return;
     const res = await fetch(`/api/sleep/${id}`, { method: "DELETE" });
@@ -270,6 +387,7 @@ export function DailyLogClient({
             catatan: catatan || null,
             entries: [data.entry],
             sleeps: [],
+            activities: [],
             weighIn: null,
           }
     );
@@ -620,6 +738,150 @@ export function DailyLogClient({
               <Plus className="w-4 h-4" />
             )}
             Tambah Tidur
+          </button>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
+            <ActivityIcon className="w-5 h-5" />
+          </span>
+          <div>
+            <h2 className="font-semibold text-slate-900">Olahraga Lain</h2>
+            <p className="text-xs text-slate-500">
+              Selain gym • Total {formatDurasi(totalOlahraga)}
+            </p>
+          </div>
+        </div>
+
+        {activities.length > 0 && (
+          <div className="divide-y divide-slate-100 border border-slate-200">
+            {activities.map((a) => (
+              <div
+                key={a.id}
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto_2rem] items-center gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border border-emerald-600 bg-emerald-600 text-white">
+                      {INTENSITAS_LABEL[a.intensitas] ?? a.intensitas}
+                    </span>
+                    <p className="text-sm font-medium text-slate-800 truncate">
+                      {a.nama}
+                    </p>
+                  </div>
+                  <p className="text-xs text-slate-500 truncate">
+                    {a.durasiMenit} menit
+                    {a.catatan ? ` • ${a.catatan}` : ""}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+                  {formatDurasi(a.durasiMenit)}
+                </span>
+                <button
+                  onClick={() => handleDeleteActivity(a.id)}
+                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
+                  aria-label="Hapus olahraga"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid sm:grid-cols-4 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Olahraga
+            </label>
+            <select
+              value={actNama}
+              onChange={(e) => setActNama(e.target.value)}
+              className={inputCls}
+            >
+              {OLAHRAGA.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </div>
+          {actNama === "Lainnya" && (
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Nama Olahraga
+              </label>
+              <input
+                value={actNamaLain}
+                onChange={(e) => setActNamaLain(e.target.value)}
+                placeholder="Contoh: Panjat Tebing"
+                className={inputCls}
+              />
+            </div>
+          )}
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Durasi (menit)
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={600}
+              value={actDurasi}
+              onChange={(e) => setActDurasi(e.target.value)}
+              placeholder="60"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Intensitas
+            </label>
+            <select
+              value={actIntensitas}
+              onChange={(e) =>
+                setActIntensitas(e.target.value as "RINGAN" | "SEDANG" | "BERAT")
+              }
+              className={inputCls}
+            >
+              <option value="RINGAN">Ringan</option>
+              <option value="SEDANG">Sedang</option>
+              <option value="BERAT">Berat</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Catatan (opsional)
+            </label>
+            <input
+              value={actCatatan}
+              onChange={(e) => setActCatatan(e.target.value)}
+              placeholder="Contoh: 5 km"
+              className={inputCls}
+            />
+          </div>
+        </div>
+
+        {actError && (
+          <p className="text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-2">
+            {actError}
+          </p>
+        )}
+
+        <div className="flex justify-end">
+          <button
+            onClick={handleAddActivity}
+            disabled={savingAct}
+            className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            {savingAct ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            Tambah Olahraga
           </button>
         </div>
       </div>

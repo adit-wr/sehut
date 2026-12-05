@@ -28,7 +28,7 @@ export async function GET() {
           userId: user.id,
           tanggal: { gte: start30, lte: today },
         },
-        include: { entries: true, sleeps: true, weighIn: true },
+        include: { entries: true, sleeps: true, activities: true, weighIn: true },
         orderBy: { tanggal: "asc" },
       }),
       prisma.weighIn.findMany({
@@ -52,6 +52,10 @@ export async function GET() {
         { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
       );
       const tidurMenit = log.sleeps.reduce((acc, s) => acc + s.durasiMenit, 0);
+      const olahragaMenit = log.activities.reduce(
+        (acc, a) => acc + a.durasiMenit,
+        0
+      );
       const tidurMalamMenit = log.sleeps
         .filter((s) => s.tipe !== "SIANG")
         .reduce((acc, s) => acc + s.durasiMenit, 0);
@@ -71,6 +75,8 @@ export async function GET() {
         tidurMalamMenit,
         tidurSiangMenit,
         jumlahTidur: log.sleeps.length,
+        olahragaMenit,
+        jumlahOlahraga: log.activities.length,
       };
     });
 
@@ -85,6 +91,7 @@ export async function GET() {
         bbList: number[];
         tidurTotal: number;
         tidurHari: number;
+        olahragaTotal: number;
       }
     >();
     for (const d of daily) {
@@ -100,12 +107,14 @@ export async function GET() {
           bbList: [],
           tidurTotal: 0,
           tidurHari: 0,
+          olahragaTotal: 0,
         };
       current.hari += 1;
       current.kaloriTotal += d.kalori;
       current.proteinTotal += d.protein;
       if (d.isGym) current.hariGym += 1;
       if (d.bbKg !== null) current.bbList.push(d.bbKg);
+      current.olahragaTotal += d.olahragaMenit;
       if (d.tidurMenit > 0) {
         current.tidurTotal += d.tidurMenit;
         current.tidurHari += 1;
@@ -122,6 +131,7 @@ export async function GET() {
         bbTerakhir: w.bbList.length ? w.bbList[w.bbList.length - 1] : null,
         jumlahTimbangan: w.bbList.length,
         rataTidurMenit: w.tidurHari ? Math.round(w.tidurTotal / w.tidurHari) : 0,
+        totalOlahragaMenit: w.olahragaTotal,
       }))
       .sort((a, b) => a.senin.localeCompare(b.senin));
 

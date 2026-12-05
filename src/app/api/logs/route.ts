@@ -25,6 +25,7 @@ export async function GET(req: Request) {
       include: {
         entries: { orderBy: { createdAt: "asc" } },
         sleeps: { orderBy: { mulai: "asc" } },
+        activities: { orderBy: { createdAt: "asc" } },
         weighIn: true,
       },
     }),
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
       where: { userId_tanggal: { userId: user.id, tanggal } },
       update: { isGym, catatanWorkout, catatan },
       create: { userId: user.id, tanggal, isGym, catatanWorkout, catatan },
-      include: { entries: true, sleeps: true, weighIn: true },
+      include: { entries: true, sleeps: true, activities: true, weighIn: true },
     });
 
     // Saat gym dinonaktifkan, hapus weigh-in tanggal itu

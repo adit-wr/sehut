@@ -43,6 +43,8 @@ interface DailyPoint {
   jumlahMakanan: number;
   bbKg: number | null;
   tidurMenit: number;
+  olahragaMenit: number;
+  jumlahOlahraga: number;
   tidurMalamMenit: number;
   tidurSiangMenit: number;
   jumlahTidur: number;
@@ -56,6 +58,7 @@ interface WeekPoint {
   bbTerakhir: number | null;
   jumlahTimbangan: number;
   rataTidurMenit: number;
+  totalOlahragaMenit: number;
 }
 
 interface DashboardData {
@@ -544,6 +547,7 @@ export function DashboardClient({ name }: { name: string }) {
                   <th className="py-2 pr-3 font-medium text-right">Rata Protein</th>
                   <th className="py-2 pr-3 font-medium text-right">Hari Gym</th>
                   <th className="py-2 pr-3 font-medium text-right">BB Terakhir</th>
+                  <th className="py-2 pr-3 font-medium text-right">Olahraga</th>
                   <th className="py-2 pr-3 font-medium text-right">Tidur</th>
                   <th className="py-2 font-medium text-right">Timbangan</th>
                 </tr>
@@ -560,6 +564,7 @@ export function DashboardClient({ name }: { name: string }) {
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                       {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
                     </td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.totalOlahragaMenit} mnt</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{jamTidur(w.rataTidurMenit)}</td>
                     <td className="py-2.5 text-right">{w.jumlahTimbangan}x</td>
                   </tr>
