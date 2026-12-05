@@ -1,5 +1,4 @@
 import { prisma } from "./db";
-import { SEED_FOODS } from "./seed-foods";
 
 /**
  * Menyelaraskan skema database saat server start (idempotent).
@@ -35,22 +34,6 @@ const DDL: string[] = [
     "updatedAt" TIMESTAMP(3) NOT NULL,
     CONSTRAINT "Profile_pkey" PRIMARY KEY ("id")
   )`,
-  `CREATE TABLE IF NOT EXISTS "Food" (
-    "id" TEXT NOT NULL,
-    "ownerId" TEXT,
-    "nama" TEXT NOT NULL,
-    "kaloriPer100g" DOUBLE PRECISION NOT NULL,
-    "proteinPer100g" DOUBLE PRECISION NOT NULL,
-    "karboPer100g" DOUBLE PRECISION NOT NULL,
-    "lemakPer100g" DOUBLE PRECISION NOT NULL,
-    "gramPerPorsi" DOUBLE PRECISION,
-    "gramPerButir" DOUBLE PRECISION,
-    "gramPerSdm" DOUBLE PRECISION,
-    "isCustom" BOOLEAN NOT NULL DEFAULT false,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    CONSTRAINT "Food_pkey" PRIMARY KEY ("id")
-  )`,
   `CREATE TABLE IF NOT EXISTS "DailyLog" (
     "id" TEXT NOT NULL,
     "userId" TEXT NOT NULL,
@@ -65,7 +48,6 @@ const DDL: string[] = [
   `CREATE TABLE IF NOT EXISTS "FoodEntry" (
     "id" TEXT NOT NULL,
     "dailyLogId" TEXT NOT NULL,
-    "foodId" TEXT,
     "jenisMakan" TEXT NOT NULL,
     "namaSnapshot" TEXT NOT NULL,
     "jumlah" DOUBLE PRECISION NOT NULL,
@@ -101,11 +83,15 @@ const DDL: string[] = [
   `ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "tanggalLahir" TEXT`,
   `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "name" TEXT NOT NULL DEFAULT ''`,
 
+  // Bersihkan sisa pustaka makanan (fitur sudah dihapus)
+  `ALTER TABLE "FoodEntry" DROP CONSTRAINT IF EXISTS "FoodEntry_foodId_fkey"`,
+  `DROP INDEX IF EXISTS "FoodEntry_foodId_idx"`,
+  `ALTER TABLE "FoodEntry" DROP COLUMN IF EXISTS "foodId"`,
+  `DROP TABLE IF EXISTS "Food"`,
+
   // Index & unique constraint
   `CREATE UNIQUE INDEX IF NOT EXISTS "User_username_key" ON "User"("username")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Profile_userId_key" ON "Profile"("userId")`,
-  `CREATE INDEX IF NOT EXISTS "Food_ownerId_idx" ON "Food"("ownerId")`,
-  `CREATE INDEX IF NOT EXISTS "Food_nama_idx" ON "Food"("nama")`,
   `CREATE INDEX IF NOT EXISTS "DailyLog_userId_tanggal_idx" ON "DailyLog"("userId", "tanggal")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "DailyLog_userId_tanggal_key" ON "DailyLog"("userId", "tanggal")`,
   `CREATE INDEX IF NOT EXISTS "FoodEntry_dailyLogId_idx" ON "FoodEntry"("dailyLogId")`,
@@ -122,11 +108,6 @@ const DDL: string[] = [
     END IF;
   END $$`,
   `DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Food_ownerId_fkey') THEN
-      ALTER TABLE "Food" ADD CONSTRAINT "Food_ownerId_fkey" FOREIGN KEY ("ownerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-    END IF;
-  END $$`,
-  `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'DailyLog_userId_fkey') THEN
       ALTER TABLE "DailyLog" ADD CONSTRAINT "DailyLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     END IF;
@@ -134,11 +115,6 @@ const DDL: string[] = [
   `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FoodEntry_dailyLogId_fkey') THEN
       ALTER TABLE "FoodEntry" ADD CONSTRAINT "FoodEntry_dailyLogId_fkey" FOREIGN KEY ("dailyLogId") REFERENCES "DailyLog"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-    END IF;
-  END $$`,
-  `DO $$ BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'FoodEntry_foodId_fkey') THEN
-      ALTER TABLE "FoodEntry" ADD CONSTRAINT "FoodEntry_foodId_fkey" FOREIGN KEY ("foodId") REFERENCES "Food"("id") ON DELETE SET NULL ON UPDATE CASCADE;
     END IF;
   END $$`,
   `DO $$ BEGIN
@@ -169,18 +145,6 @@ async function run(): Promise<void> {
         throw err;
       }
     }
-  }
-
-  // Isi pustaka makanan bawaan bila belum ada
-  const jumlahMakananGlobal = await prisma.food.count({ where: { ownerId: null } });
-  if (jumlahMakananGlobal === 0) {
-    await prisma.food.createMany({
-      data: SEED_FOODS.map((food) => ({
-        ...food,
-        ownerId: null,
-        isCustom: false,
-      })),
-    });
   }
 }
 

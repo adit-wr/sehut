@@ -3,12 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
-import {
-  konversiKeGram,
-  hitungNutrisiDariGram,
-  type SatuanMakanan,
-  type JenisMakan,
-} from "@/lib/calc";
+import { hitungNutrisiDariGram, type JenisMakan } from "@/lib/calc";
 
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
@@ -34,17 +29,7 @@ export async function POST(req: Request) {
       create: { userId: user.id, tanggal },
     });
 
-    const foodId = body.foodId ? String(body.foodId) : null;
-    const food = foodId
-      ? await prisma.food.findFirst({
-          where: {
-            id: foodId,
-            OR: [{ ownerId: null }, { ownerId: user.id }],
-          },
-        })
-      : null;
-
-    const namaSnapshot = cleanText(body.namaSnapshot) ?? food?.nama ?? "";
+    const namaSnapshot = cleanText(body.namaSnapshot, 200);
     if (!namaSnapshot) {
       return NextResponse.json(
         { error: "Nama makanan wajib diisi" },
@@ -52,44 +37,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const jumlah = Number(body.jumlah);
-    const satuan = String(body.satuan ?? "GRAM") as SatuanMakanan;
+    const gram = Number(body.gram);
     const jenisMakan = String(body.jenisMakan ?? "SIANG") as JenisMakan;
-
-    if (
-      !["GRAM", "PORSI", "BUTIR", "SDM"].includes(satuan) ||
-      !["SARAPAN", "SIANG", "MALAM", "SNACK"].includes(jenisMakan)
-    ) {
+    if (!Number.isFinite(gram) || gram <= 0 || gram > 5000) {
       return NextResponse.json(
-        { error: "Satuan atau jenis makan tidak valid" },
+        { error: "Jumlah gram tidak valid (1–5000)" },
+        { status: 400 }
+      );
+    }
+    if (!["SARAPAN", "SIANG", "MALAM", "SNACK"].includes(jenisMakan)) {
+      return NextResponse.json(
+        { error: "Jenis makan tidak valid" },
         { status: 400 }
       );
     }
 
-    const konversi = konversiKeGram({
-      jumlah,
-      satuan,
-      gramPerPorsi: food?.gramPerPorsi ?? body.gramPerPorsi,
-      gramPerButir: food?.gramPerButir ?? body.gramPerButir,
-      gramPerSdm: food?.gramPerSdm ?? body.gramPerSdm,
-    });
-    if (konversi.gram === null) {
-      return NextResponse.json({ error: konversi.error }, { status: 400 });
-    }
-
-    // Nilai nutrisi diambil dari master makanan jika ada, atau dari input manual
-    const kaloriPer100g = Number(
-      body.kaloriPer100g ?? food?.kaloriPer100g ?? 0
-    );
-    const proteinPer100g = Number(
-      body.proteinPer100g ?? food?.proteinPer100g ?? 0
-    );
-    const karboPer100g = Number(body.karboPer100g ?? food?.karboPer100g ?? 0);
-    const lemakPer100g = Number(body.lemakPer100g ?? food?.lemakPer100g ?? 0);
-
+    const kaloriPer100g = Number(body.kaloriPer100g);
+    const proteinPer100g = Number(body.proteinPer100g);
+    const karboPer100g = Number(body.karboPer100g);
+    const lemakPer100g = Number(body.lemakPer100g);
     if (
       ![kaloriPer100g, proteinPer100g, karboPer100g, lemakPer100g].every(
-        (v) => Number.isFinite(v) && v >= 0
+        (v) => Number.isFinite(v) && v >= 0 && v <= 2000
       )
     ) {
       return NextResponse.json(
@@ -99,7 +68,7 @@ export async function POST(req: Request) {
     }
 
     const nutrisi = hitungNutrisiDariGram({
-      gram: konversi.gram,
+      gram,
       kaloriPer100g,
       proteinPer100g,
       karboPer100g,
@@ -109,12 +78,11 @@ export async function POST(req: Request) {
     const entry = await prisma.foodEntry.create({
       data: {
         dailyLogId: log.id,
-        foodId,
         jenisMakan,
         namaSnapshot,
-        jumlah,
-        satuan,
-        gramDihitung: konversi.gram,
+        jumlah: gram,
+        satuan: "GRAM",
+        gramDihitung: gram,
         ...nutrisi,
       },
     });

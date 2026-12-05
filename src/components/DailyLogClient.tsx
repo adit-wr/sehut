@@ -18,7 +18,7 @@ import {
   JENIS_MAKAN_LABEL,
   type JenisMakan,
 } from "@/lib/calc";
-import { FoodPicker, type EntryPayload } from "./FoodPicker";
+import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 
 interface Entry {
   id: string;
@@ -261,9 +261,9 @@ export function DailyLogClient({
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
             <p className="text-slate-600 text-sm mt-1">
-              Catat setiap makanan dengan jumlah & satuan. Kalori dan makro
-              dihitung otomatis.
-            </p>
+            Catat makanan yang kamu makan (nama + gram). Kalori dan makro
+            dihitung otomatis dengan bantuan AI.
+          </p>
           </div>
           <div className="flex items-center gap-2">
             <CalendarDays className="w-4 h-4 text-slate-500" />
@@ -524,7 +524,7 @@ export function DailyLogClient({
       </div>
 
       {showPicker && (
-        <FoodPicker
+        <AddFoodDialog
           onAdd={handleAddFood}
           onClose={() => setShowPicker(false)}
           defaultJenisMakan={"SIANG" as JenisMakan}

@@ -46,7 +46,6 @@ export async function POST(req: Request) {
     await prisma.foodEntry.createMany({
       data: sumber.entries.map((e) => ({
         dailyLogId: target.id,
-        foodId: e.foodId,
         jenisMakan: e.jenisMakan,
         namaSnapshot: e.namaSnapshot,
         jumlah: e.jumlah,

@@ -16,7 +16,6 @@ model User {
   updatedAt    DateTime   @updatedAt
 
   profile      Profile?
-  foods        Food[]
   dailyLogs    DailyLog[]
   weighIns     WeighIn[]
 }
@@ -41,30 +40,6 @@ model Profile {
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
-}
-
-model Food {
-  id             String   @id @default(cuid())
-  ownerId        String?
-  owner          User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-
-  nama           String
-  kaloriPer100g  Float
-  proteinPer100g Float
-  karboPer100g   Float
-  lemakPer100g   Float
-  gramPerPorsi   Float?
-  gramPerButir   Float?
-  gramPerSdm     Float?
-  isCustom       Boolean  @default(false)
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  entries        FoodEntry[]
-
-  @@index([ownerId])
-  @@index([nama])
 }
 
 model DailyLog {
@@ -92,13 +67,10 @@ model FoodEntry {
   dailyLogId   String
   dailyLog     DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
 
-  foodId       String?
-  food         Food?    @relation(fields: [foodId], references: [id], onDelete: SetNull)
-
   jenisMakan   String   // "SARAPAN" | "SIANG" | "MALAM" | "SNACK"
   namaSnapshot String
   jumlah       Float
-  satuan       String   // "GRAM" | "PORSI" | "BUTIR" | "SDM"
+  satuan       String   // "GRAM"
   gramDihitung Float
   kalori       Float
   protein      Float

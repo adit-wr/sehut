@@ -7,12 +7,12 @@ Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, a
 - Register & login (session cookie, password di-hash, data per user terpisah)
 - Onboarding: tinggi badan (cm), berat badan (kg), umur, jenis kelamin, level aktivitas, tujuan (bulking/maintain/cutting)
 - Target harian otomatis (TDEE Mifflin-St Jeor + surplus/defisit) — bisa diubah manual
-- Log makanan harian per item dengan satuan **gram / porsi / butir / sdm**; kalori, protein, karbo, dan lemak dihitung otomatis
+- Log makanan harian manual (nama makanan + gram); kalori, protein, karbo, dan lemak dihitung otomatis dengan bantuan Gemini AI
 - Toggle **gym** harian + catatan workout sederhana; input **berat badan saat gym**
 - Riwayat timbangan (boleh lebih dari sekali seminggu) dan grafik BB
 - Dashboard: grafik BB, grafik kalori harian (7/30 hari), ringkasan makro, progress mingguan, pengingat harian
 - UI Bahasa Indonesia, grid Swiss (tipografi grotesk, aksen merah, sudut kotak), responsif, dengan tombol **dark / light mode** yang tersimpan di browser
-- Pustaka makanan bawaan Indonesia + makanan custom + estimasi Gemini AI
+- Estimasi gizi makanan dengan Gemini AI (input manual nama + gram di log harian)
 - Salin log kemarin untuk input cepat
 
 ## Setup lokal

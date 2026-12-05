@@ -10,7 +10,6 @@ import {
   LogOut,
   Menu,
   Settings2,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -18,7 +17,6 @@ import { ThemeToggle } from "./ThemeToggle";
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
   { href: "/log", label: "Log Harian", icon: CalendarDays },
-  { href: "/makanan", label: "Pustaka Makanan", icon: UtensilsCrossed },
   { href: "/profil", label: "Profil & Target", icon: Settings2 },
 ];
 
