@@ -2,8 +2,86 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
+import { isTanggalWajar, cleanText } from "@/lib/security";
+
+const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
 
 type Params = { params: Promise<{ id: string }> };
+
+export async function PUT(req: Request, { params }: Params) {
+  const guardError = await guardMutation(req, {
+    key: "activity-edit",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
+
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const { id } = await params;
+    const existing = await prisma.activity.findUnique({
+      where: { id },
+      include: { dailyLog: true },
+    });
+    if (!existing || existing.dailyLog.userId !== user.id) {
+      return NextResponse.json(
+        { error: "Catatan olahraga tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    const body = await req.json();
+    const tanggal = String(body.tanggal ?? existing.dailyLog.tanggal);
+    if (!isTanggalWajar(tanggal)) {
+      return NextResponse.json(
+        { error: "Tanggal tidak valid atau di masa depan" },
+        { status: 400 }
+      );
+    }
+    const nama = cleanText(body.nama, 60) ?? existing.nama;
+    const durasiMenit = Number(body.durasiMenit ?? existing.durasiMenit);
+    if (!Number.isFinite(durasiMenit) || durasiMenit < 1 || durasiMenit > 600) {
+      return NextResponse.json(
+        { error: "Durasi olahraga harus 1–600 menit" },
+        { status: 400 }
+      );
+    }
+    const intensitas = String(body.intensitas ?? existing.intensitas);
+    if (!INTENSITAS.includes(intensitas)) {
+      return NextResponse.json({ error: "Intensitas tidak valid" }, { status: 400 });
+    }
+    const catatan =
+      body.catatan === undefined ? existing.catatan : cleanText(body.catatan, 300);
+
+    const targetLog = await prisma.dailyLog.upsert({
+      where: { userId_tanggal: { userId: user.id, tanggal } },
+      update: {},
+      create: { userId: user.id, tanggal },
+    });
+
+    const activity = await prisma.activity.update({
+      where: { id },
+      data: {
+        dailyLogId: targetLog.id,
+        nama,
+        durasiMenit: Math.round(durasiMenit),
+        intensitas,
+        catatan,
+      },
+    });
+
+    return NextResponse.json({ activity });
+  } catch (err) {
+    console.error("Ubah olahraga error:", err);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan saat mengubah olahraga" },
+      { status: 500 }
+    );
+  }
+}
 
 export async function DELETE(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {

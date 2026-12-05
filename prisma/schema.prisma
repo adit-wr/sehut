@@ -11,8 +11,9 @@ model User {
   id           String     @id @default(cuid())
   username     String     @unique
   name         String     @default("")
-  role         String     @default("USER") // "USER" | "ADMIN"
-  passwordHash String
+  role           String     @default("USER") // "USER" | "ADMIN"
+  passwordHash   String
+  sessionVersion Int        @default(0)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -132,6 +133,17 @@ model WeighIn {
 
   @@unique([userId, tanggal])
   @@index([userId, tanggal])
+}
+
+model AdminAuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String   // "VIEW_USER" | "PROMOTE_ADMIN" | "DEMOTE_ADMIN"
+  targetId  String?
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+  @@index([createdAt])
 }
 
 model RateLimit {

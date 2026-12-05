@@ -3,10 +3,32 @@ import { prisma } from "@/lib/db";
 import { Users, ChevronRight, ShieldCheck } from "lucide-react";
 import { formatTanggalIndo } from "@/lib/calc";
 
-export default async function AdminPage() {
-  const users = await prisma.user.findMany({
+const PER_PAGE = 25;
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; page?: string }>;
+}) {
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim().slice(0, 50);
+  const page = Math.max(1, Number(sp.page) || 1);
+  const where = q
+    ? {
+        OR: [
+          { username: { contains: q, mode: "insensitive" as const } },
+          { name: { contains: q, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
+
+  const [total, users] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.findMany({
+    where,
     orderBy: { createdAt: "desc" },
-    take: 200,
+    skip: (page - 1) * PER_PAGE,
+    take: PER_PAGE,
     select: {
       id: true,
       username: true,
@@ -23,10 +45,12 @@ export default async function AdminPage() {
       },
       _count: { select: { dailyLogs: true, weighIns: true } },
     },
-  });
+    }),
+  ]);
 
-  const totalUser = users.length;
-  const totalAdmin = users.filter((u) => u.role === "ADMIN").length;
+  const totalUser = total;
+  const totalAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
+  const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
     <div className="space-y-5">
@@ -54,6 +78,24 @@ export default async function AdminPage() {
           </div>
         </div>
       </div>
+
+      <form
+        action="/admin"
+        className="flex gap-2 bg-white border border-slate-200 p-2"
+      >
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Cari username atau nama..."
+          className="flex-1 px-3 py-2 border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <button
+          type="submit"
+          className="px-4 py-2 bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700"
+        >
+          Cari
+        </button>
+      </form>
 
       <div className="bg-white border border-slate-200 overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
@@ -123,6 +165,30 @@ export default async function AdminPage() {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex items-center justify-between text-sm">
+        <p className="text-slate-500">
+          Halaman {page} dari {totalPages} · {total} pengguna
+        </p>
+        <div className="flex gap-2">
+          {page > 1 && (
+            <Link
+              href={`/admin?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page - 1) })}`}
+              className="px-3 py-1.5 border border-slate-300 font-bold uppercase text-[11px] tracking-[0.12em] text-slate-600 hover:border-emerald-600 hover:text-emerald-700"
+            >
+              Sebelumnya
+            </Link>
+          )}
+          {page < totalPages && (
+            <Link
+              href={`/admin?${new URLSearchParams({ ...(q ? { q } : {}), page: String(page + 1) })}`}
+              className="px-3 py-1.5 border border-slate-300 font-bold uppercase text-[11px] tracking-[0.12em] text-slate-600 hover:border-emerald-600 hover:text-emerald-700"
+            >
+              Berikutnya
+            </Link>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       select: { id: true, username: true, name: true },
     });
 
-    await setSessionCookie({ userId: user.id, username: user.username });
+    await setSessionCookie({ userId: user.id, username: user.username, v: 0 });
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (err) {

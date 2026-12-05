@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
+import { hitungDurasiTidur } from "@/lib/calc";
+import { isTanggalWajar } from "@/lib/security";
+
+const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function DELETE(req: Request, { params }: Params) {
+export async function PUT(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {
-    key: "sleep-delete",
+    key: "sleep-edit",
     limit: 60,
     windowMs: 60 * 1000,
   });
@@ -19,19 +23,66 @@ export async function DELETE(req: Request, { params }: Params) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const { id } = await params;
-    const sleep = await prisma.sleepEntry.findUnique({
+    const existing = await prisma.sleepEntry.findUnique({
       where: { id },
       include: { dailyLog: true },
     });
-    if (!sleep || sleep.dailyLog.userId !== user.id) {
+    if (!existing || existing.dailyLog.userId !== user.id) {
       return NextResponse.json({ error: "Catatan tidur tidak ditemukan" }, { status: 404 });
     }
-    await prisma.sleepEntry.delete({ where: { id } });
-    return NextResponse.json({ ok: true });
+
+    const body = await req.json();
+    const mulai = String(body.mulai ?? "").trim();
+    const bangun = String(body.bangun ?? "").trim();
+    const tipe = String(body.tipe ?? existing.tipe);
+
+    if (!DATETIME_LOCAL_RE.test(mulai) || !DATETIME_LOCAL_RE.test(bangun)) {
+      return NextResponse.json(
+        { error: "Waktu tidur dan bangun tidak valid" },
+        { status: 400 }
+      );
+    }
+    const durasiMenit = hitungDurasiTidur(mulai, bangun);
+    if (durasiMenit === null) {
+      return NextResponse.json(
+        { error: "Waktu bangun harus setelah waktu tidur (maksimal 24 jam)" },
+        { status: 400 }
+      );
+    }
+    if (!["MALAM", "SIANG"].includes(tipe)) {
+      return NextResponse.json({ error: "Tipe tidur tidak valid" }, { status: 400 });
+    }
+    const tanggalBangun = bangun.slice(0, 10);
+    if (!isTanggalWajar(tanggalBangun)) {
+      return NextResponse.json(
+        { error: "Tanggal bangun tidak valid atau di masa depan" },
+        { status: 400 }
+      );
+    }
+
+    // Pindahkan ke log tanggal bangun bila tanggalnya berubah
+    const targetLog = await prisma.dailyLog.upsert({
+      where: { userId_tanggal: { userId: user.id, tanggal: tanggalBangun } },
+      update: {},
+      create: { userId: user.id, tanggal: tanggalBangun },
+    });
+
+    const sleep = await prisma.sleepEntry.update({
+      where: { id },
+      data: {
+        mulai,
+        bangun,
+        durasiMenit,
+        tipe,
+        dailyLogId: targetLog.id,
+      },
+    });
+
+    return NextResponse.json({ sleep, tanggal: tanggalBangun });
   } catch (err) {
-    console.error("Hapus tidur error:", err);
+    console.error("Ubah tidur error:", err);
     return NextResponse.json(
-      { error: "Terjadi kesalahan saat menghapus jadwal tidur" },
+      { error: "Terjadi kesalahan saat mengubah jadwal tidur" },
       { status: 500 }
     );
   }

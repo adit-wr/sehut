@@ -33,6 +33,7 @@ export const DUMMY_PASSWORD_HASH =
 interface SessionPayload {
   userId: string;
   username: string;
+  v: number;
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
@@ -48,9 +49,14 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
     const { payload } = await jwtVerify(token, getSecretKey());
     if (
       typeof payload.userId === "string" &&
-      typeof payload.username === "string"
+      typeof payload.username === "string" &&
+      typeof payload.v === "number"
     ) {
-      return { userId: payload.userId, username: payload.username };
+      return {
+        userId: payload.userId,
+        username: payload.username,
+        v: payload.v,
+      };
     }
     return null;
   } catch {
@@ -92,8 +98,10 @@ export async function getCurrentUser() {
       username: true,
       name: true,
       role: true,
+      sessionVersion: true,
       profile: true,
     },
   });
+  if (!user || user.sessionVersion !== session.v) return null;
   return user;
 }

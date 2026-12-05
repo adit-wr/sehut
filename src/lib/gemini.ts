@@ -45,16 +45,9 @@ export async function estimateFoodWithGemini(
 
   const genAI = new GoogleGenerativeAI(apiKey);
   const preferredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  // Maksimal 2 model agar biaya & latensi terkendali
   const modelsToTry = Array.from(
-    new Set([
-      preferredModel,
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-3.1-flash-lite",
-      "gemini-flash-latest",
-      "gemini-pro-latest",
-      "gemini-2.5-flash",
-    ])
+    new Set([preferredModel, "gemini-3.5-flash-lite"])
   );
 
   let lastError: unknown = null;
@@ -66,12 +59,18 @@ export async function estimateFoodWithGemini(
         generationConfig: {
           temperature: 0.2,
           responseMimeType: "application/json",
+          maxOutputTokens: 512,
         },
       });
 
-      const result = await model.generateContent([
-        { text: SYSTEM_PROMPT },
-        { text: `Hitung total gizi untuk: "${query}"` },
+      const result = await Promise.race([
+        model.generateContent([
+          { text: SYSTEM_PROMPT },
+          { text: `Hitung total gizi untuk: "${query}"` },
+        ]),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Timeout AI")), 20000)
+        ),
       ]);
 
       const raw = result.response.text().trim();
@@ -113,6 +112,16 @@ export async function estimateFoodWithGemini(
 
       if (hasil.kalori <= 0 && hasil.protein <= 0 && hasil.karbo <= 0 && hasil.lemak <= 0) {
         throw new Error("AI tidak menghasilkan nilai gizi yang valid");
+      }
+
+      // Konsistensi: kalori sebaiknya cocok dengan makro (4/4/9 kkal per gram)
+      const kaloriMakro =
+        hasil.protein * 4 + hasil.karbo * 4 + hasil.lemak * 9;
+      if (
+        kaloriMakro > 0 &&
+        Math.abs(hasil.kalori - kaloriMakro) > Math.max(80, hasil.kalori * 0.35)
+      ) {
+        hasil.kalori = Math.round(kaloriMakro * 10) / 10;
       }
 
       return hasil;

@@ -78,6 +78,14 @@ const DDL: string[] = [
     "count" INTEGER NOT NULL DEFAULT 1,
     CONSTRAINT "RateLimit_pkey" PRIMARY KEY ("id")
   )`,
+  `CREATE TABLE IF NOT EXISTS "AdminAuditLog" (
+    "id" TEXT NOT NULL,
+    "adminId" TEXT NOT NULL,
+    "action" TEXT NOT NULL,
+    "targetId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "AdminAuditLog_pkey" PRIMARY KEY ("id")
+  )`,
   `CREATE TABLE IF NOT EXISTS "Activity" (
     "id" TEXT NOT NULL,
     "dailyLogId" TEXT NOT NULL,
@@ -103,6 +111,7 @@ const DDL: string[] = [
   `ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "tanggalLahir" TEXT`,
   `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "name" TEXT NOT NULL DEFAULT ''`,
   `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "role" TEXT NOT NULL DEFAULT 'USER'`,
+  `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "sessionVersion" INTEGER NOT NULL DEFAULT 0`,
 
   // Bersihkan sisa pustaka makanan (fitur sudah dihapus)
   `ALTER TABLE "FoodEntry" DROP CONSTRAINT IF EXISTS "FoodEntry_foodId_fkey"`,
@@ -123,6 +132,8 @@ const DDL: string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "RateLimit_key_windowStart_key" ON "RateLimit"("key", "windowStart")`,
   `CREATE INDEX IF NOT EXISTS "SleepEntry_dailyLogId_idx" ON "SleepEntry"("dailyLogId")`,
   `CREATE INDEX IF NOT EXISTS "Activity_dailyLogId_idx" ON "Activity"("dailyLogId")`,
+  `CREATE INDEX IF NOT EXISTS "AdminAuditLog_adminId_idx" ON "AdminAuditLog"("adminId")`,
+  `CREATE INDEX IF NOT EXISTS "AdminAuditLog_createdAt_idx" ON "AdminAuditLog"("createdAt")`,
 
   // Foreign key (dibungkus DO block karena tidak ada IF NOT EXISTS)
   `DO $$ BEGIN

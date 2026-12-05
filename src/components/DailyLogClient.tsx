@@ -9,6 +9,7 @@ import {
   Loader2,
   Moon,
   Activity as ActivityIcon,
+  Pencil,
   Plus,
   Save,
   Scale,
@@ -22,6 +23,9 @@ import {
   type JenisMakan,
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
+import { EditFoodDialog } from "./EditFoodDialog";
+import { EditSleepDialog } from "./EditSleepDialog";
+import { EditActivityDialog } from "./EditActivityDialog";
 
 interface Entry {
   id: string;
@@ -119,6 +123,11 @@ export function DailyLogClient({
     initialLog?.weighIn ? String(initialLog.weighIn.bbKg) : ""
   );
   const [showPicker, setShowPicker] = useState(false);
+  const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
+  const [editingSleep, setEditingSleep] = useState<SleepEntry | null>(null);
+  const [editingActivity, setEditingActivity] = useState<ActivityEntry | null>(
+    null
+  );
   const [loading, setLoading] = useState(false);
   const [savingLog, setSavingLog] = useState(false);
   const [savingBb, setSavingBb] = useState(false);
@@ -352,6 +361,96 @@ export function DailyLogClient({
         ? { ...prev, activities: prev.activities.filter((a) => a.id !== id) }
         : prev
     );
+  }
+
+  async function handleSaveEntryEdit(data: {
+    namaSnapshot: string;
+    jenisMakan: JenisMakan;
+    kalori: number;
+    protein: number;
+    karbo: number;
+    lemak: number;
+  }) {
+    if (!editingEntry) return;
+    const res = await fetch(`/api/logs/entries/${editingEntry.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Gagal menyimpan");
+    setLog((prev) =>
+      prev
+        ? {
+            ...prev,
+            entries: prev.entries.map((e) =>
+              e.id === editingEntry.id ? { ...e, ...json.entry } : e
+            ),
+          }
+        : prev
+    );
+    setEditingEntry(null);
+  }
+
+  async function handleSaveSleepEdit(data: {
+    mulai: string;
+    bangun: string;
+    tipe: "MALAM" | "SIANG";
+  }) {
+    if (!editingSleep) return;
+    const res = await fetch(`/api/sleep/${editingSleep.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Gagal menyimpan");
+    if (json.tanggal === tanggal) {
+      setLog((prev) =>
+        prev
+          ? {
+              ...prev,
+              sleeps: prev.sleeps
+                .map((s) => (s.id === editingSleep.id ? json.sleep : s))
+                .sort((a, b) => a.mulai.localeCompare(b.mulai)),
+            }
+          : prev
+      );
+      setEditingSleep(null);
+    } else {
+      setEditingSleep(null);
+      setNotice(
+        `Tidur dipindah ke tanggal bangun: ${formatTanggalIndo(json.tanggal)}`
+      );
+      setTanggal(json.tanggal);
+    }
+  }
+
+  async function handleSaveActivityEdit(data: {
+    nama: string;
+    durasiMenit: number;
+    intensitas: string;
+    catatan: string;
+  }) {
+    if (!editingActivity) return;
+    const res = await fetch(`/api/activities/${editingActivity.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || "Gagal menyimpan");
+    setLog((prev) =>
+      prev
+        ? {
+            ...prev,
+            activities: prev.activities.map((a) =>
+              a.id === editingActivity.id ? json.activity : a
+            ),
+          }
+        : prev
+    );
+    setEditingActivity(null);
   }
 
   async function handleDeleteSleep(id: string) {
@@ -603,13 +702,22 @@ export function DailyLogClient({
                             {Math.round(e.lemak)}g
                           </p>
                         </div>
-                        <button
-                          onClick={() => handleDeleteEntry(e.id)}
-                          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
-                          aria-label="Hapus entri"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center justify-self-end">
+                          <button
+                            onClick={() => setEditingEntry(e)}
+                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
+                            aria-label="Ubah entri"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteEntry(e.id)}
+                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
+                            aria-label="Hapus entri"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -665,13 +773,22 @@ export function DailyLogClient({
                 <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                   {formatDurasi(s.durasiMenit)}
                 </span>
-                <button
-                  onClick={() => handleDeleteSleep(s.id)}
-                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
-                  aria-label="Hapus tidur"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center justify-self-end">
+                  <button
+                    onClick={() => setEditingSleep(s)}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
+                    aria-label="Ubah tidur"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteSleep(s.id)}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Hapus tidur"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -779,13 +896,22 @@ export function DailyLogClient({
                 <span className="text-xs font-semibold text-slate-700 tabular-nums whitespace-nowrap">
                   {formatDurasi(a.durasiMenit)}
                 </span>
-                <button
-                  onClick={() => handleDeleteActivity(a.id)}
-                  className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 justify-self-end"
-                  aria-label="Hapus olahraga"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                <div className="flex items-center justify-self-end">
+                  <button
+                    onClick={() => setEditingActivity(a)}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
+                    aria-label="Ubah olahraga"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteActivity(a.id)}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    aria-label="Hapus olahraga"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -1015,6 +1141,27 @@ export function DailyLogClient({
         </div>
       </div>
 
+      {editingEntry && (
+        <EditFoodDialog
+          entry={editingEntry}
+          onSave={handleSaveEntryEdit}
+          onClose={() => setEditingEntry(null)}
+        />
+      )}
+      {editingSleep && (
+        <EditSleepDialog
+          sleep={editingSleep}
+          onSave={handleSaveSleepEdit}
+          onClose={() => setEditingSleep(null)}
+        />
+      )}
+      {editingActivity && (
+        <EditActivityDialog
+          activity={editingActivity}
+          onSave={handleSaveActivityEdit}
+          onClose={() => setEditingActivity(null)}
+        />
+      )}
       {showPicker && (
         <AddFoodDialog
           onAdd={handleAddFood}

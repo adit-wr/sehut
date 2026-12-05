@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { prisma } from "./db";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -19,7 +20,12 @@ export function normalizeUsername(value: unknown): string {
 }
 
 export function isValidUsername(value: string): boolean {
-  return USERNAME_RE.test(value) && !RESERVED_USERNAMES.has(value);
+  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
+  return (
+    USERNAME_RE.test(value) &&
+    !RESERVED_USERNAMES.has(value) &&
+    (!adminUsername || value !== adminUsername)
+  );
 }
 
 export function validatePassword(value: unknown, username?: string) {
@@ -40,6 +46,20 @@ export function cleanText(value: unknown, maxLength = 300): string | null {
     .trim();
   if (!cleaned) return null;
   return cleaned.slice(0, maxLength);
+}
+
+/** Format YYYY-MM-DD, tidak di masa depan, dan tidak sebelum 2000. */
+export function isTanggalWajar(value: unknown): boolean {
+  const tanggal = String(value ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) return false;
+  const [y, m, d] = tanggal.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+    return false;
+  }
+  const now = new Date();
+  const hariIni = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return tanggal >= "2000-01-01" && tanggal <= hariIni;
 }
 
 export function getClientIp(req: Request): string {
@@ -81,11 +101,13 @@ export async function consumeRateLimit(
 ): Promise<{ allowed: boolean; retryAfter: number }> {
   const now = Date.now();
   const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+  // Jangan simpan IP/username mentah di database
+  const safeKey = createHash("sha256").update(key).digest("hex").slice(0, 32);
 
   const record = await prisma.rateLimit.upsert({
-    where: { key_windowStart: { key, windowStart } },
+    where: { key_windowStart: { key: safeKey, windowStart } },
     update: { count: { increment: 1 } },
-    create: { key, windowStart, count: 1 },
+    create: { key: safeKey, windowStart, count: 1 },
   });
 
   // Pembersihan probabilistik agar tabel tidak membengkak

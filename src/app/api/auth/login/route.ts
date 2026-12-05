@@ -69,6 +69,16 @@ export async function POST(req: Request) {
     if (!adminPassword || !samaPersis(password, adminPassword)) {
       return salah();
     }
+    const existingAdmin = await prisma.user.findUnique({
+      where: { username },
+      select: { role: true },
+    });
+    if (existingAdmin && existingAdmin.role !== "ADMIN") {
+      console.error(
+        "[admin] Username admin sudah dipakai akun user biasa; login admin ditolak."
+      );
+      return salah();
+    }
     const passwordHash = await hashPassword(adminPassword);
     const admin = await prisma.user.upsert({
       where: { username },
@@ -81,7 +91,11 @@ export async function POST(req: Request) {
       },
       include: { profile: true },
     });
-    await setSessionCookie({ userId: admin.id, username: admin.username });
+    await setSessionCookie({
+      userId: admin.id,
+      username: admin.username,
+      v: admin.sessionVersion,
+    });
     return NextResponse.json({
       user: {
         id: admin.id,
@@ -108,7 +122,11 @@ export async function POST(req: Request) {
     return salah();
   }
 
-  await setSessionCookie({ userId: user.id, username: user.username });
+  await setSessionCookie({
+    userId: user.id,
+    username: user.username,
+    v: user.sessionVersion,
+  });
 
   return NextResponse.json({
     user: {

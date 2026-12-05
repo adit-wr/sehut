@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BedDouble, Dumbbell, Moon, Scale, Utensils } from "lucide-react";
+import { ArrowLeft as BackIcon, BedDouble, Dumbbell, Moon, Scale, Utensils } from "lucide-react";
 import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
 import {
   formatDurasi,
   formatTanggalIndo,
@@ -10,6 +11,7 @@ import {
   type GoalType,
   type JenisMakan,
 } from "@/lib/calc";
+import { AdminUserActions } from "@/components/AdminUserActions";
 
 export default async function AdminUserDetail({
   params,
@@ -17,6 +19,7 @@ export default async function AdminUserDetail({
   params: Promise<{ userId: string }>;
 }) {
   const { userId } = await params;
+  const me = await getCurrentUser();
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -37,6 +40,10 @@ export default async function AdminUserDetail({
 
   if (!user) notFound();
 
+  await prisma.adminAuditLog.create({
+    data: { adminId: me!.id, action: "VIEW_USER", targetId: user.id },
+  });
+
   const totalMakanan = user.dailyLogs.reduce((a, l) => a + l.entries.length, 0);
   const totalTidur = user.dailyLogs.reduce(
     (a, l) => a + l.sleeps.reduce((b, s) => b + s.durasiMenit, 0),
@@ -53,7 +60,7 @@ export default async function AdminUserDetail({
         href="/admin"
         className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 hover:text-emerald-700"
       >
-        <ArrowLeft className="w-3.5 h-3.5" /> Semua pengguna
+        <BackIcon className="w-3.5 h-3.5" /> Semua pengguna
       </Link>
 
       <div className="bg-white border border-slate-200 p-5">
@@ -74,6 +81,14 @@ export default async function AdminUserDetail({
             {user.role}
           </span>
         </div>
+
+        {me?.id !== user.id && (
+          <AdminUserActions
+            userId={user.id}
+            username={user.username}
+            role={user.role}
+          />
+        )}
 
         {user.profile ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">

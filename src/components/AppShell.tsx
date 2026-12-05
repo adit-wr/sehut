@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   Settings2,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -18,6 +19,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
   { href: "/log", label: "Log Harian", icon: CalendarDays },
   { href: "/profil", label: "Profil & Target", icon: Settings2 },
+  { href: "/akun", label: "Akun & Keamanan", icon: ShieldCheck },
 ];
 
 export function AppShell({

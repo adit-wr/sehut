@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
+import { isTanggalWajar } from "@/lib/security";
 
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
@@ -18,8 +19,11 @@ export async function POST(req: Request) {
     const body = await req.json();
     const tanggal = String(body.tanggal ?? "");
     const bbKg = Number(body.bbKg);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) {
-      return NextResponse.json({ error: "Tanggal tidak valid" }, { status: 400 });
+    if (!isTanggalWajar(tanggal)) {
+      return NextResponse.json(
+        { error: "Tanggal tidak valid atau di masa depan" },
+        { status: 400 }
+      );
     }
     if (!Number.isFinite(bbKg) || bbKg < 20 || bbKg > 300) {
       return NextResponse.json(
