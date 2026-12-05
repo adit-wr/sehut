@@ -13,6 +13,7 @@ Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, a
 - Dashboard: grafik BB, grafik kalori harian (7/30 hari), ringkasan makro, progress mingguan, pengingat harian
 - UI Bahasa Indonesia, grid Swiss (tipografi grotesk, aksen merah, sudut kotak), responsif, dengan tombol **dark / light mode** yang tersimpan di browser
 - Estimasi gizi makanan dengan Gemini AI (input manual nama + gram di log harian)
+- Panel admin tersembunyi di `/admin` (hanya role admin, tanpa tautan di UI) untuk melihat semua user beserta log makanan, tidur, olahraga, dan timbangan
 - Salin log kemarin untuk input cepat
 
 ## Setup lokal
@@ -39,6 +40,8 @@ Buka http://localhost:3000
 | `AUTH_SECRET` |String acak panjang untuk tanda tangan session (min. 16 karakter) |
 | `GEMINI_API_KEY` | API key Google Gemini (server-side only) |
 | `GEMINI_MODEL` | Model yang dipakai, mis. `gemini-3.5-flash-lite` |
+| `ADMIN_USERNAME` | Username admin tersembunyi (akses `/admin`) |
+| `ADMIN_PASSWORD` | Password admin; hanya disimpan di environment, tidak di kode |
 
 ## Catatan nutrisi
 

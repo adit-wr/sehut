@@ -91,6 +91,7 @@ export async function getCurrentUser() {
       id: true,
       username: true,
       name: true,
+      role: true,
       profile: true,
     },
   });

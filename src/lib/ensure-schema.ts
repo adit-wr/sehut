@@ -102,6 +102,7 @@ const DDL: string[] = [
   // Kolom yang mungkin belum ada pada database lama
   `ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "tanggalLahir" TEXT`,
   `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "name" TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "role" TEXT NOT NULL DEFAULT 'USER'`,
 
   // Bersihkan sisa pustaka makanan (fitur sudah dihapus)
   `ALTER TABLE "FoodEntry" DROP CONSTRAINT IF EXISTS "FoodEntry_foodId_fkey"`,

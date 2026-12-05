@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/db";
 import {
   DUMMY_PASSWORD_HASH,
+  hashPassword,
   setSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
@@ -14,6 +16,19 @@ import {
 
 const MAX_ATTEMPTS = 8;
 const WINDOW_MS = 15 * 60 * 1000;
+
+function samaPersis(a: string, b: string): boolean {
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+function salah() {
+  return NextResponse.json(
+    { error: "Username atau password salah" },
+    { status: 401 }
+  );
+}
 
 export async function POST(req: Request) {
   if (!isAllowedOrigin(req)) {
@@ -46,6 +61,37 @@ export async function POST(req: Request) {
     );
   }
 
+  // Admin tersembunyi: kredensial hanya dari environment variable.
+  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
+  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+
+  if (adminUsername && username === adminUsername) {
+    if (!adminPassword || !samaPersis(password, adminPassword)) {
+      return salah();
+    }
+    const passwordHash = await hashPassword(adminPassword);
+    const admin = await prisma.user.upsert({
+      where: { username },
+      update: { role: "ADMIN" },
+      create: {
+        username,
+        name: "Administrator",
+        role: "ADMIN",
+        passwordHash,
+      },
+      include: { profile: true },
+    });
+    await setSessionCookie({ userId: admin.id, username: admin.username });
+    return NextResponse.json({
+      user: {
+        id: admin.id,
+        username: admin.username,
+        name: admin.name,
+        hasProfile: Boolean(admin.profile),
+      },
+    });
+  }
+
   const user = await prisma.user.findUnique({
     where: { username },
     include: { profile: true },
@@ -58,10 +104,7 @@ export async function POST(req: Request) {
   );
 
   if (!user || !valid) {
-    return NextResponse.json(
-      { error: "Username atau password salah" },
-      { status: 401 }
-    );
+    return salah();
   }
 
   await setSessionCookie({ userId: user.id, username: user.username });
