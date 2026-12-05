@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { Users, ChevronRight, ShieldCheck } from "lucide-react";
 import { formatTanggalIndo } from "@/lib/calc";
+import { getUserTimeZone } from "@/lib/timezone";
 
 const PER_PAGE = 25;
 
@@ -51,6 +52,7 @@ export default async function AdminPage({
   const totalUser = total;
   const totalAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const timeZone = await getUserTimeZone();
   const auditLogs = await prisma.adminAuditLog.findMany({
     orderBy: { createdAt: "desc" },
     take: 10,
@@ -192,7 +194,7 @@ export default async function AdminPage({
                 </span>
                 <span className="text-slate-400 whitespace-nowrap">
                   {log.createdAt.toLocaleString("id-ID", {
-                    timeZone: "Asia/Jakarta",
+                    timeZone,
                     dateStyle: "short",
                     timeStyle: "short",
                   })}

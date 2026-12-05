@@ -6,6 +6,7 @@ import {
   AKTIVITAS_LABEL,
   GOAL_DEFAULT_SURPLUS,
   GOAL_LABEL,
+  getTodayString,
   hitungTargetNutrisi,
   hitungUmur,
   type AktivitasLevel,
@@ -139,7 +140,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
     "w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white";
   const labelCls =
     "block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 mb-1.5";
-  const hariIni = new Date().toISOString().slice(0, 10);
+  const hariIni = getTodayString();
   const hint = GOAL_DEFAULT_SURPLUS[goal];
 
   return (

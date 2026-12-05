@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { getTodayString } from "@/lib/calc";
+import { getUserToday } from "@/lib/timezone";
 import { DailyLogClient } from "@/components/DailyLogClient";
 
 export default async function LogPage() {
@@ -12,7 +12,7 @@ export default async function LogPage() {
   });
   if (!profile) redirect("/onboarding");
 
-  const tanggal = getTodayString();
+  const tanggal = await getUserToday();
   const log = await prisma.dailyLog.findUnique({
     where: { userId_tanggal: { userId: user.id, tanggal } },
     include: {

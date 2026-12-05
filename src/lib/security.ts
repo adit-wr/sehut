@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { prisma } from "./db";
-import { getTodayString } from "./calc";
+import { getLatestValidDate } from "./calc";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const RESERVED_USERNAMES = new Set([
@@ -58,7 +58,7 @@ export function isTanggalWajar(value: unknown): boolean {
   if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
     return false;
   }
-  return tanggal >= "2000-01-01" && tanggal <= getTodayString();
+  return tanggal >= "2000-01-01" && tanggal <= getLatestValidDate();
 }
 
 export function getClientIp(req: Request): string {

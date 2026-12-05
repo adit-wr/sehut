@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { addDays, diffDays, getTodayString } from "@/lib/calc";
+import { addDays, diffDays } from "@/lib/calc";
+import { getUserToday } from "@/lib/timezone";
 
 function seninDariTanggal(tanggal: string): string {
   const [y, m, d] = tanggal.split("-").map(Number);
@@ -18,7 +19,7 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const today = getTodayString();
+    const today = await getUserToday();
     const start30 = addDays(today, -29);
 
     const [profile, logs, weighIns] = await Promise.all([

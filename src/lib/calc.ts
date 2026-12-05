@@ -177,19 +177,29 @@ export function hitungUmur(tanggalLahir: string, today: Date = new Date()): numb
   return umur >= 0 && umur <= 120 ? umur : null;
 }
 
-export const APP_TIMEZONE = "Asia/Jakarta";
+export const DEFAULT_TIMEZONE = "Asia/Jakarta";
 
 /**
- * Tanggal hari ini (YYYY-MM-DD) menurut zona waktu Indonesia,
- * agar konsisten antara server (UTC) dan browser pengguna.
+ * Tanggal hari ini (YYYY-MM-DD).
+ * - Tanpa argumen: memakai zona waktu perangkat (browser = waktu user,
+ *   server = waktu server).
+ * - Dengan timeZone: memakai zona waktu tersebut (mis. dari cookie user).
  */
-export function getTodayString(): string {
+export function getTodayString(timeZone?: string): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: APP_TIMEZONE,
+    ...(timeZone ? { timeZone } : {}),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(new Date());
+}
+
+/**
+ * Tanggal terbaru yang masih mungkin "hari ini" di mana pun di bumi
+ * (UTC+14), dipakai agar validasi tidak menolak tanggal lokal user.
+ */
+export function getLatestValidDate(): string {
+  return getTodayString("Pacific/Kiritimati");
 }
 
 export function addDays(dateStr: string, days: number): string {
