@@ -11,7 +11,9 @@ export function AccountSecurity({ username }: { username: string }) {
   const [deletePassword, setDeletePassword] = useState("");
   const [pesan, setPesan] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState<"" | "password" | "logout" | "delete">("");
+  const [loading, setLoading] = useState<"" | "password" | "logout" | "delete" | "recovery">("");
+  const [recoveryPassword, setRecoveryPassword] = useState("");
+  const [newCodes, setNewCodes] = useState<string[] | null>(null);
 
   const inputCls =
     "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
@@ -42,6 +44,36 @@ export function AccountSecurity({ username }: { username: string }) {
       setNewPassword("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengganti password");
+    } finally {
+      setLoading("");
+    }
+  }
+
+  async function handleRegenerateCodes() {
+    reset();
+    if (!recoveryPassword) {
+      setError("Masukkan password untuk membuat kode baru");
+      return;
+    }
+    if (
+      !confirm(
+        "Kode pemulihan lama akan tidak berlaku. Buat kode baru?"
+      )
+    )
+      return;
+    setLoading("recovery");
+    try {
+      const res = await fetch("/api/account/recovery-codes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: recoveryPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal membuat kode");
+      setNewCodes(data.recoveryCodes);
+      setRecoveryPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal membuat kode");
     } finally {
       setLoading("");
     }
@@ -158,9 +190,56 @@ export function AccountSecurity({ username }: { username: string }) {
           </div>
         </form>
         <p className="text-xs text-slate-500 mt-3">
-          Tanpa email, password tidak bisa dipulihkan. Simpan password dengan
-          aman.
+          Jika lupa password, gunakan kode pemulihan di halaman login.
         </p>
+      </section>
+
+      <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
+        <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 mb-4 pb-3 border-b border-slate-200 flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-emerald-600" /> Kode Pemulihan
+        </h2>
+        {newCodes ? (
+          <>
+            <p className="text-xs text-slate-500 mb-2">
+              Simpan kode ini sekarang. Kode tidak akan ditampilkan lagi.
+            </p>
+            <div className="grid grid-cols-2 gap-2 p-3 border border-slate-300 bg-slate-50 font-mono text-xs sm:text-sm">
+              {newCodes.map((c) => (
+                <span key={c} className="tracking-wider text-slate-800">
+                  {c}
+                </span>
+              ))}
+            </div>
+            <button
+              onClick={() => setNewCodes(null)}
+              className="mt-3 text-xs font-semibold text-emerald-700 underline"
+            >
+              Sudah saya simpan
+            </button>
+          </>
+        ) : (
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+            <div className="flex-1">
+              <label className={labelCls}>Password</label>
+              <input
+                type="password"
+                value={recoveryPassword}
+                onChange={(e) => setRecoveryPassword(e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <button
+              onClick={handleRegenerateCodes}
+              disabled={loading === "recovery"}
+              className="px-4 py-2 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {loading === "recovery" && (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              )}
+              Buat Kode Baru
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">

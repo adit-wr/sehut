@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { generateRecoveryCodes, hashRecoveryCode } from "@/lib/recovery";
 import {
   consumeRateLimit,
   cleanText,
@@ -61,14 +62,27 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await hashPassword(password);
+    const recoveryCodes = generateRecoveryCodes();
     const user = await prisma.user.create({
-      data: { username, name, passwordHash },
+      data: {
+        username,
+        name,
+        passwordHash,
+        recoveryCodes: {
+          createMany: {
+            data: recoveryCodes.map((code) => ({
+              codeHash: hashRecoveryCode(code),
+            })),
+          },
+        },
+      },
       select: { id: true, username: true, name: true },
     });
 
     await setSessionCookie({ userId: user.id, username: user.username, v: 0 });
 
-    return NextResponse.json({ user }, { status: 201 });
+    // Kode pemulihan hanya ditampilkan SEKALI di sini (disimpan sebagai hash).
+    return NextResponse.json({ user, recoveryCodes }, { status: 201 });
   } catch (err) {
     console.error("Register error:", err);
     return NextResponse.json(

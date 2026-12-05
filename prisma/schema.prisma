@@ -17,9 +17,10 @@ model User {
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
-  profile      Profile?
-  dailyLogs    DailyLog[]
-  weighIns     WeighIn[]
+  profile       Profile?
+  dailyLogs     DailyLog[]
+  weighIns      WeighIn[]
+  recoveryCodes RecoveryCode[]
 }
 
 model Profile {
@@ -133,6 +134,18 @@ model WeighIn {
 
   @@unique([userId, tanggal])
   @@index([userId, tanggal])
+}
+
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 model AdminAuditLog {

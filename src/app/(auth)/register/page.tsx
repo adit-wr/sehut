@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Dumbbell, Loader2 } from "lucide-react";
+import { Check, Copy, Download, Dumbbell, Loader2, ShieldAlert } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function RegisterPage() {
@@ -13,6 +13,8 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,12 +32,103 @@ export default function RegisterPage() {
         setLoading(false);
         return;
       }
+      if (Array.isArray(data.recoveryCodes) && data.recoveryCodes.length) {
+        setRecoveryCodes(data.recoveryCodes);
+        setLoading(false);
+        return;
+      }
       router.push("/onboarding");
       router.refresh();
     } catch {
       setError("Terjadi kesalahan jaringan");
       setLoading(false);
     }
+  }
+
+  if (recoveryCodes) {
+    const teks = recoveryCodes.join("\n");
+    function unduh() {
+      const blob = new Blob(
+        [
+          `Sehut - Kode Pemulihan Akun @${username}\n` +
+            `Simpan di tempat aman. Setiap kode hanya bisa dipakai sekali.\n\n` +
+            teks +
+            "\n",
+        ],
+        { type: "text/plain;charset=utf-8" }
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sehut-kode-pemulihan-${username}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 relative">
+        <div className="absolute top-4 right-4">
+          <ThemeToggle compact />
+        </div>
+        <div className="w-full max-w-md bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-6 sm:p-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-11 h-11 rounded-none bg-emerald-600 text-white flex items-center justify-center">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">Simpan Kode Pemulihan</h1>
+              <p className="text-sm text-slate-500">Hanya ditampilkan sekali</p>
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-600 mb-3">
+            Karena tidak ada email, kode ini satu-satunya cara memulihkan akun
+            jika password lupa. Setiap kode hanya bisa dipakai sekali.
+          </p>
+
+          <div className="grid grid-cols-2 gap-2 p-3 border border-slate-300 bg-slate-50 font-mono text-xs sm:text-sm">
+            {recoveryCodes.map((c) => (
+              <span key={c} className="tracking-wider text-slate-800">
+                {c}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(teks);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  // clipboard bisa diblokir browser
+                }
+              }}
+              className="flex-1 px-3 py-2 border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
+            >
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copied ? "Tersalin" : "Salin"}
+            </button>
+            <button
+              onClick={unduh}
+              className="flex-1 px-3 py-2 border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
+            >
+              <Download className="w-4 h-4" /> Unduh
+            </button>
+          </div>
+
+          <button
+            onClick={() => {
+              router.push("/onboarding");
+              router.refresh();
+            }}
+            className="w-full mt-4 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2"
+          >
+            Saya sudah menyimpan, lanjut
+          </button>
+        </div>
+      </div>
+    );
   }
 
   return (
