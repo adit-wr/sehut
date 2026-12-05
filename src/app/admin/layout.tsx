@@ -30,7 +30,7 @@ export default async function AdminLayout({
           </Link>
           <div className="flex items-center gap-2">
             <Link
-              href="/dashboard"
+              href="/"
               className="flex items-center gap-1.5 px-3 py-2 border border-slate-300 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 hover:border-slate-900 hover:text-slate-900"
             >
               <ArrowLeft className="w-3.5 h-3.5" />

@@ -67,6 +67,7 @@ export async function POST(req: Request) {
 
   if (adminUsername && username === adminUsername) {
     if (!adminPassword || !samaPersis(password, adminPassword)) {
+      await verifyPassword(password, DUMMY_PASSWORD_HASH);
       return salah();
     }
     const existingAdmin = await prisma.user.findUnique({

@@ -522,7 +522,14 @@ export function DailyLogClient({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal menyimpan BB");
-      setLog((prev) => (prev ? { ...prev, weighIn: data.weighIn } : prev));
+      if (log) {
+        setLog({ ...log, weighIn: data.weighIn });
+      } else {
+        const refreshed = await fetch(`/api/logs?tanggal=${tanggal}`).then((r) =>
+          r.json()
+        );
+        setLog(refreshed.log);
+      }
       setNotice("Berat badan tersimpan");
       setTimeout(() => setNotice(""), 2000);
     } catch (err) {
@@ -530,6 +537,20 @@ export function DailyLogClient({
     } finally {
       setSavingBb(false);
     }
+  }
+
+  async function handleDeleteBb() {
+    if (!confirm("Hapus catatan berat badan tanggal ini?")) return;
+    const res = await fetch(`/api/weigh-in?tanggal=${tanggal}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Gagal menghapus BB");
+      return;
+    }
+    setLog((prev) => (prev ? { ...prev, weighIn: null } : prev));
+    setBbInput("");
   }
 
   async function handleCopyYesterday() {
@@ -1108,9 +1129,17 @@ export function DailyLogClient({
             </button>
           </div>
           {log?.weighIn && (
-            <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
-            </p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-emerald-700 flex items-center gap-1">
+                <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
+              </p>
+              <button
+                onClick={handleDeleteBb}
+                className="text-xs text-slate-400 hover:text-red-600 underline"
+              >
+                Hapus
+              </button>
+            </div>
           )}
         </div>
 

@@ -177,11 +177,19 @@ export function hitungUmur(tanggalLahir: string, today: Date = new Date()): numb
   return umur >= 0 && umur <= 120 ? umur : null;
 }
 
-export function getTodayString(): string {  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+export const APP_TIMEZONE = "Asia/Jakarta";
+
+/**
+ * Tanggal hari ini (YYYY-MM-DD) menurut zona waktu Indonesia,
+ * agar konsisten antara server (UTC) dan browser pengguna.
+ */
+export function getTodayString(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: APP_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
 }
 
 export function addDays(dateStr: string, days: number): string {
