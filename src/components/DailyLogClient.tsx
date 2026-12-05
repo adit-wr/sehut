@@ -386,9 +386,9 @@ export function DailyLogClient({
               </span>
             </p>
           </div>
-          <div className="p-3 rounded-none bg-blue-50 border border-blue-100">
+          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
             <p className="text-xs text-slate-600">Protein</p>
-            <p className="text-lg font-bold text-blue-700">
+            <p className="text-lg font-bold text-emerald-700">
               {Math.round(totals.protein)}g
               <span className="text-xs font-normal text-slate-500">
                 {" "}
@@ -396,15 +396,15 @@ export function DailyLogClient({
               </span>
             </p>
           </div>
-          <div className="p-3 rounded-none bg-amber-50 border border-amber-100">
+          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
             <p className="text-xs text-slate-600">Karbo</p>
-            <p className="text-lg font-bold text-amber-700">
+            <p className="text-lg font-bold text-emerald-700">
               {Math.round(totals.karbo)}g
             </p>
           </div>
-          <div className="p-3 rounded-none bg-rose-50 border border-rose-100">
+          <div className="p-3 rounded-none bg-slate-100 border border-slate-200">
             <p className="text-xs text-slate-600">Lemak</p>
-            <p className="text-lg font-bold text-rose-700">
+            <p className="text-lg font-bold text-slate-700">
               {Math.round(totals.lemak)}g
             </p>
           </div>
@@ -493,7 +493,7 @@ export function DailyLogClient({
       <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-slate-900 text-white dark:bg-slate-200 dark:text-slate-900">
+            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
               <Moon className="w-5 h-5" />
             </span>
             <div>
@@ -513,9 +513,20 @@ export function DailyLogClient({
                 className="px-3.5 py-3 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800">
-                    {s.tipe === "SIANG" ? "Tidur Siang" : "Tidur Malam"}
-                  </p>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border ${
+                        s.tipe === "SIANG"
+                          ? "border-slate-300 text-slate-500"
+                          : "border-emerald-600 bg-emerald-600 text-white"
+                      }`}
+                    >
+                      {s.tipe === "SIANG" ? "Siang" : "Malam"}
+                    </span>
+                    <p className="text-sm font-medium text-slate-800">
+                      {s.tipe === "SIANG" ? "Tidur Siang" : "Tidur Malam"}
+                    </p>
+                  </div>
                   <p className="text-xs text-slate-500">
                     {formatTanggalIndo(s.mulai.slice(0, 10))} {s.mulai.slice(11)} →{" "}
                     {formatTanggalIndo(s.bangun.slice(0, 10))} {s.bangun.slice(11)}
@@ -583,7 +594,7 @@ export function DailyLogClient({
           <button
             onClick={handleAddSleep}
             disabled={savingSleep}
-            className="px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-slate-300 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+            className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
           >
             {savingSleep ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -614,20 +625,30 @@ export function DailyLogClient({
               </p>
             </div>
           </div>
-          <button
-            onClick={() => handleToggleGym(!isGym)}
-            disabled={savingLog}
-            className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${
-              isGym ? "bg-emerald-600" : "bg-slate-300"
-            }`}
-            aria-label="Toggle gym"
-          >
-            <span
-              className={`absolute top-1 w-5 h-5 rounded-full bg-[#ffffff] shadow transition-transform ${
-                isGym ? "translate-x-6" : "translate-x-1"
+          <div className="flex border-2 border-slate-900 dark:border-slate-200 shrink-0">
+            <button
+              onClick={() => handleToggleGym(true)}
+              disabled={savingLog}
+              className={`px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors disabled:opacity-60 ${
+                isGym
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-500 hover:bg-slate-100"
               }`}
-            />
-          </button>
+            >
+              Ya
+            </button>
+            <button
+              onClick={() => handleToggleGym(false)}
+              disabled={savingLog}
+              className={`px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] border-l-2 border-slate-900 dark:border-slate-200 transition-colors disabled:opacity-60 ${
+                !isGym
+                  ? "bg-slate-900 text-white dark:bg-slate-200 dark:text-slate-900"
+                  : "text-slate-500 hover:bg-slate-100"
+              }`}
+            >
+              Tidak
+            </button>
+          </div>
         </div>
 
         {isGym && (

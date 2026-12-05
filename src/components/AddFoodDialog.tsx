@@ -199,7 +199,7 @@ export function AddFoodDialog({
             type="button"
             onClick={handleEstimasi}
             disabled={aiLoading}
-            className="w-full py-2.5 px-4 rounded-none bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
           >
             {aiLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -210,7 +210,7 @@ export function AddFoodDialog({
           </button>
 
           {aiMessage && (
-            <p className="text-xs text-violet-700">{aiMessage}</p>
+            <p className="text-xs text-emerald-700">{aiMessage}</p>
           )}
 
           {estimasi && (

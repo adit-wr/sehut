@@ -192,14 +192,14 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       {data.pengingat.length > 0 && (
-        <div className="rounded-none border border-amber-200 bg-amber-50 p-4">
+        <div className="rounded-none border-2 border-emerald-200 bg-emerald-50 p-4">
           <div className="flex items-start gap-2 mb-2">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <p className="font-semibold text-sm text-amber-900">
+            <AlertCircle className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <p className="font-semibold text-sm text-emerald-800">
               Pengingat Hari Ini
             </p>
           </div>
-          <ul className="space-y-1 ml-7 list-disc text-sm text-amber-800">
+          <ul className="space-y-1 ml-7 list-disc text-sm text-emerald-800">
             {data.pengingat.map((p, i) => (
               <li key={i}>{p}</li>
             ))}
@@ -291,7 +291,7 @@ export function DashboardClient({ name }: { name: string }) {
                   deltaBb > 0
                     ? "bg-emerald-50 text-emerald-700"
                     : deltaBb < 0
-                      ? "bg-rose-50 text-rose-700"
+                      ? "bg-slate-100 text-slate-600"
                       : "bg-slate-100 text-slate-600"
                 }`}
               >
@@ -352,7 +352,7 @@ export function DashboardClient({ name }: { name: string }) {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-amber-600" />
+                <Flame className="w-4 h-4 text-emerald-600" />
                 Grafik Kalori Harian
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -396,7 +396,7 @@ export function DashboardClient({ name }: { name: string }) {
                   <Line
                     type="monotone"
                     dataKey="target"
-                    stroke="#f59e0b"
+                    stroke="var(--color-slate-500)"
                     strokeDasharray="5 5"
                     strokeWidth={1.5}
                     dot={false}
@@ -422,19 +422,19 @@ export function DashboardClient({ name }: { name: string }) {
               label: "Protein",
               value: today?.protein ?? 0,
               target: data.profile.targetProteinG,
-              color: "bg-blue-500",
+              color: "bg-emerald-600",
             },
             {
               label: "Karbo",
               value: today?.karbo ?? 0,
               target: data.profile.targetKarboG,
-              color: "bg-amber-500",
+              color: "bg-emerald-400",
             },
             {
               label: "Lemak",
               value: today?.lemak ?? 0,
               target: data.profile.targetLemakG,
-              color: "bg-rose-500",
+              color: "bg-slate-400",
             },
           ].map((m) => (
             <div key={m.label}>
@@ -459,7 +459,7 @@ export function DashboardClient({ name }: { name: string }) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-              <Moon className="w-4 h-4 text-indigo-600" />
+              <Moon className="w-4 h-4 text-emerald-600" />
               Monitoring Tidur
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -495,10 +495,10 @@ export function DashboardClient({ name }: { name: string }) {
           <>
             <div className="flex items-center gap-4 mb-2 text-xs text-slate-600">
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-indigo-600 inline-block" /> Tidur malam
+                <span className="w-3 h-3 bg-emerald-600 inline-block" /> Tidur malam
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-3 h-3 bg-sky-400 inline-block" /> Tidur siang
+                <span className="w-3 h-3 bg-emerald-400 inline-block" /> Tidur siang
               </span>
             </div>
             <div className="h-56">
@@ -516,8 +516,8 @@ export function DashboardClient({ name }: { name: string }) {
                     itemStyle={{ color: "var(--color-slate-900)" }}
                     labelStyle={{ color: "var(--color-slate-500)" }}
                   />
-                  <Bar dataKey="malam" stackId="tidur" fill="#4f46e5" radius={0} />
-                  <Bar dataKey="siang" stackId="tidur" fill="#38bdf8" radius={0} />
+                  <Bar dataKey="malam" stackId="tidur" fill="#dc2626" radius={0} />
+                  <Bar dataKey="siang" stackId="tidur" fill="#fca5a5" radius={0} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
