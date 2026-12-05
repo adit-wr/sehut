@@ -20,21 +20,22 @@ Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, a
 ```bash
 npm install
 cp .env.example .env
-# isi AUTH_SECRET, GEMINI_API_KEY, dan GEMINI_MODEL di .env
-npx prisma migrate dev
+# isi DATABASE_URL (Postgres), AUTH_SECRET, GEMINI_API_KEY, GEMINI_MODEL di .env
+npx prisma migrate deploy
 npm run db:seed
 npm run dev
 ```
 
 Buka http://localhost:3000
 
+> Aplikasi memakai **Postgres** (bukan SQLite) karena deploy di Vercel/serverless tidak punya filesystem permanen. Anda bisa membuat Postgres gratis langsung dari dashboard Vercel: Storage → Marketplace → Neon.
 > File `.env` tidak ikut ter-commit. Jangan pernah menaruh API key di kode sumber.
 
 ## Variabel environment
 
 | Nama | Keterangan |
 | --- | --- |
-| `DATABASE_URL` | Path database SQLite, mis. `file:./dev.db` |
+| `DATABASE_URL` | Connection string Postgres, mis. `postgresql://user:pass@host:5432/db?sslmode=require` |
 | `AUTH_SECRET` |String acak panjang untuk tanda tangan session (min. 16 karakter) |
 | `GEMINI_API_KEY` | API key Google Gemini (server-side only) |
 | `GEMINI_MODEL` | Model yang dipakai, mis. `gemini-3.5-flash-lite` |
