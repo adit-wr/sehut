@@ -95,13 +95,17 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: "Tujuan tidak valid" }, { status: 400 });
     }
 
+    // Surplus/defisit diisi manual oleh user; tidak ada default otomatis.
     const targetSurplusKkal = Number.isFinite(surplusInput)
       ? Math.round(surplusInput)
-      : goal === "MAINTAIN"
-        ? 0
-        : goal === "CUTTING"
-          ? -400
-          : 300;
+      : 0;
+
+    if (targetSurplusKkal < -1000 || targetSurplusKkal > 1000) {
+      return NextResponse.json(
+        { error: "Surplus/defisit kalori harus antara -1000 dan 1000" },
+        { status: 400 }
+      );
+    }
 
     const calculated = hitungTargetNutrisi({
       tinggiCm,
@@ -139,7 +143,10 @@ export async function PUT(req: Request) {
       targetLemakG < 10
     ) {
       return NextResponse.json(
-        { error: "Target nutrisi tidak wajar" },
+        {
+          error:
+            "Target terlalu rendah. Kurangi defisit kalori (target kalori minimal 1200 kkal).",
+        },
         { status: 400 }
       );
     }

@@ -11,7 +11,7 @@ import {
   type AktivitasLevel,
   type GoalType,
 } from "@/lib/calc";
-import { Loader2, Sparkles } from "lucide-react";
+import { Flame, Loader2, Sparkles } from "lucide-react";
 
 interface ProfileFormProps {
   initialProfile?: {
@@ -47,13 +47,18 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const [goal, setGoal] = useState<GoalType>(
     (initialProfile?.goal as GoalType) ?? "BULKING"
   );
+  const [surplus, setSurplus] = useState(
+    initialProfile ? String(initialProfile.targetSurplusKkal) : ""
+  );
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const umur = tanggalLahir ? hitungUmur(tanggalLahir) : null;
+  const surplusNum = Number(surplus);
+  const surplusValid = surplus.trim() !== "" && Number.isFinite(surplusNum);
 
-  const preview =
+  const kebutuhanNormal =
     Number(tinggiCm) > 0 && Number(bbAwalKg) > 0 && umur !== null
       ? hitungTargetNutrisi({
           tinggiCm: Number(tinggiCm),
@@ -62,9 +67,21 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
           jenisKelamin,
           aktivitasLevel,
           goal,
-          surplusKkal: GOAL_DEFAULT_SURPLUS[goal],
+          surplusKkal: 0,
         })
       : null;
+
+  const preview = kebutuhanNormal
+    ? hitungTargetNutrisi({
+        tinggiCm: Number(tinggiCm),
+        bbKg: Number(bbAwalKg),
+        umur: umur as number,
+        jenisKelamin,
+        aktivitasLevel,
+        goal,
+        surplusKkal: surplusValid ? surplusNum : 0,
+      })
+    : null;
 
   const targetTampil = preview ?? {
     targetKalori: initialProfile?.targetKalori ?? 0,
@@ -81,6 +98,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       setError("Isi tanggal lahir dengan benar");
       return;
     }
+    if (!surplusValid) {
+      setError("Isi surplus/defisit kalori (boleh 0 untuk maintenance)");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/profile", {
@@ -93,6 +114,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
           jenisKelamin,
           aktivitasLevel,
           goal,
+          targetSurplusKkal: surplusNum,
         }),
       });
       const data = await res.json();
@@ -115,8 +137,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
 
   const inputCls =
     "w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white";
-  const labelCls = "block text-sm font-medium text-slate-700 mb-1";
+  const labelCls =
+    "block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 mb-1.5";
   const hariIni = new Date().toISOString().slice(0, 10);
+  const hint = GOAL_DEFAULT_SURPLUS[goal];
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -132,8 +156,15 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       )}
 
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
-        <h2 className="font-semibold text-slate-900 mb-4">Data Tubuh Saat Ini</h2>
-        <div className="grid sm:grid-cols-3 gap-4">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+          <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+            01 · Data Tubuh
+          </h2>
+          <span className="text-[11px] text-slate-400">
+            {umur !== null ? `${umur} tahun` : "umur otomatis"}
+          </span>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
             <label className={labelCls}>Tinggi Badan (cm)</label>
             <input
@@ -172,11 +203,6 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               onChange={(e) => setTanggalLahir(e.target.value)}
               className={inputCls}
             />
-            <p className="text-xs text-slate-500 mt-1">
-              {umur !== null
-                ? `Umur: ${umur} tahun (dihitung otomatis)`
-                : "Umur dihitung otomatis dari tanggal lahir."}
-            </p>
           </div>
           <div>
             <label className={labelCls}>Jenis Kelamin</label>
@@ -209,19 +235,20 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       </section>
 
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
-        <h2 className="font-semibold text-slate-900 mb-1">Tujuan Program</h2>
-        <p className="text-xs text-slate-500 mb-4">
-          Pilih salah satu. Target kalori & makro dihitung otomatis oleh sistem.
-        </p>
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+          <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
+            02 · Tujuan Program
+          </h2>
+        </div>
         <div className="grid sm:grid-cols-3 gap-3">
           {(Object.keys(GOAL_LABEL) as GoalType[]).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => setGoal(key)}
-              className={`text-left p-3.5 rounded-none border-2 text-sm font-medium transition ${
+              className={`h-full text-left p-3.5 rounded-none border-2 text-sm font-medium transition ${
                 goal === key
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  ? "border-emerald-600 bg-emerald-50 text-emerald-700"
                   : "border-slate-200 hover:border-emerald-300 text-slate-700"
               }`}
             >
@@ -229,23 +256,59 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
             </button>
           ))}
         </div>
+
+        <div className="mt-5 grid sm:grid-cols-2 gap-4 items-start">
+          <div className="p-4 border border-slate-200 bg-slate-50">
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 flex items-center gap-1.5">
+              <Flame className="w-3.5 h-3.5 text-emerald-600" />
+              Kebutuhan Normal (TDEE)
+            </p>
+            <p className="text-2xl font-black text-slate-900 mt-1">
+              {kebutuhanNormal ? `${kebutuhanNormal.tdee} kkal` : "—"}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              {kebutuhanNormal
+                ? `BMR ${kebutuhanNormal.bmr} kkal · kalori untuk mempertahankan berat badan saat ini`
+                : "Isi tinggi, berat badan, dan tanggal lahir dulu."}
+            </p>
+          </div>
+
+          <div>
+            <label className={labelCls}>Surplus / Defisit Kalori (kkal)</label>
+            <input
+              type="number"
+              step="50"
+              min={-1000}
+              max={1000}
+              required
+              value={surplus}
+              onChange={(e) => setSurplus(e.target.value)}
+              placeholder={hint > 0 ? `+${hint}` : String(hint)}
+              className={inputCls}
+            />
+            <p className="text-xs text-slate-500 mt-1">
+              Isi manual. Contoh: bulking +300, cutting −300, maintenance 0.
+            </p>
+            {preview && surplusValid && (
+              <p className="text-xs text-slate-700 mt-2 font-medium">
+                Target kalori: {kebutuhanNormal?.tdee ?? 0}{" "}
+                {surplusNum >= 0 ? "+" : "−"} {Math.abs(surplusNum)} ={" "}
+                <span className="text-emerald-700">{preview.targetKalori} kkal</span>
+              </p>
+            )}
+          </div>
+        </div>
       </section>
 
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
-        <div className="mb-4">
-          <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200">
+          <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-emerald-600" />
-            Target Harian (Otomatis)
+            03 · Target Harian
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
-            {preview
-              ? `BMR ≈ ${preview.bmr} kkal • TDEE ≈ ${preview.tdee} kkal • ${
-                  preview.surplus >= 0 ? "surplus" : "defisit"
-                } ${Math.abs(preview.surplus)} kkal`
-              : "Isi tinggi badan, berat badan, dan tanggal lahir untuk menghitung target."}
-          </p>
+          <span className="text-[11px] text-slate-400">otomatis</span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
             { label: "Kalori (kkal)", value: targetTampil.targetKalori },
             { label: "Protein (g)", value: targetTampil.targetProteinG },
@@ -254,10 +317,12 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
           ].map((item) => (
             <div
               key={item.label}
-              className="p-3 rounded-none border border-slate-200 bg-slate-50"
+              className="p-3 rounded-none border border-slate-200 bg-slate-50 text-center"
             >
-              <p className="text-xs text-slate-500">{item.label}</p>
-              <p className="text-xl font-bold text-slate-900">
+              <p className="text-[11px] uppercase tracking-[0.08em] text-slate-500">
+                {item.label}
+              </p>
+              <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
                 {item.value || "—"}
               </p>
             </div>
@@ -265,14 +330,14 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         </div>
         <p className="text-xs text-slate-500 mt-3">
           Dihitung dari tinggi badan, berat badan, umur, jenis kelamin, level
-          aktivitas, dan tujuan program.
+          aktivitas, tujuan, dan surplus kalori yang Anda isi.
         </p>
       </section>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition"
+        className="w-full py-3 px-4 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm uppercase tracking-[0.12em] flex items-center justify-center gap-2 transition"
       >
         {loading && <Loader2 className="w-4 h-4 animate-spin" />}
         {mode === "onboarding" ? "Simpan & Lihat Dashboard" : "Simpan Perubahan"}

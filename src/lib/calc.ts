@@ -31,10 +31,11 @@ export const GOAL_LABEL: Record<GoalType, string> = {
   CUTTING: "Cutting (Turunkan Lemak / BB)",
 };
 
+// Hanya sebagai petunjuk/placeholder, bukan diterapkan otomatis.
 export const GOAL_DEFAULT_SURPLUS: Record<GoalType, number> = {
   BULKING: 300,
   MAINTAIN: 0,
-  CUTTING: -400,
+  CUTTING: -300,
 };
 
 export const JENIS_MAKAN_LABEL: Record<JenisMakan, string> = {
