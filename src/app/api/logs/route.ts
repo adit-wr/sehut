@@ -55,14 +55,26 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const isGym = Boolean(body.isGym);
-    const catatanWorkout = cleanText(body.catatanWorkout, 500);
-    const catatan = cleanText(body.catatan, 500);
+    // Field yang tidak dikirim tidak boleh menimpa data lama
+    const isGym =
+      typeof body.isGym === "boolean" ? body.isGym : undefined;
+    const catatanWorkout =
+      body.catatanWorkout === undefined
+        ? undefined
+        : cleanText(body.catatanWorkout, 500);
+    const catatan =
+      body.catatan === undefined ? undefined : cleanText(body.catatan, 500);
 
     const log = await prisma.dailyLog.upsert({
       where: { userId_tanggal: { userId: user.id, tanggal } },
       update: { isGym, catatanWorkout, catatan },
-      create: { userId: user.id, tanggal, isGym, catatanWorkout, catatan },
+      create: {
+        userId: user.id,
+        tanggal,
+        isGym: isGym ?? false,
+        catatanWorkout: catatanWorkout ?? null,
+        catatan: catatan ?? null,
+      },
       include: { entries: true, sleeps: true, activities: true, weighIn: true },
     });
 

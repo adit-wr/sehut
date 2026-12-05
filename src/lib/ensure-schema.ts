@@ -206,9 +206,33 @@ async function run(): Promise<void> {
   }
 }
 
+async function migrasiGymLama(): Promise<void> {
+  // Hari gym lama (sebelum gym digabung ke aktivitas) jadi aktivitas "Gym"
+  const logGymLama = await prisma.dailyLog.findMany({
+    where: {
+      isGym: true,
+      activities: { none: { nama: { equals: "Gym", mode: "insensitive" } } },
+    },
+    select: { id: true, catatanWorkout: true },
+  });
+  for (const log of logGymLama) {
+    await prisma.activity.create({
+      data: {
+        dailyLogId: log.id,
+        nama: "Gym",
+        durasiMenit: 0,
+        intensitas: "SEDANG",
+        catatan: log.catatanWorkout,
+      },
+    });
+  }
+}
+
 export function ensureSchema(): Promise<void> {
   if (!schemaReady) {
-    schemaReady = run().catch((err) => {
+    schemaReady = run()
+      .then(migrasiGymLama)
+      .catch((err) => {
       schemaReady = null;
       throw err;
     });

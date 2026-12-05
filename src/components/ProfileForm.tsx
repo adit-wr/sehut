@@ -193,7 +193,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               className={inputCls}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelCls}>Tanggal Lahir</label>
             <input
               type="date"

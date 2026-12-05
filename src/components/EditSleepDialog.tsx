@@ -46,7 +46,7 @@ export function EditSleepDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
       <button className="absolute inset-0 bg-black/40" onClick={onClose} aria-label="Tutup" />
-      <div className="relative w-full sm:max-w-md bg-white rounded-none p-5">
+      <div className="relative w-full sm:max-w-md bg-white rounded-none p-5 min-w-0">
         <div className="flex items-center justify-between mb-4">
           <h2 className="font-bold text-slate-900">Ubah Jadwal Tidur</h2>
           <button onClick={onClose} className="p-1.5 hover:bg-slate-100" aria-label="Tutup">

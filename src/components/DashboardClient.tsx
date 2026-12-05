@@ -8,7 +8,6 @@ import {
   BarChart,
   CartesianGrid,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -45,6 +44,7 @@ interface DailyPoint {
   bbKg: number | null;
   tidurMenit: number;
   olahragaMenit: number;
+  sesiOlahraga: number;
   jumlahOlahraga: number;
   tidurMalamMenit: number;
   tidurSiangMenit: number;
@@ -56,7 +56,7 @@ interface WeekPoint {
   hariTerisi: number;
   rataKalori: number;
   rataProtein: number;
-  hariGym: number;
+  sesiOlahraga: number;
   bbTerakhir: number | null;
   jumlahTimbangan: number;
   rataTidurMenit: number;
@@ -72,7 +72,8 @@ interface Ringkasan {
   rataProteinPerHariTercatat: number;
   rataKalori: number;
   totalOlahragaMenit: number;
-  hariGym: number;
+  totalSesiOlahraga: number;
+  hariOlahraga: number;
   rataTidurPeriode: number;
   tanggalKosong: string[];
 }
@@ -193,6 +194,7 @@ export function DashboardClient({ name }: { name: string }) {
     bbKg: null,
     tidurMenit: 0,
     olahragaMenit: 0,
+    sesiOlahraga: 0,
     jumlahOlahraga: 0,
     tidurMalamMenit: 0,
     tidurSiangMenit: 0,
@@ -225,6 +227,12 @@ export function DashboardClient({ name }: { name: string }) {
     GOAL_LABEL[data.profile.goal as GoalType] ?? data.profile.goal;
   const progress = (value: number, target: number) =>
     Math.min(100, Math.round((value / target) * 100));
+  const durasi = (menit: number) =>
+    menit > 0
+      ? menit >= 60
+        ? `${Math.floor(menit / 60)}j ${menit % 60}m`
+        : `${menit}m`
+      : "0 mnt";
   const jamTidur = (menit: number) =>
     menit > 0 ? `${Math.floor(menit / 60)}j ${menit % 60}m` : "—";
   const tidurChart = visibleChart.map((d) => ({
@@ -360,16 +368,15 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
         <div className="bg-white rounded-none border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
-            <Dumbbell className="w-4 h-4" /> Hari Gym / Minggu
+            <Dumbbell className="w-4 h-4" /> Olahraga / Minggu
           </div>
           <p className="text-2xl font-bold text-slate-900">
-            {lastWeek?.hariGym ?? 0}
-            <span className="text-sm font-normal text-slate-500"> hari</span>
+            {durasi(lastWeek?.totalOlahragaMenit ?? 0)}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">
-            {data.bbTerbaru
-              ? `BB terakhir ${data.bbTerbaru.bbKg} kg · ${formatTanggalIndo(data.bbTerbaru.tanggal)}`
-              : "Belum ada data BB"}
+            {lastWeek
+              ? `${lastWeek.sesiOlahraga} sesi · ${formatTanggalIndo(lastWeek.senin)}–${formatTanggalIndo(addDays(lastWeek.senin, 6))}`
+              : "Belum ada data"}
           </p>
         </div>
       </div>
@@ -400,7 +407,11 @@ export function DashboardClient({ name }: { name: string }) {
               l: "Olahraga",
               v: `${data.ringkasan.totalOlahragaMenit} mnt`,
             },
-            { l: "Hari gym", v: `${data.ringkasan.hariGym} hari` },
+            { l: "Hari olahraga", v: `${data.ringkasan.hariOlahraga} hari` },
+            {
+              l: "Sesi olahraga",
+              v: `${data.ringkasan.totalSesiOlahraga} sesi`,
+            },
             {
               l: "Rata-rata tidur",
               v: jamTidur(data.ringkasan.rataTidurPeriode),
@@ -473,12 +484,12 @@ export function DashboardClient({ name }: { name: string }) {
           </div>
           {data.weighIns.length === 0 ? (
             <p className="py-16 text-center text-sm text-slate-500">
-              Belum ada data BB. Timbang saat gym pertama kali.
+              Belum ada data berat badan.
             </p>
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={bbChart}>
+                <AreaChart data={bbChart}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
                   <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <YAxis
@@ -492,15 +503,22 @@ export function DashboardClient({ name }: { name: string }) {
                     itemStyle={{ color: "var(--color-slate-900)" }}
                     labelStyle={{ color: "var(--color-slate-500)" }}
                   />
-                  <Line
+                  <defs>
+                    <linearGradient id="bbFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#ef4444" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
+                  <Area
                     type="monotone"
                     dataKey="bbKg"
                     stroke="#dc2626"
-                    strokeWidth={2.5}
-                    dot={{ r: 3 }}
+                    strokeWidth={2}
+                    fill="url(#bbFill)"
+                    dot={{ r: 3, fill: "#dc2626" }}
                     activeDot={{ r: 5 }}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           )}
@@ -700,7 +718,6 @@ export function DashboardClient({ name }: { name: string }) {
                   <th className="py-2 pr-3 font-medium">Minggu</th>
                   <th className="py-2 pr-3 font-medium text-right">Rata Kalori</th>
                   <th className="py-2 pr-3 font-medium text-right">Rata Protein</th>
-                  <th className="py-2 pr-3 font-medium text-right">Hari Gym</th>
                   <th className="py-2 pr-3 font-medium text-right">Terisi</th>
                   <th className="py-2 pr-3 font-medium text-right">BB Terakhir</th>
                   <th className="py-2 pr-3 font-medium text-right">Olahraga</th>
@@ -716,12 +733,13 @@ export function DashboardClient({ name }: { name: string }) {
                     </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataKalori} kkal</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataProtein} g</td>
-                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.hariGym} hari</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.hariTerisi}/7</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                       {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
                     </td>
-                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.totalOlahragaMenit} mnt</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">
+                      {w.totalOlahragaMenit} mnt · {w.sesiOlahraga} sesi
+                    </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{jamTidur(w.rataTidurMenit)}</td>
                     <td className="py-2.5 text-right">{w.jumlahTimbangan}x</td>
                   </tr>

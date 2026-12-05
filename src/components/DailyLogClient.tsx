@@ -5,7 +5,6 @@ import {
   CalendarDays,
   Check,
   Copy,
-  Dumbbell,
   Loader2,
   Moon,
   Activity as ActivityIcon,
@@ -70,6 +69,7 @@ interface LogData {
 }
 
 const OLAHRAGA = [
+  "Gym",
   "Lari",
   "Jalan Cepat",
   "Badminton",
@@ -116,9 +116,6 @@ export function DailyLogClient({
   const [tanggal, setTanggal] = useState(initialTanggal);
   const [log, setLog] = useState<LogData | null>(initialLog);
   const [isGym, setIsGym] = useState(initialLog?.isGym ?? false);
-  const [catatanWorkout, setCatatanWorkout] = useState(
-    initialLog?.catatanWorkout ?? ""
-  );
   const [catatan, setCatatan] = useState(initialLog?.catatan ?? "");
   const [bbInput, setBbInput] = useState(
     initialLog?.weighIn ? String(initialLog.weighIn.bbKg) : ""
@@ -158,7 +155,6 @@ export function DailyLogClient({
         const l = data.log as LogData | null;
         setLog(l);
         setIsGym(l?.isGym ?? false);
-        setCatatanWorkout(l?.catatanWorkout ?? "");
         setCatatan(l?.catatan ?? "");
         setBbInput(l?.weighIn ? String(l.weighIn.bbKg) : "");
       })
@@ -198,9 +194,7 @@ export function DailyLogClient({
     [entries]
   );
 
-  async function saveLog(
-    overrides?: Partial<{ gym: boolean; workout: string; note: string }>
-  ): Promise<boolean> {
+  async function saveLog(overrides?: { note?: string }): Promise<boolean> {
     setSavingLog(true);
     setError("");
     try {
@@ -209,8 +203,6 @@ export function DailyLogClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tanggal,
-          isGym: overrides?.gym ?? isGym,
-          catatanWorkout: overrides?.workout ?? catatanWorkout,
           catatan: overrides?.note ?? catatan,
         }),
       });
@@ -246,13 +238,6 @@ export function DailyLogClient({
     } finally {
       setSavingLog(false);
     }
-  }
-
-  async function handleToggleGym(next: boolean) {
-    const sebelumnya = isGym;
-    setIsGym(next);
-    const ok = await saveLog({ gym: next });
-    if (!ok) setIsGym(sebelumnya);
   }
 
   async function handleAddSleep() {
@@ -483,7 +468,7 @@ export function DailyLogClient({
             id: "",
             tanggal,
             isGym,
-            catatanWorkout: catatanWorkout || null,
+            catatanWorkout: null,
             catatan: catatan || null,
             entries: [data.entry],
             sleeps: [],
@@ -597,8 +582,8 @@ export function DailyLogClient({
             dihitung otomatis dengan bantuan AI.
           </p>
           </div>
-          <div className="flex items-center gap-2">
-            <CalendarDays className="w-4 h-4 text-slate-500" />
+          <div className="flex items-center gap-2 min-w-0">
+            <CalendarDays className="w-4 h-4 text-slate-500 shrink-0" />
             <input
               type="date"
               value={tanggal}
@@ -818,7 +803,7 @@ export function DailyLogClient({
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-600 mb-1">
               Tidur Mulai
             </label>
@@ -829,7 +814,7 @@ export function DailyLogClient({
               className={inputCls}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className="block text-xs font-medium text-slate-600 mb-1">
               Bangun
             </label>
@@ -888,9 +873,9 @@ export function DailyLogClient({
             <ActivityIcon className="w-5 h-5" />
           </span>
           <div>
-            <h2 className="font-semibold text-slate-900">Olahraga Lain</h2>
+            <h2 className="font-semibold text-slate-900">Olahraga</h2>
             <p className="text-xs text-slate-500">
-              Selain gym • Total {formatDurasi(totalOlahraga)}
+              Total {formatDurasi(totalOlahraga)}
             </p>
           </div>
         </div>
@@ -1087,71 +1072,18 @@ export function DailyLogClient({
         )}
       </div>
 
-      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span
-              className={`w-10 h-10 rounded-none flex items-center justify-center ${
-                isGym ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"
-              }`}
-            >
-              <Dumbbell className="w-5 h-5" />
-            </span>
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Gym {tanggal === getTodayString() ? "Hari Ini" : formatTanggalIndo(tanggal)}
-              </h2>
-              <p className="text-xs text-slate-500">
-                Aktifkan untuk isi catatan workout & berat badan
-              </p>
-            </div>
-          </div>
-          <div className="flex border-2 border-slate-900 dark:border-slate-200 shrink-0">
-            <button
-              onClick={() => handleToggleGym(true)}
-              disabled={savingLog}
-              className={`px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors disabled:opacity-60 ${
-                isGym
-                  ? "bg-emerald-600 text-white"
-                  : "text-slate-500 hover:bg-slate-100"
-              }`}
-            >
-              Ya
-            </button>
-            <button
-              onClick={() => handleToggleGym(false)}
-              disabled={savingLog}
-              className={`px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] border-l-2 border-slate-900 dark:border-slate-200 transition-colors disabled:opacity-60 ${
-                !isGym
-                  ? "bg-slate-900 text-white dark:bg-slate-200 dark:text-slate-900"
-                  : "text-slate-500 hover:bg-slate-100"
-              }`}
-            >
-              Tidak
-            </button>
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center gap-3">
+          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
+            <Save className="w-5 h-5" />
+          </span>
+          <div>
+            <h2 className="font-semibold text-slate-900">Catatan Harian</h2>
+            <p className="text-xs text-slate-500">Opsional</p>
           </div>
         </div>
-
-        {isGym && (
-          <div className="pt-2 border-t border-slate-100">
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Catatan Workout (opsional)
-            </label>
-            <textarea
-              value={catatanWorkout}
-              onChange={(e) => setCatatanWorkout(e.target.value)}
-              rows={2}
-              placeholder="Contoh: Bench press 4x8 @ 50kg, squat 3x10 @ 60kg"
-              className={inputCls}
-            />
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
+        <div className="flex flex-col sm:flex-row gap-3">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              Catatan Harian (opsional)
-            </label>
             <input
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
@@ -1162,7 +1094,7 @@ export function DailyLogClient({
           <button
             onClick={() => saveLog()}
             disabled={savingLog}
-            className="self-end px-4 py-2.5 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
+            className="px-4 py-2.5 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {savingLog ? (
               <Loader2 className="w-4 h-4 animate-spin" />

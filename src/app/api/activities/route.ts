@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { cleanText, isTanggalWajar } from "@/lib/security";
+import { isGymActivityName, syncDailyLogGym } from "@/lib/activity-gym";
 
 const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
 
@@ -73,6 +74,10 @@ export async function POST(req: Request) {
         catatan,
       },
     });
+
+    if (isGymActivityName(activity.nama)) {
+      await syncDailyLogGym(log.id);
+    }
 
     return NextResponse.json({ activity }, { status: 201 });
   } catch (err) {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { isTanggalWajar, cleanText } from "@/lib/security";
+import { isGymActivityName, syncDailyLogGym } from "@/lib/activity-gym";
 
 const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
 
@@ -73,6 +74,12 @@ export async function PUT(req: Request, { params }: Params) {
       },
     });
 
+    // Selaraskan flag gym pada log lama maupun baru
+    await syncDailyLogGym(targetLog.id);
+    if (targetLog.id !== existing.dailyLog.id) {
+      await syncDailyLogGym(existing.dailyLog.id);
+    }
+
     return NextResponse.json({ activity });
   } catch (err) {
     console.error("Ubah olahraga error:", err);
@@ -108,6 +115,9 @@ export async function DELETE(req: Request, { params }: Params) {
       );
     }
     await prisma.activity.delete({ where: { id } });
+    if (isGymActivityName(activity.nama)) {
+      await syncDailyLogGym(activity.dailyLogId);
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("Hapus olahraga error:", err);
