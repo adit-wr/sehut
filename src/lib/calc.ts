@@ -157,8 +157,26 @@ export function hitungNutrisiDariGram(params: {
   };
 }
 
-export function getTodayString(): string {
-  const now = new Date();
+export function hitungUmur(tanggalLahir: string, today: Date = new Date()): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalLahir)) return null;
+  const [y, m, d] = tanggalLahir.split("-").map(Number);
+  const lahir = new Date(y, m - 1, d);
+  if (
+    lahir.getFullYear() !== y ||
+    lahir.getMonth() !== m - 1 ||
+    lahir.getDate() !== d
+  ) {
+    return null;
+  }
+  let umur = today.getFullYear() - y;
+  const belumUlangTahun =
+    today.getMonth() < m - 1 ||
+    (today.getMonth() === m - 1 && today.getDate() < d);
+  if (belumUlangTahun) umur -= 1;
+  return umur >= 0 && umur <= 120 ? umur : null;
+}
+
+export function getTodayString(): string {  const now = new Date();
   const year = now.getFullYear();
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");

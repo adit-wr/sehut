@@ -29,6 +29,7 @@ model Profile {
   tinggiCm          Float
   bbAwalKg          Float
   umur              Int
+  tanggalLahir      String?
   jenisKelamin      String   // "L" | "P"
   aktivitasLevel    String   // "SEDENTARY" | "LIGHT" | "MODERATE" | "ACTIVE" | "VERY_ACTIVE"
   goal              String   @default("BULKING") // "BULKING" | "CUTTING" | "MAINTAIN"

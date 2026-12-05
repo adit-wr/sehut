@@ -7,6 +7,7 @@ import {
   GOAL_DEFAULT_SURPLUS,
   GOAL_LABEL,
   hitungTargetNutrisi,
+  hitungUmur,
   type AktivitasLevel,
   type GoalType,
 } from "@/lib/calc";
@@ -17,6 +18,7 @@ interface ProfileFormProps {
     tinggiCm: number;
     bbAwalKg: number;
     umur: number;
+    tanggalLahir?: string | null;
     jenisKelamin: string;
     aktivitasLevel: string;
     goal: string;
@@ -33,7 +35,9 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const router = useRouter();
   const [tinggiCm, setTinggiCm] = useState(String(initialProfile?.tinggiCm ?? ""));
   const [bbAwalKg, setBbAwalKg] = useState(String(initialProfile?.bbAwalKg ?? ""));
-  const [umur, setUmur] = useState(String(initialProfile?.umur ?? ""));
+  const [tanggalLahir, setTanggalLahir] = useState(
+    initialProfile?.tanggalLahir ?? ""
+  );
   const [jenisKelamin, setJenisKelamin] = useState<"L" | "P">(
     (initialProfile?.jenisKelamin as "L" | "P") ?? "L"
   );
@@ -43,54 +47,40 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const [goal, setGoal] = useState<GoalType>(
     (initialProfile?.goal as GoalType) ?? "BULKING"
   );
-  const [targetSurplusKkal, setTargetSurplusKkal] = useState(
-    String(initialProfile?.targetSurplusKkal ?? GOAL_DEFAULT_SURPLUS.BULKING)
-  );
-  const [targetKalori, setTargetKalori] = useState(
-    String(initialProfile?.targetKalori ?? "")
-  );
-  const [targetProteinG, setTargetProteinG] = useState(
-    String(initialProfile?.targetProteinG ?? "")
-  );
-  const [targetKarboG, setTargetKarboG] = useState(
-    String(initialProfile?.targetKarboG ?? "")
-  );
-  const [targetLemakG, setTargetLemakG] = useState(
-    String(initialProfile?.targetLemakG ?? "")
-  );
-  const [overridden, setOverridden] = useState(mode === "edit");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const umur = tanggalLahir ? hitungUmur(tanggalLahir) : null;
+
   const preview =
-    Number(tinggiCm) > 0 && Number(bbAwalKg) > 0 && Number(umur) > 0
+    Number(tinggiCm) > 0 && Number(bbAwalKg) > 0 && umur !== null
       ? hitungTargetNutrisi({
           tinggiCm: Number(tinggiCm),
           bbKg: Number(bbAwalKg),
-          umur: Number(umur),
+          umur,
           jenisKelamin,
           aktivitasLevel,
           goal,
-          surplusKkal: Number(targetSurplusKkal) || GOAL_DEFAULT_SURPLUS[goal],
+          surplusKkal: GOAL_DEFAULT_SURPLUS[goal],
         })
       : null;
 
-  const tampilTargetKalori = !overridden && preview ? preview.targetKalori : Number(targetKalori);
-  const tampilTargetProteinG = !overridden && preview ? preview.targetProteinG : Number(targetProteinG);
-  const tampilTargetKarboG = !overridden && preview ? preview.targetKarboG : Number(targetKarboG);
-  const tampilTargetLemakG = !overridden && preview ? preview.targetLemakG : Number(targetLemakG);
-
-  function changeGoal(next: GoalType) {
-    setGoal(next);
-    setTargetSurplusKkal(String(GOAL_DEFAULT_SURPLUS[next]));
-    setOverridden(false);
-  }
+  const targetTampil = preview ?? {
+    targetKalori: initialProfile?.targetKalori ?? 0,
+    targetProteinG: initialProfile?.targetProteinG ?? 0,
+    targetKarboG: initialProfile?.targetKarboG ?? 0,
+    targetLemakG: initialProfile?.targetLemakG ?? 0,
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setSuccess("");
+    if (!tanggalLahir || umur === null) {
+      setError("Isi tanggal lahir dengan benar");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/profile", {
@@ -99,15 +89,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         body: JSON.stringify({
           tinggiCm: Number(tinggiCm),
           bbAwalKg: Number(bbAwalKg),
-          umur: Number(umur),
+          tanggalLahir,
           jenisKelamin,
           aktivitasLevel,
           goal,
-          targetSurplusKkal: Number(targetSurplusKkal),
-          targetKalori: tampilTargetKalori,
-          targetProteinG: tampilTargetProteinG,
-          targetKarboG: tampilTargetKarboG,
-          targetLemakG: tampilTargetLemakG,
         }),
       });
       const data = await res.json();
@@ -131,6 +116,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const inputCls =
     "w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm bg-white";
   const labelCls = "block text-sm font-medium text-slate-700 mb-1";
+  const hariIni = new Date().toISOString().slice(0, 10);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
@@ -176,17 +162,21 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
             />
           </div>
           <div>
-            <label className={labelCls}>Umur (tahun)</label>
+            <label className={labelCls}>Tanggal Lahir</label>
             <input
-              type="number"
-              min={10}
-              max={100}
+              type="date"
               required
-              value={umur}
-              onChange={(e) => setUmur(e.target.value)}
-              placeholder="25"
+              min="1900-01-01"
+              max={hariIni}
+              value={tanggalLahir}
+              onChange={(e) => setTanggalLahir(e.target.value)}
               className={inputCls}
             />
+            <p className="text-xs text-slate-500 mt-1">
+              {umur !== null
+                ? `Umur: ${umur} tahun (dihitung otomatis)`
+                : "Umur dihitung otomatis dari tanggal lahir."}
+            </p>
           </div>
           <div>
             <label className={labelCls}>Jenis Kelamin</label>
@@ -221,14 +211,14 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
         <h2 className="font-semibold text-slate-900 mb-1">Tujuan Program</h2>
         <p className="text-xs text-slate-500 mb-4">
-          Pilih salah satu. Target kalori & makro akan disesuaikan otomatis.
+          Pilih salah satu. Target kalori & makro dihitung otomatis oleh sistem.
         </p>
         <div className="grid sm:grid-cols-3 gap-3">
           {(Object.keys(GOAL_LABEL) as GoalType[]).map((key) => (
             <button
               key={key}
               type="button"
-              onClick={() => changeGoal(key)}
+              onClick={() => setGoal(key)}
               className={`text-left p-3.5 rounded-none border-2 text-sm font-medium transition ${
                 goal === key
                   ? "border-emerald-500 bg-emerald-50 text-emerald-700"
@@ -239,110 +229,44 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
             </button>
           ))}
         </div>
-        <div className="mt-4 grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>
-              Surplus/Defisit Kalori Harian (kkal)
-            </label>
-            <input
-              type="number"
-              value={targetSurplusKkal}
-              onChange={(e) => {
-                setTargetSurplusKkal(e.target.value);
-                setOverridden(false);
-              }}
-              className={inputCls}
-            />
-            <p className="text-xs text-slate-500 mt-1">
-              Bulking biasanya +300, maintain 0, cutting −400.
-            </p>
-          </div>
-        </div>
       </section>
 
       <section className="bg-white rounded-none border border-slate-200 p-5 sm:p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="font-semibold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
-              Target Harian
-            </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              {preview
-                ? `BMR ≈ ${preview.bmr} kkal • TDEE ≈ ${preview.tdee} kkal • ${
-                    preview.surplus >= 0 ? "surplus" : "defisit"
-                  } ${Math.abs(preview.surplus)} kkal`
-                : "Isi data tubuh untuk melihat rekomendasi otomatis."}
-            </p>
-          </div>
-          {mode === "edit" && (
-            <button
-              type="button"
-              onClick={() => setOverridden(false)}
-              className="text-xs text-emerald-600 hover:underline font-medium"
-            >
-              Pakai rekomendasi
-            </button>
-          )}
+        <div className="mb-4">
+          <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-600" />
+            Target Harian (Otomatis)
+          </h2>
+          <p className="text-xs text-slate-500 mt-1">
+            {preview
+              ? `BMR ≈ ${preview.bmr} kkal • TDEE ≈ ${preview.tdee} kkal • ${
+                  preview.surplus >= 0 ? "surplus" : "defisit"
+                } ${Math.abs(preview.surplus)} kkal`
+              : "Isi tinggi badan, berat badan, dan tanggal lahir untuk menghitung target."}
+          </p>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div>
-            <label className={labelCls}>Kalori (kkal)</label>
-            <input
-              type="number"
-              min={1200}
-              required
-              value={!overridden && preview ? preview.targetKalori : targetKalori}
-              onChange={(e) => {
-                setTargetKalori(e.target.value);
-                setOverridden(true);
-              }}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Protein (g)</label>
-            <input
-              type="number"
-              min={20}
-              required
-              value={!overridden && preview ? preview.targetProteinG : targetProteinG}
-              onChange={(e) => {
-                setTargetProteinG(e.target.value);
-                setOverridden(true);
-              }}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Karbo (g)</label>
-            <input
-              type="number"
-              min={20}
-              required
-              value={!overridden && preview ? preview.targetKarboG : targetKarboG}
-              onChange={(e) => {
-                setTargetKarboG(e.target.value);
-                setOverridden(true);
-              }}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Lemak (g)</label>
-            <input
-              type="number"
-              min={10}
-              required
-              value={!overridden && preview ? preview.targetLemakG : targetLemakG}
-              onChange={(e) => {
-                setTargetLemakG(e.target.value);
-                setOverridden(true);
-              }}
-              className={inputCls}
-            />
-          </div>
+          {[
+            { label: "Kalori (kkal)", value: targetTampil.targetKalori },
+            { label: "Protein (g)", value: targetTampil.targetProteinG },
+            { label: "Karbo (g)", value: targetTampil.targetKarboG },
+            { label: "Lemak (g)", value: targetTampil.targetLemakG },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="p-3 rounded-none border border-slate-200 bg-slate-50"
+            >
+              <p className="text-xs text-slate-500">{item.label}</p>
+              <p className="text-xl font-bold text-slate-900">
+                {item.value || "—"}
+              </p>
+            </div>
+          ))}
         </div>
+        <p className="text-xs text-slate-500 mt-3">
+          Dihitung dari tinggi badan, berat badan, umur, jenis kelamin, level
+          aktivitas, dan tujuan program.
+        </p>
       </section>
 
       <button

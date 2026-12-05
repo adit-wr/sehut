@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
-import { hitungTargetNutrisi } from "@/lib/calc";
+import { hitungTargetNutrisi, hitungUmur } from "@/lib/calc";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -31,11 +31,31 @@ export async function PUT(req: Request) {
     const body = await req.json();
     const tinggiCm = Number(body.tinggiCm);
     const bbAwalKg = Number(body.bbAwalKg);
-    const umur = Number(body.umur);
+    const tanggalLahir =
+      typeof body.tanggalLahir === "string" && body.tanggalLahir.trim()
+        ? body.tanggalLahir.trim()
+        : null;
+    const umurInput = Number(body.umur);
+    // Umur dihitung server-side dari tanggal lahir (tidak dipercaya dari client)
+    const umurDariLahir = tanggalLahir ? hitungUmur(tanggalLahir) : null;
+    const umur = umurDariLahir ?? umurInput;
     const jenisKelamin = String(body.jenisKelamin || "L");
     const aktivitasLevel = String(body.aktivitasLevel || "MODERATE");
     const goal = String(body.goal || "BULKING");
     const surplusInput = Number(body.targetSurplusKkal);
+
+    if (tanggalLahir && umurDariLahir === null) {
+      return NextResponse.json(
+        { error: "Tanggal lahir tidak valid" },
+        { status: 400 }
+      );
+    }
+    if (umurDariLahir === null && (!Number.isFinite(umur) || umur < 10 || umur > 100)) {
+      return NextResponse.json(
+        { error: "Tanggal lahir wajib diisi dengan benar" },
+        { status: 400 }
+      );
+    }
 
     if (
       !Number.isFinite(tinggiCm) ||
@@ -44,14 +64,13 @@ export async function PUT(req: Request) {
       !Number.isFinite(bbAwalKg) ||
       bbAwalKg < 20 ||
       bbAwalKg > 300 ||
-      !Number.isFinite(umur) ||
       umur < 10 ||
       umur > 100
     ) {
       return NextResponse.json(
         {
           error:
-            "Data tubuh tidak valid (TB: 100–250 cm, BB: 20–300 kg, umur: 10–100)",
+            "Data tubuh tidak valid (TB: 100–250 cm, BB: 20–300 kg)",
         },
         { status: 400 }
       );
@@ -129,6 +148,7 @@ export async function PUT(req: Request) {
       tinggiCm,
       bbAwalKg,
       umur,
+      tanggalLahir,
       jenisKelamin,
       aktivitasLevel,
       goal,

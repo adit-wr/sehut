@@ -52,7 +52,7 @@ export function AppShell({
       <aside
         className={`${
           open ? "flex" : "hidden"
-        } lg:flex lg:w-64 flex-col bg-white border-r-2 border-slate-900 dark:border-slate-200 p-5 fixed inset-y-0 left-0 z-40 w-64 lg:static`}
+        } lg:flex flex-col bg-white border-r-2 border-slate-900 dark:border-slate-200 p-5 z-40 w-64 max-lg:fixed max-lg:inset-y-0 max-lg:left-0 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:overflow-y-auto`}
       >
         <div className="flex items-center justify-between mb-10">
           <Link href="/dashboard" className="flex items-center gap-3">
