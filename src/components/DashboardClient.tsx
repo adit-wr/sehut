@@ -28,6 +28,7 @@ import {
   Target,
 } from "lucide-react";
 import {
+  addDays,
   formatTanggalIndo,
   GOAL_LABEL,
   type GoalType,
@@ -62,6 +63,7 @@ interface WeekPoint {
 }
 
 interface DashboardData {
+  today: string;
   profile: {
     goal: string;
     targetKalori: number;
@@ -119,10 +121,7 @@ export function DashboardClient({ name }: { name: string }) {
     );
   }
 
-  const today = data.daily[data.daily.length - 1];
-  const todayIndex = data.daily.findIndex(
-    (d) => d.tanggal === data.daily[data.daily.length - 1]?.tanggal
-  );
+  const today = data.daily.find((d) => d.tanggal === data.today) ?? null;
   const lastWeek = data.weekly[data.weekly.length - 1];
   const prevWeek = data.weekly[data.weekly.length - 2];
   const deltaBb =
@@ -133,19 +132,55 @@ export function DashboardClient({ name }: { name: string }) {
       ? Math.round((lastWeek.bbTerakhir - prevWeek.bbTerakhir) * 10) / 10
       : null;
 
+  // Rata-rata bergerak 7 titik untuk tren berat badan
+  const bbChart = data.weighIns.map((w, i, arr) => {
+    const window = arr.slice(Math.max(0, i - 6), i + 1);
+    const avg =
+      window.reduce((acc, x) => acc + x.bbKg, 0) / window.length;
+    return {
+      ...w,
+      avg: Math.round(avg * 10) / 10,
+      label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+      }),
+    };
+  });
   const bbValues = data.weighIns.map((w) => w.bbKg);
   const bbDomain: [number, number] = bbValues.length
     ? [Math.floor(Math.min(...bbValues) - 1), Math.ceil(Math.max(...bbValues) + 1)]
     : [0, 1];
 
-  const chartData = data.daily.map((d) => ({
-    ...d,
-    label: new Date(`${d.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-    }),
-  }));
-  const visibleChart = chartData.slice(-range);
+  // Rangkaian tanggal penuh (termasuk hari tanpa log) agar filter 7/30 hari
+  // benar-benar mengubah tampilan.
+  const byDate = new Map(data.daily.map((d) => [d.tanggal, d]));
+  const hariKosong: DailyPoint = {
+    tanggal: "",
+    kalori: 0,
+    protein: 0,
+    karbo: 0,
+    lemak: 0,
+    isGym: false,
+    jumlahMakanan: 0,
+    bbKg: null,
+    tidurMenit: 0,
+    olahragaMenit: 0,
+    jumlahOlahraga: 0,
+    tidurMalamMenit: 0,
+    tidurSiangMenit: 0,
+    jumlahTidur: 0,
+  };
+  const visibleChart = Array.from({ length: range }, (_, i) => {
+    const tanggal = addDays(data.today, -(range - 1 - i));
+    const d = byDate.get(tanggal) ?? { ...hariKosong, tanggal };
+    return {
+      ...d,
+      label: new Date(`${tanggal}T00:00:00`).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+      }),
+    };
+  });
   const calorieChart = visibleChart.map((d) => ({
     label: d.label,
     kalori: d.kalori,
@@ -182,6 +217,7 @@ export function DashboardClient({ name }: { name: string }) {
             <button
               key={r}
               onClick={() => setRange(r)}
+              aria-pressed={range === r}
               className={`px-3.5 py-2 text-sm font-medium ${
                 range === r
                   ? "bg-emerald-600 text-white"
@@ -315,15 +351,7 @@ export function DashboardClient({ name }: { name: string }) {
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={data.weighIns.map((w) => ({
-                    ...w,
-                    label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString(
-                      "id-ID",
-                      { day: "numeric", month: "short" }
-                    ),
-                  }))}
-                >
+                <LineChart data={bbChart}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
                   <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <YAxis
@@ -345,6 +373,16 @@ export function DashboardClient({ name }: { name: string }) {
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
                   />
+                  {bbChart.length >= 3 && (
+                    <Line
+                      type="monotone"
+                      dataKey="avg"
+                      stroke="var(--color-slate-400)"
+                      strokeDasharray="4 4"
+                      strokeWidth={1.5}
+                      dot={false}
+                    />
+                  )}
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -556,7 +594,7 @@ export function DashboardClient({ name }: { name: string }) {
                 {[...data.weekly].reverse().map((w) => (
                   <tr key={w.senin} className="text-slate-700">
                     <td className="py-2.5 pr-3 whitespace-nowrap">
-                      {formatTanggalIndo(w.senin)}
+                      {formatTanggalIndo(w.senin)} – {formatTanggalIndo(addDays(w.senin, 6))}
                     </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataKalori} kkal</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataProtein} g</td>
@@ -576,8 +614,8 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="text-xs text-slate-400 text-center pb-2">
-        Memuat {todayIndex >= 0 ? data.daily.length : 0} hari data terakhir •
-        Sehut Tracker
+        Menampilkan {range} hari terakhir • {data.daily.length} hari berisi data
+        • Sehut Tracker
       </div>
     </div>
   );

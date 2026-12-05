@@ -183,6 +183,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
+      today,
       profile: {
         goal: profile.goal,
         targetKalori: profile.targetKalori,
