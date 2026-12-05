@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ShieldOff, ShieldCheck } from "lucide-react";
+import { Loader2, LogOut, ShieldOff, ShieldCheck } from "lucide-react";
 
 export function AdminUserActions({
   userId,
@@ -14,7 +14,7 @@ export function AdminUserActions({
   role: string;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<"" | "role" | "logout">("");
   const [error, setError] = useState("");
   const isAdmin = role === "ADMIN";
 
@@ -28,7 +28,7 @@ export function AdminUserActions({
       )
     )
       return;
-    setLoading(true);
+    setLoading("role");
     try {
       const res = await fetch(`/api/admin/users/${userId}/role`, {
         method: "PATCH",
@@ -41,22 +41,51 @@ export function AdminUserActions({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengubah role");
     } finally {
-      setLoading(false);
+      setLoading("");
+    }
+  }
+
+  async function handleForceLogout() {
+    setError("");
+    if (!confirm(`Keluarkan @${username} dari semua perangkat?`)) return;
+    setLoading("logout");
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/logout`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal memaksa logout");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memaksa logout");
+    } finally {
+      setLoading("");
     }
   }
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 flex flex-wrap gap-2">
+      <button
+        onClick={handleForceLogout}
+        disabled={loading === "logout"}
+        className="inline-flex items-center gap-2 px-3 py-2 border border-slate-300 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 hover:border-red-600 hover:text-red-600 disabled:opacity-60"
+      >
+        {loading === "logout" ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <LogOut className="w-3.5 h-3.5" />
+        )}
+        Paksa Logout
+      </button>
       <button
         onClick={handleToggleRole}
-        disabled={loading}
+        disabled={loading === "role"}
         className={`inline-flex items-center gap-2 px-3 py-2 border text-[11px] font-bold uppercase tracking-[0.12em] disabled:opacity-60 ${
           isAdmin
             ? "border-slate-300 text-slate-600 hover:border-red-600 hover:text-red-600"
             : "border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white"
         }`}
       >
-        {loading ? (
+        {loading === "role" ? (
           <Loader2 className="w-3.5 h-3.5 animate-spin" />
         ) : isAdmin ? (
           <ShieldOff className="w-3.5 h-3.5" />

@@ -13,7 +13,9 @@ Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, a
 - Dashboard: grafik BB, grafik kalori harian (7/30 hari), ringkasan makro, progress mingguan, pengingat harian
 - UI Bahasa Indonesia, grid Swiss (tipografi grotesk, aksen merah, sudut kotak), responsif, dengan tombol **dark / light mode** yang tersimpan di browser
 - Estimasi gizi makanan dengan Gemini AI (input manual nama + gram di log harian)
-- Panel admin tersembunyi di `/admin` (hanya role admin, tanpa tautan di UI) untuk melihat semua user beserta log makanan, tidur, olahraga, dan timbangan
+- Panel admin tersembunyi di `/admin` (hanya role admin, tanpa tautan di UI) untuk melihat semua user beserta log makanan, tidur, olahraga, dan timbangan, dengan audit log
+- Akun & keamanan: ganti password (mencabut sesi lain), keluar dari semua perangkat, unduh data (JSON), hapus akun
+- Tombol dark / light mode dan desain Swiss dengan aksen merah
 - Salin log kemarin untuk input cepat
 
 ## Setup lokal
@@ -54,6 +56,7 @@ Buka http://localhost:3000
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
+npm test
 npm run build
 ```

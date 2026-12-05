@@ -51,6 +51,10 @@ export default async function AdminPage({
   const totalUser = total;
   const totalAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
   const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const auditLogs = await prisma.adminAuditLog.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
 
   return (
     <div className="space-y-5">
@@ -165,6 +169,38 @@ export default async function AdminPage({
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="bg-white border border-slate-200 p-4">
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500 mb-3">
+          Aktivitas Admin (10 terakhir)
+        </h2>
+        {auditLogs.length === 0 ? (
+          <p className="text-sm text-slate-500">Belum ada aktivitas.</p>
+        ) : (
+          <div className="divide-y divide-slate-100">
+            {auditLogs.map((log) => (
+              <div
+                key={log.id}
+                className="py-2 flex items-center justify-between gap-3 text-xs"
+              >
+                <span className="font-bold uppercase tracking-[0.1em] text-slate-700">
+                  {log.action}
+                </span>
+                <span className="text-slate-400 truncate">
+                  target: {log.targetId ?? "—"}
+                </span>
+                <span className="text-slate-400 whitespace-nowrap">
+                  {log.createdAt.toLocaleString("id-ID", {
+                    timeZone: "Asia/Jakarta",
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between text-sm">
