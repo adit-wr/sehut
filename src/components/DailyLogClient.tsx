@@ -932,60 +932,61 @@ export function DailyLogClient({
         </div>
 
         {isGym && (
-          <div className="space-y-4 pt-2 border-t border-slate-100">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Catatan Workout (opsional)
+          <div className="pt-2 border-t border-slate-100">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Catatan Workout (opsional)
+            </label>
+            <textarea
+              value={catatanWorkout}
+              onChange={(e) => setCatatanWorkout(e.target.value)}
+              rows={2}
+              placeholder="Contoh: Bench press 4x8 @ 50kg, squat 3x10 @ 60kg"
+              className={inputCls}
+            />
+          </div>
+        )}
+
+        <div className="p-4 rounded-none bg-slate-50 border border-slate-200">
+          <div className="flex items-center gap-2 mb-1">
+            <Scale className="w-4 h-4 text-emerald-600" />
+            <p className="text-sm font-semibold text-slate-800">
+              Timbang Berat Badan
+            </p>
+          </div>
+          <p className="text-xs text-slate-500 mb-3">
+            Bisa diisi kapan saja, tidak harus saat gym.
+          </p>
+          <div className="flex gap-2 items-end">
+            <div className="flex-1">
+              <label className="block text-xs font-medium text-slate-600 mb-1">
+                Berat Badan (kg)
               </label>
-              <textarea
-                value={catatanWorkout}
-                onChange={(e) => setCatatanWorkout(e.target.value)}
-                rows={2}
-                placeholder="Contoh: Bench press 4x8 @ 50kg, squat 3x10 @ 60kg"
+              <input
+                type="number"
+                step="0.1"
+                min={20}
+                max={300}
+                value={bbInput}
+                onChange={(e) => setBbInput(e.target.value)}
+                placeholder="65.5"
                 className={inputCls}
               />
             </div>
-
-            <div className="p-4 rounded-none bg-slate-50 border border-slate-200">
-              <div className="flex items-center gap-2 mb-3">
-                <Scale className="w-4 h-4 text-emerald-600" />
-                <p className="text-sm font-semibold text-slate-800">
-                  Timbang Berat Badan (karena sedang di gym)
-                </p>
-              </div>
-              <div className="flex gap-2 items-end">
-                <div className="flex-1">
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
-                    Berat Badan (kg)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min={20}
-                    max={300}
-                    value={bbInput}
-                    onChange={(e) => setBbInput(e.target.value)}
-                    placeholder="65.5"
-                    className={inputCls}
-                  />
-                </div>
-                <button
-                  onClick={handleSaveBb}
-                  disabled={savingBb || !bbInput}
-                  className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
-                >
-                  {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Simpan BB
-                </button>
-              </div>
-              {log?.weighIn && (
-                <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
-                </p>
-              )}
-            </div>
+            <button
+              onClick={handleSaveBb}
+              disabled={savingBb || !bbInput}
+              className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
+            >
+              {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
+              Simpan BB
+            </button>
           </div>
-        )}
+          {log?.weighIn && (
+            <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
+            </p>
+          )}
+        </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
           <div className="flex-1">

@@ -63,10 +63,7 @@ export async function POST(req: Request) {
       include: { entries: true, sleeps: true, activities: true, weighIn: true },
     });
 
-    // Saat gym dinonaktifkan, hapus weigh-in tanggal itu
-    if (!isGym && log.weighIn) {
-      await prisma.weighIn.delete({ where: { id: log.weighIn.id } });
-    }
+    // Berat badan kini independen dari gym (tidak dihapus saat gym dimatikan)
 
     return NextResponse.json({ log });
   } catch (err) {
