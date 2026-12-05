@@ -1,0 +1,54 @@
+# Sehut — Tracker Bulking / Cutting / Maintain
+
+Aplikasi pribadi (multi-user) untuk memantau program **bulking**, **cutting**, atau **mempertahankan berat badan**. Dibangun dengan Next.js, Prisma, SQLite, dan bantuan estimasi nutrisi dari Gemini AI.
+
+## Fitur
+
+- Register & login (session cookie, password di-hash, data per user terpisah)
+- Onboarding: tinggi badan (cm), berat badan (kg), umur, jenis kelamin, level aktivitas, tujuan (bulking/maintain/cutting)
+- Target harian otomatis (TDEE Mifflin-St Jeor + surplus/defisit) — bisa diubah manual
+- Log makanan harian per item dengan satuan **gram / porsi / butir / sdm**; kalori, protein, karbo, dan lemak dihitung otomatis
+- Toggle **gym** harian + catatan workout sederhana; input **berat badan saat gym**
+- Riwayat timbangan (boleh lebih dari sekali seminggu) dan grafik BB
+- Dashboard: grafik BB, grafik kalori harian (7/30 hari), ringkasan makro, progress mingguan, pengingat harian
+- Pustaka makanan bawaan Indonesia + makanan custom + estimasi Gemini AI
+- Salin log kemarin untuk input cepat
+
+## Setup lokal
+
+```bash
+npm install
+cp .env.example .env
+# isi AUTH_SECRET, GEMINI_API_KEY, dan GEMINI_MODEL di .env
+npx prisma migrate dev
+npm run db:seed
+npm run dev
+```
+
+Buka http://localhost:3000
+
+> File `.env` tidak ikut ter-commit. Jangan pernah menaruh API key di kode sumber.
+
+## Variabel environment
+
+| Nama | Keterangan |
+| --- | --- |
+| `DATABASE_URL` | Path database SQLite, mis. `file:./dev.db` |
+| `AUTH_SECRET` |String acak panjang untuk tanda tangan session (min. 16 karakter) |
+| `GEMINI_API_KEY` | API key Google Gemini (server-side only) |
+| `GEMINI_MODEL` | Model yang dipakai, mis. `gemini-3.5-flash-lite` |
+
+## Catatan nutrisi
+
+- Nilai gizi makanan disimpan per 100 g.
+- Konversi satuan: `1 porsi`, `1 butir`, atau `1 sdm` = gram yang didefinisikan pada master makanan.
+- Saat entri dibuat, nilai nutrisi disimpan sebagai snapshot sehingga riwayat tetap akurat walaupun master makanan diubah.
+- Estimasi Gemini tidak langsung dipakai sebagai master makanan — user melihat dan mengonfirmasi hasilnya dulu.
+
+## Pengembangan
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```

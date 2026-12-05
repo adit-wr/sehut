@@ -41,9 +41,17 @@ export async function estimateFoodWithGemini(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const preferredModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const preferredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   const modelsToTry = Array.from(
-    new Set([preferredModel, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"])
+    new Set([
+      preferredModel,
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-latest",
+      "gemini-pro-latest",
+      "gemini-2.5-flash",
+    ])
   );
 
   let lastError: unknown = null;

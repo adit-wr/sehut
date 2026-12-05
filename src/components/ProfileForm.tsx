@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AKTIVITAS_LABEL,
@@ -76,14 +76,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
         })
       : null;
 
-  useEffect(() => {
-    if (!overridden && preview) {
-      setTargetKalori(String(preview.targetKalori));
-      setTargetProteinG(String(preview.targetProteinG));
-      setTargetKarboG(String(preview.targetKarboG));
-      setTargetLemakG(String(preview.targetLemakG));
-    }
-  }, [preview, overridden]);
+  const tampilTargetKalori = !overridden && preview ? preview.targetKalori : Number(targetKalori);
+  const tampilTargetProteinG = !overridden && preview ? preview.targetProteinG : Number(targetProteinG);
+  const tampilTargetKarboG = !overridden && preview ? preview.targetKarboG : Number(targetKarboG);
+  const tampilTargetLemakG = !overridden && preview ? preview.targetLemakG : Number(targetLemakG);
 
   function changeGoal(next: GoalType) {
     setGoal(next);
@@ -108,10 +104,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
           aktivitasLevel,
           goal,
           targetSurplusKkal: Number(targetSurplusKkal),
-          targetKalori: Number(targetKalori),
-          targetProteinG: Number(targetProteinG),
-          targetKarboG: Number(targetKarboG),
-          targetLemakG: Number(targetLemakG),
+          targetKalori: tampilTargetKalori,
+          targetProteinG: tampilTargetProteinG,
+          targetKarboG: tampilTargetKarboG,
+          targetLemakG: tampilTargetLemakG,
         }),
       });
       const data = await res.json();
@@ -296,7 +292,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               type="number"
               min={1200}
               required
-              value={targetKalori}
+              value={!overridden && preview ? preview.targetKalori : targetKalori}
               onChange={(e) => {
                 setTargetKalori(e.target.value);
                 setOverridden(true);
@@ -310,7 +306,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               type="number"
               min={20}
               required
-              value={targetProteinG}
+              value={!overridden && preview ? preview.targetProteinG : targetProteinG}
               onChange={(e) => {
                 setTargetProteinG(e.target.value);
                 setOverridden(true);
@@ -324,7 +320,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               type="number"
               min={20}
               required
-              value={targetKarboG}
+              value={!overridden && preview ? preview.targetKarboG : targetKarboG}
               onChange={(e) => {
                 setTargetKarboG(e.target.value);
                 setOverridden(true);
@@ -338,7 +334,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
               type="number"
               min={10}
               required
-              value={targetLemakG}
+              value={!overridden && preview ? preview.targetLemakG : targetLemakG}
               onChange={(e) => {
                 setTargetLemakG(e.target.value);
                 setOverridden(true);

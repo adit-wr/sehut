@@ -1,3 +1,5 @@
+export const instant = false;
+
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Check,
-  ClipboardCopy,
   Copy,
   Dumbbell,
   Loader2,
@@ -66,7 +65,6 @@ export function DailyLogClient({
     initialLog?.weighIn ? String(initialLog.weighIn.bbKg) : ""
   );
   const [showPicker, setShowPicker] = useState(false);
-  const [pickerJenis, setPickerJenis] = useState<JenisMakan>("SIANG");
   const [loading, setLoading] = useState(false);
   const [savingLog, setSavingLog] = useState(false);
   const [savingBb, setSavingBb] = useState(false);
@@ -75,8 +73,6 @@ export function DailyLogClient({
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError("");
     fetch(`/api/logs?tanggal=${tanggal}`)
       .then((res) => res.json())
       .then((data) => {
@@ -99,7 +95,7 @@ export function DailyLogClient({
     };
   }, [tanggal]);
 
-  const entries = log?.entries ?? [];
+  const entries = useMemo(() => log?.entries ?? [], [log]);
   const totals = useMemo(
     () =>
       entries.reduce(
@@ -275,7 +271,11 @@ export function DailyLogClient({
               type="date"
               value={tanggal}
               max={getTodayString()}
-              onChange={(e) => setTanggal(e.target.value)}
+              onChange={(e) => {
+                setTanggal(e.target.value);
+                setLoading(true);
+                setError("");
+              }}
               className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
@@ -527,7 +527,7 @@ export function DailyLogClient({
         <FoodPicker
           onAdd={handleAddFood}
           onClose={() => setShowPicker(false)}
-          defaultJenisMakan={pickerJenis}
+          defaultJenisMakan={"SIANG" as JenisMakan}
         />
       )}
     </div>

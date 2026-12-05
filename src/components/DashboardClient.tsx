@@ -1,0 +1,474 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  Activity,
+  AlertCircle,
+  ArrowDownRight,
+  ArrowUpRight,
+  CalendarDays,
+  Dumbbell,
+  Flame,
+  Loader2,
+  Scale,
+  Target,
+} from "lucide-react";
+import {
+  formatTanggalIndo,
+  GOAL_LABEL,
+  type GoalType,
+} from "@/lib/calc";
+
+interface DailyPoint {
+  tanggal: string;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
+  isGym: boolean;
+  jumlahMakanan: number;
+  bbKg: number | null;
+}
+
+interface WeekPoint {
+  senin: string;
+  rataKalori: number;
+  rataProtein: number;
+  hariGym: number;
+  bbTerakhir: number | null;
+  jumlahTimbangan: number;
+}
+
+interface DashboardData {
+  profile: {
+    goal: string;
+    targetKalori: number;
+    targetProteinG: number;
+    targetKarboG: number;
+    targetLemakG: number;
+    bbAwalKg: number;
+  };
+  daily: DailyPoint[];
+  weekly: WeekPoint[];
+  weighIns: { tanggal: string; bbKg: number }[];
+  bbTerbaru: { tanggal: string; bbKg: number } | null;
+  hariSejakTimbang: number | null;
+  pengingat: string[];
+}
+
+export function DashboardClient() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [range, setRange] = useState<7 | 30>(7);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/dashboard")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.error) throw new Error(json.error);
+        setData(json);
+      })
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "Gagal memuat dashboard")
+      )
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center text-slate-500 flex items-center justify-center gap-2">
+        <Loader2 className="w-5 h-5 animate-spin" /> Memuat dashboard...
+      </div>
+    );
+  }
+  if (error || !data) {
+    return (
+      <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+        {error || "Gagal memuat dashboard"}
+      </div>
+    );
+  }
+
+  const today = data.daily[data.daily.length - 1];
+  const todayIndex = data.daily.findIndex(
+    (d) => d.tanggal === data.daily[data.daily.length - 1]?.tanggal
+  );
+  const lastWeek = data.weekly[data.weekly.length - 1];
+  const prevWeek = data.weekly[data.weekly.length - 2];
+  const deltaBb =
+    lastWeek?.bbTerakhir !== null &&
+    lastWeek?.bbTerakhir !== undefined &&
+    prevWeek?.bbTerakhir !== null &&
+    prevWeek?.bbTerakhir !== undefined
+      ? Math.round((lastWeek.bbTerakhir - prevWeek.bbTerakhir) * 10) / 10
+      : null;
+
+  const chartData = data.daily.map((d) => ({
+    ...d,
+    label: new Date(`${d.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short",
+    }),
+  }));
+  const visibleChart = chartData.slice(-range);
+  const calorieChart = visibleChart.map((d) => ({
+    label: d.label,
+    kalori: d.kalori,
+    target: data.profile.targetKalori,
+  }));
+
+  const goalLabel =
+    GOAL_LABEL[data.profile.goal as GoalType] ?? data.profile.goal;
+  const progress = (value: number, target: number) =>
+    Math.min(100, Math.round((value / target) * 100));
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-slate-600 text-sm mt-1">
+            Ringkasan progres {" "}
+            <span className="font-semibold text-emerald-700">{goalLabel}</span>
+          </p>
+        </div>
+        <div className="inline-flex rounded-xl border border-slate-300 overflow-hidden bg-white w-fit">
+          {([7, 30] as const).map((r) => (
+            <button
+              key={r}
+              onClick={() => setRange(r)}
+              className={`px-3.5 py-2 text-sm font-medium ${
+                range === r
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {r} hari
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {data.pengingat.length > 0 && (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <div className="flex items-start gap-2 mb-2">
+            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <p className="font-semibold text-sm text-amber-900">
+              Pengingat Hari Ini
+            </p>
+          </div>
+          <ul className="space-y-1 ml-7 list-disc text-sm text-amber-800">
+            {data.pengingat.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Scale className="w-4 h-4" /> BB Terbaru
+          </div>
+          <p className="text-2xl font-bold text-slate-900">
+            {data.bbTerbaru ? `${data.bbTerbaru.bbKg} kg` : "—"}
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {data.bbTerbaru
+              ? formatTanggalIndo(data.bbTerbaru.tanggal)
+              : "Belum ada timbangan"}
+          </p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Flame className="w-4 h-4" /> Kalori Hari Ini
+          </div>
+          <p className="text-2xl font-bold text-emerald-700">
+            {today?.kalori ?? 0}
+            <span className="text-sm font-normal text-slate-500">
+              {" "}
+              / {data.profile.targetKalori}
+            </span>
+          </p>
+          <div className="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+            <div
+              className="h-full bg-emerald-500 rounded-full"
+              style={{
+                width: `${progress(today?.kalori ?? 0, data.profile.targetKalori)}%`,
+              }}
+            />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Activity className="w-4 h-4" /> Rata-rata Kalori/Minggu
+          </div>
+          <p className="text-2xl font-bold text-slate-900">
+            {lastWeek?.rataKalori ?? 0}
+            <span className="text-sm font-normal text-slate-500"> kkal</span>
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {lastWeek
+              ? `Minggu ${formatTanggalIndo(lastWeek.senin)}`
+              : "Belum ada data"}
+          </p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Dumbbell className="w-4 h-4" /> Hari Gym / Minggu
+          </div>
+          <p className="text-2xl font-bold text-slate-900">
+            {lastWeek?.hariGym ?? 0}
+            <span className="text-sm font-normal text-slate-500"> hari</span>
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            {data.hariSejakTimbang === null
+              ? "Belum pernah timbang"
+              : data.hariSejakTimbang === 0
+                ? "Timbang hari ini"
+                : `${data.hariSejakTimbang} hari sejak timbang terakhir`}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                <Scale className="w-4 h-4 text-emerald-600" />
+                Grafik Berat Badan
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Data dari timbangan saat gym
+              </p>
+            </div>
+            {deltaBb !== null && (
+              <span
+                className={`flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg ${
+                  deltaBb > 0
+                    ? "bg-emerald-50 text-emerald-700"
+                    : deltaBb < 0
+                      ? "bg-rose-50 text-rose-700"
+                      : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {deltaBb > 0 ? (
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                ) : deltaBb < 0 ? (
+                  <ArrowDownRight className="w-3.5 h-3.5" />
+                ) : null}
+                {deltaBb > 0 ? "+" : ""}
+                {deltaBb} kg / minggu
+              </span>
+            )}
+          </div>
+          {data.weighIns.length === 0 ? (
+            <p className="py-16 text-center text-sm text-slate-500">
+              Belum ada data BB. Timbang saat gym pertama kali.
+            </p>
+          ) : (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart
+                  data={data.weighIns.map((w) => ({
+                    ...w,
+                    label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString(
+                      "id-ID",
+                      { day: "numeric", month: "short" }
+                    ),
+                  }))}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
+                  <YAxis
+                    domain={["dataMin - 1", "dataMax + 1"]}
+                    fontSize={11}
+                    stroke="#64748b"
+                    unit=" kg"
+                  />
+                  <Tooltip
+                    formatter={(value) => [`${value} kg`, "Berat Badan"]}
+                    contentStyle={{ fontSize: 12 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="bbKg"
+                    stroke="#059669"
+                    strokeWidth={2.5}
+                    dot={{ r: 3 }}
+                    activeDot={{ r: 5 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+                <Flame className="w-4 h-4 text-amber-600" />
+                Grafik Kalori Harian
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Target harian: {data.profile.targetKalori} kkal
+              </p>
+            </div>
+          </div>
+          {visibleChart.every((d) => d.kalori === 0) ? (
+            <p className="py-16 text-center text-sm text-slate-500">
+              Belum ada kalori tercatat pada rentang ini.
+            </p>
+          ) : (
+            <div className="h-64">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={calorieChart}>
+                  <defs>
+                    <linearGradient id="kaloriFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.5} />
+                      <stop offset="100%" stopColor="#10b981" stopOpacity={0.05} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
+                  <YAxis fontSize={11} stroke="#64748b" />
+                  <Tooltip
+                    formatter={(value, name) => [
+                      `${value} kkal`,
+                      name === "kalori" ? "Kalori" : "Target",
+                    ]}
+                    contentStyle={{ fontSize: 12 }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="kalori"
+                    stroke="#059669"
+                    strokeWidth={2}
+                    fill="url(#kaloriFill)"
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="target"
+                    stroke="#f59e0b"
+                    strokeDasharray="5 5"
+                    strokeWidth={1.5}
+                    dot={false}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+        <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-1">
+          <Target className="w-4 h-4 text-emerald-600" />
+          Ringkasan Makro Hari Ini
+        </h2>
+        <p className="text-xs text-slate-500 mb-4">
+          Dibandingkan target harian Anda
+        </p>
+        <div className="grid sm:grid-cols-3 gap-4">
+          {[
+            {
+              label: "Protein",
+              value: today?.protein ?? 0,
+              target: data.profile.targetProteinG,
+              color: "bg-blue-500",
+            },
+            {
+              label: "Karbo",
+              value: today?.karbo ?? 0,
+              target: data.profile.targetKarboG,
+              color: "bg-amber-500",
+            },
+            {
+              label: "Lemak",
+              value: today?.lemak ?? 0,
+              target: data.profile.targetLemakG,
+              color: "bg-rose-500",
+            },
+          ].map((m) => (
+            <div key={m.label}>
+              <div className="flex justify-between text-sm mb-1.5">
+                <span className="font-medium text-slate-700">{m.label}</span>
+                <span className="text-slate-500">
+                  {m.value}g / {m.target}g
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${m.color}`}
+                  style={{ width: `${progress(m.value, m.target)}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+        <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-4">
+          <CalendarDays className="w-4 h-4 text-emerald-600" />
+          Progres Mingguan
+        </h2>
+        {data.weekly.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-500">
+            Belum ada data mingguan.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-slate-500 border-b border-slate-200">
+                  <th className="py-2 pr-3 font-medium">Minggu</th>
+                  <th className="py-2 pr-3 font-medium">Rata Kalori</th>
+                  <th className="py-2 pr-3 font-medium">Rata Protein</th>
+                  <th className="py-2 pr-3 font-medium">Hari Gym</th>
+                  <th className="py-2 pr-3 font-medium">BB Terakhir</th>
+                  <th className="py-2 font-medium">Timbangan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {[...data.weekly].reverse().map((w) => (
+                  <tr key={w.senin} className="text-slate-700">
+                    <td className="py-2.5 pr-3 whitespace-nowrap">
+                      {formatTanggalIndo(w.senin)}
+                    </td>
+                    <td className="py-2.5 pr-3">{w.rataKalori} kkal</td>
+                    <td className="py-2.5 pr-3">{w.rataProtein} g</td>
+                    <td className="py-2.5 pr-3">{w.hariGym} hari</td>
+                    <td className="py-2.5 pr-3">
+                      {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
+                    </td>
+                    <td className="py-2.5">{w.jumlahTimbangan}x</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="text-xs text-slate-400 text-center pb-2">
+        Memuat {todayIndex >= 0 ? data.daily.length : 0} hari data terakhir •
+        Sehut Tracker
+      </div>
+    </div>
+  );
+}

@@ -57,8 +57,8 @@ export function FoodPicker({
 
   useEffect(() => {
     let active = true;
-    setLoadingFoods(true);
     const timeout = setTimeout(async () => {
+      if (active) setLoadingFoods(true);
       try {
         const res = await fetch(`/api/foods?q=${encodeURIComponent(query)}`);
         const data = await res.json();
@@ -86,16 +86,14 @@ export function FoodPicker({
     return units;
   }, [current]);
 
-  useEffect(() => {
-    if (!availableUnits.includes(satuan)) {
-      setSatuan(availableUnits[0]);
-    }
-  }, [availableUnits, satuan]);
+  const effectiveSatuan: SatuanMakanan = availableUnits.includes(satuan)
+    ? satuan
+    : availableUnits[0];
 
   const konversi = current
     ? konversiKeGram({
         jumlah: Number(jumlah),
-        satuan,
+        satuan: effectiveSatuan,
         gramPerPorsi: current.gramPerPorsi,
         gramPerButir: current.gramPerButir,
         gramPerSdm: current.gramPerSdm,
@@ -185,7 +183,7 @@ export function FoodPicker({
         foodId: selected?.id ?? null,
         namaSnapshot: current.nama,
         jumlah: Number(jumlah),
-        satuan,
+        satuan: effectiveSatuan,
         jenisMakan,
         gramDihitung: konversi.gram,
         ...nutrisi,
@@ -345,7 +343,7 @@ export function FoodPicker({
                     Satuan
                   </label>
                   <select
-                    value={satuan}
+                    value={effectiveSatuan}
                     onChange={(e) => setSatuan(e.target.value as SatuanMakanan)}
                     className={inputCls}
                   >
