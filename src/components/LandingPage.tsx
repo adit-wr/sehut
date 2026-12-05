@@ -99,7 +99,7 @@ export function LandingPage() {
             <ThemeToggle compact />
             <Link
               href="/login"
-              className="hidden sm:inline-flex px-3 py-2 border border-slate-300 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 hover:border-slate-900 hover:text-slate-900"
+              className="inline-flex px-3 py-2 border border-slate-300 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 hover:border-slate-900 hover:text-slate-900"
             >
               Masuk
             </Link>
@@ -115,7 +115,7 @@ export function LandingPage() {
 
       {/* Hero */}
       <section className="border-b-2 border-slate-900 dark:border-slate-200 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           <div>
             <p className="inline-block px-2 py-1 bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-[0.18em] mb-5">
               Tracker bulking · cutting · maintenance
@@ -143,82 +143,6 @@ export function LandingPage() {
               >
                 Lihat Cara Kerja
               </a>
-            </div>
-            <p className="mt-4 text-[11px] uppercase tracking-[0.12em] text-slate-400">
-              Cukup username dan password · tanpa email
-            </p>
-          </div>
-
-          {/* Mockup dashboard */}
-          <div className="border-2 border-slate-900 dark:border-slate-200 bg-slate-50 p-3 sm:p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">
-                Dashboard · contoh
-              </span>
-              <span className="w-2 h-2 bg-emerald-600" />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { l: "Kalori", v: "1.840", s: "/ 2.200 kkal" },
-                { l: "Protein", v: "96", s: "/ 130 g" },
-                { l: "Tidur", v: "6j 30m", s: "malam + siang" },
-                { l: "Olahraga", v: "75", s: "menit" },
-              ].map((x) => (
-                <div key={x.l} className="bg-white border border-slate-200 p-2.5">
-                  <p className="text-[9px] uppercase tracking-[0.14em] text-slate-400">
-                    {x.l}
-                  </p>
-                  <p className="text-lg font-black text-slate-900 leading-tight">
-                    {x.v}
-                  </p>
-                  <p className="text-[10px] text-slate-500">{x.s}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* grafik batang kalori */}
-            <div className="mt-2 bg-white border border-slate-200 p-3">
-              <p className="text-[9px] uppercase tracking-[0.14em] text-slate-400 mb-2">
-                Kalori 7 hari
-              </p>
-              <div className="flex items-end gap-1.5 h-24">
-                {[55, 72, 40, 88, 63, 95, 70].map((h, i) => (
-                  <div key={i} className="flex-1 flex flex-col justify-end h-full">
-                    <div
-                      className="bg-emerald-600 w-full"
-                      style={{ height: `${h}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-between mt-1 text-[8px] text-slate-400">
-                <span>Sen</span>
-                <span>Sel</span>
-                <span>Rab</span>
-                <span>Kam</span>
-                <span>Jum</span>
-                <span>Sab</span>
-                <span>Min</span>
-              </div>
-            </div>
-
-            {/* baris berat badan */}
-            <div className="mt-2 bg-white border border-slate-200 p-3 flex items-center justify-between">
-              <div>
-                <p className="text-[9px] uppercase tracking-[0.14em] text-slate-400">
-                  Berat badan terbaru
-                </p>
-                <p className="text-lg font-black text-slate-900">65,4 kg</p>
-              </div>
-              <div className="flex items-end gap-1 h-10">
-                {[30, 45, 40, 60, 55, 75, 70].map((h, i) => (
-                  <div
-                    key={i}
-                    className="w-1.5 bg-slate-300"
-                    style={{ height: `${h}%` }}
-                  />
-                ))}
-              </div>
             </div>
           </div>
         </div>
