@@ -53,6 +53,7 @@ interface DailyPoint {
 
 interface WeekPoint {
   senin: string;
+  hariTerisi: number;
   rataKalori: number;
   rataProtein: number;
   hariGym: number;
@@ -62,8 +63,31 @@ interface WeekPoint {
   totalOlahragaMenit: number;
 }
 
+interface Ringkasan {
+  hariBerlaku: number;
+  hariTerisi: number;
+  totalKalori: number;
+  totalProtein: number;
+  rataKaloriPerHariTercatat: number;
+  rataProteinPerHariTercatat: number;
+  rataKalori: number;
+  totalOlahragaMenit: number;
+  hariGym: number;
+  rataTidurPeriode: number;
+  tanggalKosong: string[];
+}
+
 interface DashboardData {
   today: string;
+  period: {
+    mode: "7" | "30" | "month";
+    start: string;
+    end: string;
+    dataEnd: string;
+    label: string;
+  };
+  bulanTersedia: string[];
+  ringkasan: Ringkasan;
   profile: {
     goal: string;
     targetKalori: number;
@@ -89,22 +113,34 @@ interface DashboardData {
 
 export function DashboardClient({ name }: { name: string }) {
   const [data, setData] = useState<DashboardData | null>(null);
-  const [range, setRange] = useState<7 | 30>(7);
+  const [mode, setMode] = useState<"7" | "30" | "month">("7");
+  const [bulan, setBulan] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/dashboard")
+    let active = true;
+    const params = new URLSearchParams({ mode });
+    if (mode === "month" && bulan) params.set("month", bulan);
+    fetch(`/api/dashboard?${params.toString()}`)
       .then((res) => res.json())
       .then((json) => {
         if (json.error) throw new Error(json.error);
+        if (!active) return;
         setData(json);
+        if (!bulan && json.period?.mode === "month") setBulan(json.period.start.slice(0, 7));
       })
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : "Gagal memuat dashboard")
-      )
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((err) => {
+        if (active)
+          setError(err instanceof Error ? err.message : "Gagal memuat dashboard");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode, bulan]);
 
   if (loading) {
     return (
@@ -122,8 +158,8 @@ export function DashboardClient({ name }: { name: string }) {
   }
 
   const today = data.daily.find((d) => d.tanggal === data.today) ?? null;
-  const lastWeek = data.weekly[data.weekly.length - 1];
-  const prevWeek = data.weekly[data.weekly.length - 2];
+  const lastWeek = data.weekly[0];
+  const prevWeek = data.weekly[1];
   const deltaBb =
     lastWeek?.bbTerakhir !== null &&
     lastWeek?.bbTerakhir !== undefined &&
@@ -170,8 +206,14 @@ export function DashboardClient({ name }: { name: string }) {
     tidurSiangMenit: 0,
     jumlahTidur: 0,
   };
-  const visibleChart = Array.from({ length: range }, (_, i) => {
-    const tanggal = addDays(data.today, -(range - 1 - i));
+  const jumlahHari =
+    Math.max(0, Math.round(
+      (new Date(`${data.period.dataEnd}T00:00:00`).getTime() -
+        new Date(`${data.period.start}T00:00:00`).getTime()) /
+        86400000
+    )) + 1;
+  const visibleChart = Array.from({ length: jumlahHari }, (_, i) => {
+    const tanggal = addDays(data.period.start, i);
     const d = byDate.get(tanggal) ?? { ...hariKosong, tanggal };
     return {
       ...d,
@@ -205,28 +247,58 @@ export function DashboardClient({ name }: { name: string }) {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            Dashboard
+            {loading && data && <Loader2 className="w-4 h-4 animate-spin text-slate-400" />}
+          </h1>
           <p className="text-slate-600 text-sm mt-1">
             Halo, <span className="font-semibold text-slate-900">{name}</span>.
             Ringkasan progres {" "}
             <span className="font-semibold text-emerald-700">{goalLabel}</span>
           </p>
         </div>
-        <div className="inline-flex rounded-none border border-slate-300 overflow-hidden bg-white w-fit">
-          {([7, 30] as const).map((r) => (
-            <button
-              key={r}
-              onClick={() => setRange(r)}
-              aria-pressed={range === r}
-              className={`px-3.5 py-2 text-sm font-medium ${
-                range === r
-                  ? "bg-emerald-600 text-white"
-                  : "text-slate-600 hover:bg-slate-50"
-              }`}
-            >
-              {r} hari
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-none border border-slate-300 overflow-hidden bg-white">
+            {(["7", "30"] as const).map((r) => (
+              <button
+                key={r}
+                onClick={() => setMode(r)}
+                aria-pressed={mode === r}
+                className={`px-3.5 py-2 text-sm font-medium transition-colors ${
+                  mode === r
+                    ? "bg-emerald-600 text-white"
+                    : "text-slate-600 hover:bg-slate-50"
+                }`}
+              >
+                {r} hari
+              </button>
+            ))}
+          </div>
+          <select
+            aria-label="Pilih bulan monitoring"
+            value={mode === "month" ? bulan || data.period.start.slice(0, 7) : ""}
+            onChange={(e) => {
+              setBulan(e.target.value);
+              setMode("month");
+            }}
+            className={`px-3 py-2 border text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+              mode === "month"
+                ? "border-emerald-600 text-emerald-700"
+                : "border-slate-300 text-slate-600"
+            }`}
+          >
+            <option value="" disabled>
+              Pilih bulan…
+            </option>
+            {data.bulanTersedia.map((b) => (
+              <option key={b} value={b}>
+                {new Date(`${b}-01T00:00:00`).toLocaleDateString("id-ID", {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -312,7 +384,72 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+            <Target className="w-4 h-4 text-emerald-600" />
+            Ringkasan {data.period.label}
+          </h2>
+          <span className="text-[11px] uppercase tracking-[0.12em] text-slate-500">
+            {data.ringkasan.hariTerisi}/{data.ringkasan.hariBerlaku} hari terisi
+          </span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { l: "Total kalori", v: `${data.ringkasan.totalKalori} kkal` },
+            { l: "Total protein", v: `${data.ringkasan.totalProtein} g` },
+            {
+              l: "Rata-rata/hari tercatat",
+              v: `${data.ringkasan.rataKaloriPerHariTercatat} kkal`,
+            },
+            {
+              l: "Rata-rata protein",
+              v: `${data.ringkasan.rataProteinPerHariTercatat} g`,
+            },
+            {
+              l: "Olahraga",
+              v: `${data.ringkasan.totalOlahragaMenit} mnt`,
+            },
+            { l: "Hari gym", v: `${data.ringkasan.hariGym} hari` },
+            {
+              l: "Rata-rata tidur",
+              v: jamTidur(data.ringkasan.rataTidurPeriode),
+            },
+            {
+              l: "Rata-rata kalori/periode",
+              v: `${data.ringkasan.rataKalori} kkal`,
+            },
+          ].map((x) => (
+            <div key={x.l} className="p-2.5 border border-slate-200 bg-slate-50">
+              <p className="text-[10px] uppercase tracking-[0.12em] text-slate-500">
+                {x.l}
+              </p>
+              <p className="text-sm font-bold text-slate-900 tabular-nums">{x.v}</p>
+            </div>
+          ))}
+        </div>
+        {data.ringkasan.tanggalKosong.length > 0 ? (
+          <div className="mt-3 p-3 border border-red-200 bg-red-50 text-xs text-red-700">
+            <p className="font-semibold mb-1">
+              Belum ada log pada {data.ringkasan.tanggalKosong.length} tanggal:
+            </p>
+            <p>
+              {data.ringkasan.tanggalKosong
+                .slice(0, 20)
+                .map((t) => Number(t.slice(8, 10)))
+                .join(", ")}
+              {data.ringkasan.tanggalKosong.length > 20 &&
+                ` (+${data.ringkasan.tanggalKosong.length - 20} lainnya)`}
+            </p>
+          </div>
+        ) : (
+          <p className="mt-3 text-xs text-emerald-700">
+            Semua tanggal pada periode ini sudah memiliki log.
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
         <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
@@ -584,6 +721,7 @@ export function DashboardClient({ name }: { name: string }) {
                   <th className="py-2 pr-3 font-medium text-right">Rata Kalori</th>
                   <th className="py-2 pr-3 font-medium text-right">Rata Protein</th>
                   <th className="py-2 pr-3 font-medium text-right">Hari Gym</th>
+                  <th className="py-2 pr-3 font-medium text-right">Terisi</th>
                   <th className="py-2 pr-3 font-medium text-right">BB Terakhir</th>
                   <th className="py-2 pr-3 font-medium text-right">Olahraga</th>
                   <th className="py-2 pr-3 font-medium text-right">Tidur</th>
@@ -591,7 +729,7 @@ export function DashboardClient({ name }: { name: string }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {[...data.weekly].reverse().map((w) => (
+                {data.weekly.map((w) => (
                   <tr key={w.senin} className="text-slate-700">
                     <td className="py-2.5 pr-3 whitespace-nowrap">
                       {formatTanggalIndo(w.senin)} – {formatTanggalIndo(addDays(w.senin, 6))}
@@ -599,6 +737,7 @@ export function DashboardClient({ name }: { name: string }) {
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataKalori} kkal</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.rataProtein} g</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.hariGym} hari</td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">{w.hariTerisi}/7</td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                       {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
                     </td>
@@ -614,8 +753,8 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="text-xs text-slate-400 text-center pb-2">
-        Menampilkan {range} hari terakhir • {data.daily.length} hari berisi data
-        • Sehut Tracker
+        Menampilkan {data.period.label} • {data.daily.length} hari berisi data •
+        Sehut Tracker
       </div>
     </div>
   );

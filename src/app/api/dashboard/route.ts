@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { addDays, diffDays } from "@/lib/calc";
-import { getUserToday } from "@/lib/timezone";
+import { getUserTimeZone, getUserToday } from "@/lib/timezone";
+
+type Mode = "7" | "30" | "month";
 
 function seninDariTanggal(tanggal: string): string {
   const [y, m, d] = tanggal.split("-").map(Number);
@@ -12,22 +14,86 @@ function seninDariTanggal(tanggal: string): string {
   return addDays(tanggal, selisih);
 }
 
-export async function GET() {
+function akhirBulan(tahunBulan: string): string {
+  const [y, m] = tahunBulan.split("-").map(Number);
+  const hariTerakhir = new Date(y, m, 0).getDate();
+  return `${tahunBulan}-${String(hariTerakhir).padStart(2, "0")}`;
+}
+
+function bulanDari(date: Date | string, timeZone: string): string {
+  const d = typeof date === "string" ? new Date(`${date}T00:00:00Z`) : date;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(d);
+  const tahun = parts.find((p) => p.type === "year")?.value;
+  const bulan = parts.find((p) => p.type === "month")?.value;
+  return `${tahun}-${bulan}`;
+}
+
+function daftarBulan(dari: string, sampai: string): string[] {
+  const hasil: string[] = [];
+  let [y, m] = dari.split("-").map(Number);
+  const [sy, sm] = sampai.split("-").map(Number);
+  while (y < sy || (y === sy && m <= sm)) {
+    hasil.push(`${y}-${String(m).padStart(2, "0")}`);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return hasil;
+}
+
+function labelBulan(tahunBulan: string): string {
+  const [y, m] = tahunBulan.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("id-ID", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export async function GET(req: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const timeZone = await getUserTimeZone();
     const today = await getUserToday();
-    const start30 = addDays(today, -29);
+
+    const { searchParams } = new URL(req.url);
+    const modeParam = searchParams.get("mode");
+    const mode: Mode =
+      modeParam === "30" ? "30" : modeParam === "month" ? "month" : "7";
+    const bulanParam = searchParams.get("month");
+    const bulanDipilih =
+      bulanParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(bulanParam)
+        ? bulanParam
+        : today.slice(0, 7);
+
+    let start: string;
+    let end: string;
+    if (mode === "month") {
+      start = `${bulanDipilih}-01`;
+      end = akhirBulan(bulanDipilih);
+    } else {
+      const n = mode === "30" ? 29 : 6;
+      start = addDays(today, -n);
+      end = today;
+    }
+    // Jangan pernah menyentuh tanggal masa depan untuk data
+    const dataEnd = end > today ? today : end;
 
     const [profile, logs, weighIns] = await Promise.all([
       prisma.profile.findUnique({ where: { userId: user.id } }),
       prisma.dailyLog.findMany({
         where: {
           userId: user.id,
-          tanggal: { gte: start30, lte: today },
+          tanggal: { gte: start, lte: end },
         },
         include: { entries: true, sleeps: true, activities: true, weighIn: true },
         orderBy: { tanggal: "asc" },
@@ -81,6 +147,45 @@ export async function GET() {
       };
     });
 
+    // Tanggal tanpa log sama sekali (untuk notifikasi)
+    const tanggalAdaLog = new Set(logs.map((l) => l.tanggal));
+    const tanggalKosong: string[] = [];
+    for (let t = start; t <= dataEnd; t = addDays(t, 1)) {
+      if (!tanggalAdaLog.has(t)) tanggalKosong.push(t);
+    }
+    const hariBerlaku = diffDays(start, dataEnd) + 1;
+    const hariTerisi = logs.length;
+
+    const periode = daily.filter((d) => d.tanggal >= start && d.tanggal <= end);
+    const totalKalori = Math.round(
+      periode.reduce((acc, d) => acc + d.kalori, 0)
+    );
+    const totalProtein = Math.round(
+      periode.reduce((acc, d) => acc + d.protein, 0)
+    );
+    const totalOlahragaMenit = periode.reduce(
+      (acc, d) => acc + d.olahragaMenit,
+      0
+    );
+    const hariGym = periode.filter((d) => d.isGym).length;
+    const hariTidur = periode.filter((d) => d.tidurMenit > 0);
+    const rataTidurPeriode = hariTidur.length
+      ? Math.round(
+          hariTidur.reduce((acc, d) => acc + d.tidurMenit, 0) / hariTidur.length
+        )
+      : 0;
+
+    // Rata-rata nyata dari hari yang tercatat (denominator = hari terisi)
+    const rataKalori = hariTerisi
+      ? Math.round(totalKalori / hariBerlaku)
+      : 0;
+    const rataKaloriPerHariTercatat = hariTerisi
+      ? Math.round(totalKalori / hariTerisi)
+      : 0;
+    const rataProteinPerHariTercatat = hariTerisi
+      ? Math.round(totalProtein / hariTerisi)
+      : 0;
+
     const byWeek = new Map<
       string,
       {
@@ -123,9 +228,11 @@ export async function GET() {
       byWeek.set(senin, current);
     }
 
+    // Minggu terbaru di paling atas
     const weekly = Array.from(byWeek.values())
       .map((w) => ({
         senin: w.senin,
+        hariTerisi: w.hari,
         rataKalori: w.hari ? Math.round(w.kaloriTotal / w.hari) : 0,
         rataProtein: w.hari ? Math.round(w.proteinTotal / w.hari) : 0,
         hariGym: w.hariGym,
@@ -134,14 +241,17 @@ export async function GET() {
         rataTidurMenit: w.tidurHari ? Math.round(w.tidurTotal / w.tidurHari) : 0,
         totalOlahragaMenit: w.olahragaTotal,
       }))
-      .sort((a, b) => a.senin.localeCompare(b.senin));
+      .sort((a, b) => b.senin.localeCompare(a.senin));
 
-    const sortedWeighIns = weighIns.map((w) => ({
+    const semuaWeighIn = weighIns.map((w) => ({
       tanggal: w.tanggal,
       bbKg: w.bbKg,
     }));
-    const bbTerbaru = sortedWeighIns.length
-      ? sortedWeighIns[sortedWeighIns.length - 1]
+    const weighInPeriode = semuaWeighIn.filter(
+      (w) => w.tanggal >= start && w.tanggal <= end
+    );
+    const bbTerbaru = semuaWeighIn.length
+      ? semuaWeighIn[semuaWeighIn.length - 1]
       : null;
     const hariSejakTimbang = bbTerbaru
       ? diffDays(bbTerbaru.tanggal, today)
@@ -153,12 +263,19 @@ export async function GET() {
     const tidurTerakhir = semuaTidur.length
       ? semuaTidur[semuaTidur.length - 1]
       : null;
-    const hariTidur = daily.filter((d) => d.tidurMenit > 0);
-    const rataTidurMenit = hariTidur.length
-      ? Math.round(
-          hariTidur.reduce((acc, d) => acc + d.tidurMenit, 0) / hariTidur.length
-        )
-      : 0;
+
+    // Bulan yang tersedia: dari data paling awal sampai bulan berjalan
+    const kandidatAwal = [
+      bulanDari(profile.createdAt, timeZone),
+      ...(logs.length ? [bulanDari(logs[0].tanggal, timeZone)] : []),
+      ...(semuaWeighIn.length
+        ? [bulanDari(semuaWeighIn[0].tanggal, timeZone)]
+        : []),
+    ].sort();
+    const bulanTersedia = daftarBulan(
+      kandidatAwal[0] ?? today.slice(0, 7),
+      today.slice(0, 7)
+    ).reverse();
 
     const todayLog = daily.find((d) => d.tanggal === today);
     const pengingat: string[] = [];
@@ -185,6 +302,32 @@ export async function GET() {
 
     return NextResponse.json({
       today,
+      period: {
+        mode,
+        start,
+        end,
+        dataEnd,
+        label:
+          mode === "month"
+            ? labelBulan(bulanDipilih)
+            : mode === "30"
+              ? "30 hari terakhir"
+              : "7 hari terakhir",
+      },
+      bulanTersedia,
+      ringkasan: {
+        hariBerlaku,
+        hariTerisi,
+        totalKalori,
+        totalProtein,
+        rataKaloriPerHariTercatat,
+        rataProteinPerHariTercatat,
+        rataKalori,
+        totalOlahragaMenit,
+        hariGym,
+        rataTidurPeriode,
+        tanggalKosong,
+      },
       profile: {
         goal: profile.goal,
         targetKalori: profile.targetKalori,
@@ -195,7 +338,7 @@ export async function GET() {
       },
       daily,
       weekly,
-      weighIns: sortedWeighIns.slice(-60),
+      weighIns: weighInPeriode,
       bbTerbaru,
       hariSejakTimbang,
       tidurTerakhir: tidurTerakhir
@@ -206,7 +349,7 @@ export async function GET() {
             tipe: tidurTerakhir.tipe,
           }
         : null,
-      rataTidurMenit,
+      rataTidurMenit: rataTidurPeriode,
       pengingat,
     });
   } catch (err) {
