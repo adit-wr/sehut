@@ -1,0 +1,195 @@
+export type JenisKelamin = "L" | "P";
+export type AktivitasLevel =
+  | "SEDENTARY"
+  | "LIGHT"
+  | "MODERATE"
+  | "ACTIVE"
+  | "VERY_ACTIVE";
+export type GoalType = "BULKING" | "CUTTING" | "MAINTAIN";
+export type SatuanMakanan = "GRAM" | "PORSI" | "BUTIR" | "SDM";
+export type JenisMakan = "SARAPAN" | "SIANG" | "MALAM" | "SNACK";
+
+export const AKTIVITAS_MULTIPLIER: Record<AktivitasLevel, number> = {
+  SEDENTARY: 1.2,
+  LIGHT: 1.375,
+  MODERATE: 1.55,
+  ACTIVE: 1.725,
+  VERY_ACTIVE: 1.9,
+};
+
+export const AKTIVITAS_LABEL: Record<AktivitasLevel, string> = {
+  SEDENTARY: "Sangat jarang olahraga (kerja duduk)",
+  LIGHT: "Olahraga ringan 1–3x / minggu",
+  MODERATE: "Olahraga sedang 3–5x / minggu",
+  ACTIVE: "Olahraga berat 6–7x / minggu",
+  VERY_ACTIVE: "Latihan sangat intens / pekerjaan fisik",
+};
+
+export const GOAL_LABEL: Record<GoalType, string> = {
+  BULKING: "Bulking (Naikkan Massa Otot / BB)",
+  MAINTAIN: "Mempertahankan BB (Maintenance)",
+  CUTTING: "Cutting (Turunkan Lemak / BB)",
+};
+
+export const GOAL_DEFAULT_SURPLUS: Record<GoalType, number> = {
+  BULKING: 300,
+  MAINTAIN: 0,
+  CUTTING: -400,
+};
+
+export const JENIS_MAKAN_LABEL: Record<JenisMakan, string> = {
+  SARAPAN: "Sarapan",
+  SIANG: "Makan Siang",
+  MALAM: "Makan Malam",
+  SNACK: "Camilan / Snack",
+};
+
+export const SATUAN_LABEL: Record<SatuanMakanan, string> = {
+  GRAM: "gram",
+  PORSI: "porsi",
+  BUTIR: "butir",
+  SDM: "sdm",
+};
+
+export function hitungTargetNutrisi(params: {
+  tinggiCm: number;
+  bbKg: number;
+  umur: number;
+  jenisKelamin: JenisKelamin;
+  aktivitasLevel: AktivitasLevel;
+  goal: GoalType;
+  surplusKkal?: number;
+}) {
+  const { tinggiCm, bbKg, umur, jenisKelamin, aktivitasLevel, goal } = params;
+  // Mifflin-St Jeor
+  const s = jenisKelamin === "L" ? 5 : -161;
+  const bmr = 10 * bbKg + 6.25 * tinggiCm - 5 * umur + s;
+  const multiplier = AKTIVITAS_MULTIPLIER[aktivitasLevel] ?? 1.55;
+  const tdee = Math.round(bmr * multiplier);
+
+  const surplus =
+    typeof params.surplusKkal === "number"
+      ? params.surplusKkal
+      : GOAL_DEFAULT_SURPLUS[goal] ?? 300;
+
+  const targetKalori = Math.max(1200, Math.round(tdee + surplus));
+
+  // Protein: 2.0g/kg for bulking/cutting, 1.8g/kg for maintain
+  const proteinPerKg = goal === "MAINTAIN" ? 1.8 : 2.0;
+  const targetProteinG = Math.round(bbKg * proteinPerKg);
+
+  // Fat: 25% of target calories (9 kcal/g)
+  const targetLemakG = Math.round((targetKalori * 0.25) / 9);
+
+  // Carbs: remaining calories (4 kcal/g)
+  const kaloriDariProteinDanLemak = targetProteinG * 4 + targetLemakG * 9;
+  const targetKarboG = Math.max(
+    50,
+    Math.round((targetKalori - kaloriDariProteinDanLemak) / 4)
+  );
+
+  return {
+    bmr: Math.round(bmr),
+    tdee,
+    surplus,
+    targetKalori,
+    targetProteinG,
+    targetKarboG,
+    targetLemakG,
+  };
+}
+
+export function konversiKeGram(params: {
+  jumlah: number;
+  satuan: SatuanMakanan;
+  gramPerPorsi?: number | null;
+  gramPerButir?: number | null;
+  gramPerSdm?: number | null;
+}): { gram: number | null; error?: string } {
+  const { jumlah, satuan, gramPerPorsi, gramPerButir, gramPerSdm } = params;
+  if (!Number.isFinite(jumlah) || jumlah <= 0) {
+    return { gram: null, error: "Jumlah harus lebih dari 0" };
+  }
+
+  switch (satuan) {
+    case "GRAM":
+      return { gram: Math.round(jumlah * 10) / 10 };
+    case "PORSI":
+      if (!gramPerPorsi || gramPerPorsi <= 0) {
+        return {
+          gram: null,
+          error: "Makanan ini belum punya konversi gram per porsi",
+        };
+      }
+      return { gram: Math.round(jumlah * gramPerPorsi * 10) / 10 };
+    case "BUTIR":
+      if (!gramPerButir || gramPerButir <= 0) {
+        return {
+          gram: null,
+          error: "Makanan ini belum punya konversi gram per butir",
+        };
+      }
+      return { gram: Math.round(jumlah * gramPerButir * 10) / 10 };
+    case "SDM":
+      if (!gramPerSdm || gramPerSdm <= 0) {
+        return {
+          gram: null,
+          error: "Makanan ini belum punya konversi gram per sdm",
+        };
+      }
+      return { gram: Math.round(jumlah * gramPerSdm * 10) / 10 };
+  }
+}
+
+export function hitungNutrisiDariGram(params: {
+  gram: number;
+  kaloriPer100g: number;
+  proteinPer100g: number;
+  karboPer100g: number;
+  lemakPer100g: number;
+}) {
+  const faktor = params.gram / 100;
+  return {
+    kalori: Math.round(faktor * params.kaloriPer100g * 10) / 10,
+    protein: Math.round(faktor * params.proteinPer100g * 10) / 10,
+    karbo: Math.round(faktor * params.karboPer100g * 10) / 10,
+    lemak: Math.round(faktor * params.lemakPer100g * 10) / 10,
+  };
+}
+
+export function getTodayString(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function addDays(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  const year = dt.getFullYear();
+  const month = String(dt.getMonth() + 1).padStart(2, "0");
+  const day = String(dt.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function diffDays(fromDateStr: string, toDateStr: string): number {
+  const [y1, m1, d1] = fromDateStr.split("-").map(Number);
+  const [y2, m2, d2] = toDateStr.split("-").map(Number);
+  const dt1 = new Date(y1, m1 - 1, d1);
+  const dt2 = new Date(y2, m2 - 1, d2);
+  return Math.round((dt2.getTime() - dt1.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+export function formatTanggalIndo(dateStr: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString("id-ID", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}

@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  profile      Profile?
+  foods        Food[]
+  dailyLogs    DailyLog[]
+  weighIns     WeighIn[]
+}
+
+model Profile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tinggiCm          Float
+  bbAwalKg          Float
+  umur              Int
+  jenisKelamin      String   // "L" | "P"
+  aktivitasLevel    String   // "SEDENTARY" | "LIGHT" | "MODERATE" | "ACTIVE" | "VERY_ACTIVE"
+  goal              String   @default("BULKING") // "BULKING" | "CUTTING" | "MAINTAIN"
+  targetSurplusKkal Int      @default(300) // +300 bulking, 0 maintain, -400 cutting
+  targetKalori      Int
+  targetProteinG    Int
+  targetKarboG      Int
+  targetLemakG      Int
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Food {
+  id             String   @id @default(cuid())
+  ownerId        String?
+  owner          User?    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  nama           String
+  kaloriPer100g  Float
+  proteinPer100g Float
+  karboPer100g   Float
+  lemakPer100g   Float
+  gramPerPorsi   Float?
+  gramPerButir   Float?
+  gramPerSdm     Float?
+  isCustom       Boolean  @default(false)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  entries        FoodEntry[]
+
+  @@index([ownerId])
+  @@index([nama])
+}
+
+model DailyLog {
+  id             String      @id @default(cuid())
+  userId         String
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tanggal        String      // YYYY-MM-DD
+  isGym          Boolean     @default(false)
+  catatanWorkout String?
+  catatan        String?
+
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  entries        FoodEntry[]
+  weighIn        WeighIn?
+
+  @@unique([userId, tanggal])
+  @@index([userId, tanggal])
+}
+
+model FoodEntry {
+  id           String   @id @default(cuid())
+  dailyLogId   String
+  dailyLog     DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+
+  foodId       String?
+  food         Food?    @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  jenisMakan   String   // "SARAPAN" | "SIANG" | "MALAM" | "SNACK"
+  namaSnapshot String
+  jumlah       Float
+  satuan       String   // "GRAM" | "PORSI" | "BUTIR" | "SDM"
+  gramDihitung Float
+  kalori       Float
+  protein      Float
+  karbo        Float
+  lemak        Float
+
+  createdAt    DateTime @default(now())
+
+  @@index([dailyLogId])
+}
+
+model WeighIn {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  dailyLogId String?   @unique
+  dailyLog   DailyLog? @relation(fields: [dailyLogId], references: [id], onDelete: SetNull)
+
+  tanggal    String    // YYYY-MM-DD
+  bbKg       Float
+  catatan    String?
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, tanggal])
+  @@index([userId, tanggal])
+}
