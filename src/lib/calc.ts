@@ -201,8 +201,28 @@ export function diffDays(fromDateStr: string, toDateStr: string): number {
   return Math.round((dt2.getTime() - dt1.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-export function formatTanggalIndo(dateStr: string): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
+const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+export function hitungDurasiTidur(mulai: string, bangun: string): number | null {
+  if (!DATETIME_LOCAL_RE.test(mulai) || !DATETIME_LOCAL_RE.test(bangun)) {
+    return null;
+  }
+  const start = new Date(`${mulai}:00`).getTime();
+  const end = new Date(`${bangun}:00`).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  const menit = Math.round((end - start) / 60000);
+  if (menit <= 0 || menit > 24 * 60) return null;
+  return menit;
+}
+
+export function formatDurasi(menit: number): string {
+  const jam = Math.floor(menit / 60);
+  const sisa = menit % 60;
+  if (jam === 0) return `${sisa} mnt`;
+  return sisa === 0 ? `${jam} jam` : `${jam} jam ${sisa} mnt`;
+}
+
+export function formatTanggalIndo(dateStr: string): string {  const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString("id-ID", {
     weekday: "short",

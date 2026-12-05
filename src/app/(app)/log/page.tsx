@@ -17,6 +17,7 @@ export default async function LogPage() {
     where: { userId_tanggal: { userId: user.id, tanggal } },
     include: {
       entries: { orderBy: { createdAt: "asc" } },
+      sleeps: { orderBy: { mulai: "asc" } },
       weighIn: true,
     },
   });

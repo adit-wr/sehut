@@ -56,10 +56,26 @@ model DailyLog {
   updatedAt      DateTime    @updatedAt
 
   entries        FoodEntry[]
+  sleeps         SleepEntry[]
   weighIn        WeighIn?
 
   @@unique([userId, tanggal])
   @@index([userId, tanggal])
+}
+
+model SleepEntry {
+  id          String   @id @default(cuid())
+  dailyLogId  String
+  dailyLog    DailyLog @relation(fields: [dailyLogId], references: [id], onDelete: Cascade)
+
+  mulai       String   // "YYYY-MM-DDTHH:mm" waktu lokal
+  bangun      String   // "YYYY-MM-DDTHH:mm" waktu lokal
+  durasiMenit Int
+  tipe        String   @default("MALAM") // "MALAM" | "SIANG"
+
+  createdAt   DateTime @default(now())
+
+  @@index([dailyLogId])
 }
 
 model FoodEntry {

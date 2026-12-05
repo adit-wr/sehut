@@ -78,6 +78,16 @@ const DDL: string[] = [
     "count" INTEGER NOT NULL DEFAULT 1,
     CONSTRAINT "RateLimit_pkey" PRIMARY KEY ("id")
   )`,
+  `CREATE TABLE IF NOT EXISTS "SleepEntry" (
+    "id" TEXT NOT NULL,
+    "dailyLogId" TEXT NOT NULL,
+    "mulai" TEXT NOT NULL,
+    "bangun" TEXT NOT NULL,
+    "durasiMenit" INTEGER NOT NULL,
+    "tipe" TEXT NOT NULL DEFAULT 'MALAM',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "SleepEntry_pkey" PRIMARY KEY ("id")
+  )`,
 
   // Kolom yang mungkin belum ada pada database lama
   `ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "tanggalLahir" TEXT`,
@@ -100,6 +110,7 @@ const DDL: string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS "WeighIn_userId_tanggal_key" ON "WeighIn"("userId", "tanggal")`,
   `CREATE INDEX IF NOT EXISTS "RateLimit_windowStart_idx" ON "RateLimit"("windowStart")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "RateLimit_key_windowStart_key" ON "RateLimit"("key", "windowStart")`,
+  `CREATE INDEX IF NOT EXISTS "SleepEntry_dailyLogId_idx" ON "SleepEntry"("dailyLogId")`,
 
   // Foreign key (dibungkus DO block karena tidak ada IF NOT EXISTS)
   `DO $$ BEGIN
@@ -125,6 +136,11 @@ const DDL: string[] = [
   `DO $$ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'WeighIn_dailyLogId_fkey') THEN
       ALTER TABLE "WeighIn" ADD CONSTRAINT "WeighIn_dailyLogId_fkey" FOREIGN KEY ("dailyLogId") REFERENCES "DailyLog"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+    END IF;
+  END $$`,
+  `DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'SleepEntry_dailyLogId_fkey') THEN
+      ALTER TABLE "SleepEntry" ADD CONSTRAINT "SleepEntry_dailyLogId_fkey" FOREIGN KEY ("dailyLogId") REFERENCES "DailyLog"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     END IF;
   END $$`,
 ];

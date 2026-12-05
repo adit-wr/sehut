@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { guardMutation } from "@/lib/api-guard";
+import { hitungDurasiTidur } from "@/lib/calc";
+
+const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+
+export async function POST(req: Request) {
+  const guardError = await guardMutation(req, {
+    key: "sleep-create",
+    limit: 60,
+    windowMs: 60 * 1000,
+  });
+  if (guardError) return guardError;
+
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const mulai = String(body.mulai ?? "").trim();
+    const bangun = String(body.bangun ?? "").trim();
+    const tipe = String(body.tipe ?? "MALAM");
+
+    if (!DATETIME_LOCAL_RE.test(mulai) || !DATETIME_LOCAL_RE.test(bangun)) {
+      return NextResponse.json(
+        { error: "Waktu tidur dan bangun tidak valid" },
+        { status: 400 }
+      );
+    }
+    const durasiMenit = hitungDurasiTidur(mulai, bangun);
+    if (durasiMenit === null) {
+      return NextResponse.json(
+        { error: "Waktu bangun harus setelah waktu tidur (maksimal 24 jam)" },
+        { status: 400 }
+      );
+    }
+    if (!["MALAM", "SIANG"].includes(tipe)) {
+      return NextResponse.json({ error: "Tipe tidur tidak valid" }, { status: 400 });
+    }
+
+    // Tidur dicatat pada tanggal BANGUN
+    const tanggalBangun = bangun.slice(0, 10);
+    const log = await prisma.dailyLog.upsert({
+      where: { userId_tanggal: { userId: user.id, tanggal: tanggalBangun } },
+      update: {},
+      create: { userId: user.id, tanggal: tanggalBangun },
+    });
+
+    const sleep = await prisma.sleepEntry.create({
+      data: {
+        dailyLogId: log.id,
+        mulai,
+        bangun,
+        durasiMenit,
+        tipe,
+      },
+    });
+
+    return NextResponse.json({ sleep, tanggal: tanggalBangun }, { status: 201 });
+  } catch (err) {
+    console.error("Tambah tidur error:", err);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan saat menyimpan jadwal tidur" },
+      { status: 500 }
+    );
+  }
+}

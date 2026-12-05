@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   Area,
   AreaChart,
+  Bar,
+  BarChart,
   CartesianGrid,
   Line,
   LineChart,
@@ -21,6 +23,7 @@ import {
   Dumbbell,
   Flame,
   Loader2,
+  Moon,
   Scale,
   Target,
 } from "lucide-react";
@@ -39,6 +42,8 @@ interface DailyPoint {
   isGym: boolean;
   jumlahMakanan: number;
   bbKg: number | null;
+  tidurMenit: number;
+  jumlahTidur: number;
 }
 
 interface WeekPoint {
@@ -48,6 +53,7 @@ interface WeekPoint {
   hariGym: number;
   bbTerakhir: number | null;
   jumlahTimbangan: number;
+  rataTidurMenit: number;
 }
 
 interface DashboardData {
@@ -64,6 +70,13 @@ interface DashboardData {
   weighIns: { tanggal: string; bbKg: number }[];
   bbTerbaru: { tanggal: string; bbKg: number } | null;
   hariSejakTimbang: number | null;
+  tidurTerakhir: {
+    mulai: string;
+    bangun: string;
+    durasiMenit: number;
+    tipe: string;
+  } | null;
+  rataTidurMenit: number;
   pengingat: string[];
 }
 
@@ -133,6 +146,12 @@ export function DashboardClient({ name }: { name: string }) {
     GOAL_LABEL[data.profile.goal as GoalType] ?? data.profile.goal;
   const progress = (value: number, target: number) =>
     Math.min(100, Math.round((value / target) * 100));
+  const jamTidur = (menit: number) =>
+    menit > 0 ? `${Math.floor(menit / 60)}j ${menit % 60}m` : "—";
+  const tidurChart = visibleChart.map((d) => ({
+    label: d.label,
+    jam: Math.round((d.tidurMenit / 60) * 10) / 10,
+  }));
 
   return (
     <div className="space-y-5">
@@ -424,6 +443,56 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="font-semibold text-slate-900 flex items-center gap-2">
+              <Moon className="w-4 h-4 text-indigo-600" />
+              Monitoring Tidur
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Tidur dicatat pada tanggal bangun (termasuk tidur siang)
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <div className="px-3 py-2 border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Tidur terakhir</p>
+              <p className="text-sm font-bold text-slate-900">
+                {data.tidurTerakhir
+                  ? jamTidur(data.tidurTerakhir.durasiMenit)
+                  : "—"}
+              </p>
+            </div>
+            <div className="px-3 py-2 border border-slate-200 bg-slate-50">
+              <p className="text-[11px] text-slate-500">Rata-rata / hari</p>
+              <p className="text-sm font-bold text-slate-900">
+                {jamTidur(data.rataTidurMenit)}
+              </p>
+            </div>
+          </div>
+        </div>
+        {tidurChart.every((d) => d.jam === 0) ? (
+          <p className="py-10 text-center text-sm text-slate-500">
+            Belum ada catatan tidur pada rentang ini.
+          </p>
+        ) : (
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={tidurChart}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
+                <YAxis fontSize={11} stroke="#64748b" unit=" j" />
+                <Tooltip
+                  formatter={(value) => [`${value} jam`, "Tidur"]}
+                  contentStyle={{ fontSize: 12 }}
+                />
+                <Bar dataKey="jam" fill="#4f46e5" radius={0} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-none border border-slate-200 p-4 sm:p-5">
         <h2 className="font-semibold text-slate-900 flex items-center gap-2 mb-4">
           <CalendarDays className="w-4 h-4 text-emerald-600" />
           Progres Mingguan
@@ -442,6 +511,7 @@ export function DashboardClient({ name }: { name: string }) {
                   <th className="py-2 pr-3 font-medium">Rata Protein</th>
                   <th className="py-2 pr-3 font-medium">Hari Gym</th>
                   <th className="py-2 pr-3 font-medium">BB Terakhir</th>
+                  <th className="py-2 pr-3 font-medium">Tidur</th>
                   <th className="py-2 font-medium">Timbangan</th>
                 </tr>
               </thead>
@@ -457,6 +527,7 @@ export function DashboardClient({ name }: { name: string }) {
                     <td className="py-2.5 pr-3">
                       {w.bbTerakhir !== null ? `${w.bbTerakhir} kg` : "—"}
                     </td>
+                    <td className="py-2.5 pr-3">{jamTidur(w.rataTidurMenit)}</td>
                     <td className="py-2.5">{w.jumlahTimbangan}x</td>
                   </tr>
                 ))}

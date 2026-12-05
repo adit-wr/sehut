@@ -7,12 +7,14 @@ import {
   Copy,
   Dumbbell,
   Loader2,
+  Moon,
   Plus,
   Save,
   Scale,
   Trash2,
 } from "lucide-react";
 import {
+  formatDurasi,
   formatTanggalIndo,
   getTodayString,
   JENIS_MAKAN_LABEL,
@@ -33,6 +35,14 @@ interface Entry {
   lemak: number;
 }
 
+interface SleepEntry {
+  id: string;
+  mulai: string;
+  bangun: string;
+  durasiMenit: number;
+  tipe: string;
+}
+
 interface LogData {
   id: string;
   tanggal: string;
@@ -40,6 +50,7 @@ interface LogData {
   catatanWorkout: string | null;
   catatan: string | null;
   entries: Entry[];
+  sleeps: SleepEntry[];
   weighIn: { id: string; bbKg: number } | null;
 }
 
@@ -68,6 +79,10 @@ export function DailyLogClient({
   const [loading, setLoading] = useState(false);
   const [savingLog, setSavingLog] = useState(false);
   const [savingBb, setSavingBb] = useState(false);
+  const [sleepMulai, setSleepMulai] = useState("");
+  const [sleepBangun, setSleepBangun] = useState("");
+  const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
+  const [savingSleep, setSavingSleep] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -96,6 +111,11 @@ export function DailyLogClient({
   }, [tanggal]);
 
   const entries = useMemo(() => log?.entries ?? [], [log]);
+  const sleeps = useMemo(() => log?.sleeps ?? [], [log]);
+  const totalTidur = useMemo(
+    () => sleeps.reduce((acc, s) => acc + s.durasiMenit, 0),
+    [sleeps]
+  );
   const totals = useMemo(
     () =>
       entries.reduce(
@@ -110,7 +130,9 @@ export function DailyLogClient({
     [entries]
   );
 
-  async function saveLog(overrides?: Partial<{ gym: boolean; workout: string; note: string }>) {
+  async function saveLog(
+    overrides?: Partial<{ gym: boolean; workout: string; note: string }>
+  ): Promise<boolean> {
     setSavingLog(true);
     setError("");
     try {
@@ -132,6 +154,7 @@ export function DailyLogClient({
           id: l.id,
           tanggal,
           entries: [],
+          sleeps: [],
           weighIn: null,
           catatanWorkout: null,
           catatan: null,
@@ -144,18 +167,77 @@ export function DailyLogClient({
         catatan: l.catatan,
         weighIn: l.weighIn,
       }));
+      setIsGym(l.isGym);
       setNotice("Log tersimpan");
       setTimeout(() => setNotice(""), 2000);
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyimpan log");
+      return false;
     } finally {
       setSavingLog(false);
     }
   }
 
   async function handleToggleGym(next: boolean) {
+    const sebelumnya = isGym;
     setIsGym(next);
-    await saveLog({ gym: next });
+    const ok = await saveLog({ gym: next });
+    if (!ok) setIsGym(sebelumnya);
+  }
+
+  async function handleAddSleep() {
+    setError("");
+    if (!sleepMulai || !sleepBangun) {
+      setError("Isi jam tidur dan jam bangun");
+      return;
+    }
+    setSavingSleep(true);
+    try {
+      const res = await fetch("/api/sleep", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mulai: sleepMulai,
+          bangun: sleepBangun,
+          tipe: sleepTipe,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan tidur");
+      if (data.tanggal === tanggal) {
+        setLog((prev) =>
+          prev
+            ? { ...prev, sleeps: [...prev.sleeps, data.sleep] }
+            : prev
+        );
+        setNotice("Jadwal tidur tersimpan");
+      } else {
+        setNotice(
+          `Tidur dicatat pada tanggal bangun: ${formatTanggalIndo(data.tanggal)}`
+        );
+      }
+      setTimeout(() => setNotice(""), 2500);
+      setSleepMulai("");
+      setSleepBangun("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan tidur");
+    } finally {
+      setSavingSleep(false);
+    }
+  }
+
+  async function handleDeleteSleep(id: string) {
+    if (!confirm("Hapus catatan tidur ini?")) return;
+    const res = await fetch(`/api/sleep/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Gagal menghapus tidur");
+      return;
+    }
+    setLog((prev) =>
+      prev ? { ...prev, sleeps: prev.sleeps.filter((s) => s.id !== id) } : prev
+    );
   }
 
   async function handleAddFood(payload: EntryPayload) {
@@ -177,6 +259,7 @@ export function DailyLogClient({
             catatanWorkout: catatanWorkout || null,
             catatan: catatan || null,
             entries: [data.entry],
+            sleeps: [],
             weighIn: null,
           }
     );
@@ -407,6 +490,111 @@ export function DailyLogClient({
         )}
       </div>
 
+      <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-slate-900 text-white">
+              <Moon className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-slate-900">Jadwal Tidur</h2>
+              <p className="text-xs text-slate-500">
+                Dicatat pada tanggal bangun • Total {formatDurasi(totalTidur)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {sleeps.length > 0 && (
+          <div className="divide-y divide-slate-100 border border-slate-200">
+            {sleeps.map((s) => (
+              <div
+                key={s.id}
+                className="px-3.5 py-3 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-slate-800">
+                    {s.tipe === "SIANG" ? "Tidur Siang" : "Tidur Malam"}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {formatTanggalIndo(s.mulai.slice(0, 10))} {s.mulai.slice(11)} →{" "}
+                    {formatTanggalIndo(s.bangun.slice(0, 10))} {s.bangun.slice(11)}
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-slate-700 shrink-0">
+                  {formatDurasi(s.durasiMenit)}
+                </span>
+                <button
+                  onClick={() => handleDeleteSleep(s.id)}
+                  className="p-2 text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                  aria-label="Hapus tidur"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="grid sm:grid-cols-3 gap-3 pt-2">
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Tidur Mulai
+            </label>
+            <input
+              type="datetime-local"
+              value={sleepMulai}
+              onChange={(e) => setSleepMulai(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Bangun
+            </label>
+            <input
+              type="datetime-local"
+              value={sleepBangun}
+              onChange={(e) => setSleepBangun(e.target.value)}
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-600 mb-1">
+              Jenis
+            </label>
+            <select
+              value={sleepTipe}
+              onChange={(e) =>
+                setSleepTipe(e.target.value as "MALAM" | "SIANG")
+              }
+              className={inputCls}
+            >
+              <option value="MALAM">Tidur Malam</option>
+              <option value="SIANG">Tidur Siang</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p className="text-xs text-slate-500">
+            Contoh: tidur Jumat 23:00, bangun Sabtu 05:00 → tercatat Sabtu.
+          </p>
+          <button
+            onClick={handleAddSleep}
+            disabled={savingSleep}
+            className="px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            {savingSleep ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            Tambah Tidur
+          </button>
+        </div>
+      </div>
+
       <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -418,7 +606,9 @@ export function DailyLogClient({
               <Dumbbell className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="font-semibold text-slate-900">Gym Hari Ini?</h2>
+              <h2 className="font-semibold text-slate-900">
+                Gym {tanggal === getTodayString() ? "Hari Ini" : formatTanggalIndo(tanggal)}
+              </h2>
               <p className="text-xs text-slate-500">
                 Aktifkan untuk isi catatan workout & berat badan
               </p>
