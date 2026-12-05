@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Sehut — Tracker Bulking, Cutting & Gym",
   description:
-    "Catat makanan harian per gram, pantau makro & kalori, serta progres berat badan saat gym.",
+    "Catat makanan dengan bantuan AI, pantau kalori, makro, berat badan, tidur, dan olahraga dalam satu dashboard.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
