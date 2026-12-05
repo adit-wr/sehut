@@ -134,6 +134,12 @@ export default function RegisterPage() {
             Masuk di sini
           </Link>
         </p>
+        <p className="mt-3 text-center text-[11px] text-slate-400">
+          Estimasi gizi bersifat perkiraan, bukan nasihat medis.{" "}
+          <Link href="/privasi" className="underline hover:text-slate-600">
+            Kebijakan Privasi
+          </Link>
+        </p>
       </div>
     </div>
   );
