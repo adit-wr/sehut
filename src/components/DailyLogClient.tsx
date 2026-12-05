@@ -1,0 +1,535 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  CalendarDays,
+  Check,
+  ClipboardCopy,
+  Copy,
+  Dumbbell,
+  Loader2,
+  Plus,
+  Save,
+  Scale,
+  Trash2,
+} from "lucide-react";
+import {
+  formatTanggalIndo,
+  getTodayString,
+  JENIS_MAKAN_LABEL,
+  type JenisMakan,
+} from "@/lib/calc";
+import { FoodPicker, type EntryPayload } from "./FoodPicker";
+
+interface Entry {
+  id: string;
+  jenisMakan: string;
+  namaSnapshot: string;
+  jumlah: number;
+  satuan: string;
+  gramDihitung: number;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
+}
+
+interface LogData {
+  id: string;
+  tanggal: string;
+  isGym: boolean;
+  catatanWorkout: string | null;
+  catatan: string | null;
+  entries: Entry[];
+  weighIn: { id: string; bbKg: number } | null;
+}
+
+export function DailyLogClient({
+  initialTanggal,
+  initialLog,
+  targetKalori,
+  targetProteinG,
+}: {
+  initialTanggal: string;
+  initialLog: LogData | null;
+  targetKalori: number;
+  targetProteinG: number;
+}) {
+  const [tanggal, setTanggal] = useState(initialTanggal);
+  const [log, setLog] = useState<LogData | null>(initialLog);
+  const [isGym, setIsGym] = useState(initialLog?.isGym ?? false);
+  const [catatanWorkout, setCatatanWorkout] = useState(
+    initialLog?.catatanWorkout ?? ""
+  );
+  const [catatan, setCatatan] = useState(initialLog?.catatan ?? "");
+  const [bbInput, setBbInput] = useState(
+    initialLog?.weighIn ? String(initialLog.weighIn.bbKg) : ""
+  );
+  const [showPicker, setShowPicker] = useState(false);
+  const [pickerJenis, setPickerJenis] = useState<JenisMakan>("SIANG");
+  const [loading, setLoading] = useState(false);
+  const [savingLog, setSavingLog] = useState(false);
+  const [savingBb, setSavingBb] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError("");
+    fetch(`/api/logs?tanggal=${tanggal}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        const l = data.log as LogData | null;
+        setLog(l);
+        setIsGym(l?.isGym ?? false);
+        setCatatanWorkout(l?.catatanWorkout ?? "");
+        setCatatan(l?.catatan ?? "");
+        setBbInput(l?.weighIn ? String(l.weighIn.bbKg) : "");
+      })
+      .catch(() => {
+        if (active) setError("Gagal memuat log harian");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [tanggal]);
+
+  const entries = log?.entries ?? [];
+  const totals = useMemo(
+    () =>
+      entries.reduce(
+        (acc, e) => ({
+          kalori: acc.kalori + e.kalori,
+          protein: acc.protein + e.protein,
+          karbo: acc.karbo + e.karbo,
+          lemak: acc.lemak + e.lemak,
+        }),
+        { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
+      ),
+    [entries]
+  );
+
+  async function saveLog(overrides?: Partial<{ gym: boolean; workout: string; note: string }>) {
+    setSavingLog(true);
+    setError("");
+    try {
+      const res = await fetch("/api/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tanggal,
+          isGym: overrides?.gym ?? isGym,
+          catatanWorkout: overrides?.workout ?? catatanWorkout,
+          catatan: overrides?.note ?? catatan,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan log");
+      const l = data.log as LogData;
+      setLog((prev) => ({
+        ...(prev ?? {
+          id: l.id,
+          tanggal,
+          entries: [],
+          weighIn: null,
+          catatanWorkout: null,
+          catatan: null,
+          isGym: false,
+        }),
+        id: l.id,
+        tanggal,
+        isGym: l.isGym,
+        catatanWorkout: l.catatanWorkout,
+        catatan: l.catatan,
+        weighIn: l.weighIn,
+      }));
+      setNotice("Log tersimpan");
+      setTimeout(() => setNotice(""), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan log");
+    } finally {
+      setSavingLog(false);
+    }
+  }
+
+  async function handleToggleGym(next: boolean) {
+    setIsGym(next);
+    await saveLog({ gym: next });
+  }
+
+  async function handleAddFood(payload: EntryPayload) {
+    setError("");
+    const res = await fetch("/api/logs/entries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, tanggal }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gagal menambah makanan");
+    setLog((prev) =>
+      prev
+        ? { ...prev, entries: [...prev.entries, data.entry] }
+        : {
+            id: "",
+            tanggal,
+            isGym,
+            catatanWorkout: catatanWorkout || null,
+            catatan: catatan || null,
+            entries: [data.entry],
+            weighIn: null,
+          }
+    );
+    setShowPicker(false);
+  }
+
+  async function handleDeleteEntry(id: string) {
+    if (!confirm("Hapus entri makanan ini?")) return;
+    const res = await fetch(`/api/logs/entries/${id}`, { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Gagal menghapus entri");
+      return;
+    }
+    setLog((prev) =>
+      prev ? { ...prev, entries: prev.entries.filter((e) => e.id !== id) } : prev
+    );
+  }
+
+  async function handleSaveBb() {
+    const bb = Number(bbInput);
+    if (!Number.isFinite(bb) || bb < 20 || bb > 300) {
+      setError("BB harus antara 20–300 kg");
+      return;
+    }
+    setSavingBb(true);
+    setError("");
+    try {
+      const res = await fetch("/api/weigh-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tanggal, bbKg: bb }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menyimpan BB");
+      setLog((prev) => (prev ? { ...prev, weighIn: data.weighIn } : prev));
+      setNotice("Berat badan tersimpan");
+      setTimeout(() => setNotice(""), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menyimpan BB");
+    } finally {
+      setSavingBb(false);
+    }
+  }
+
+  async function handleCopyYesterday() {
+    setError("");
+    setNotice("");
+    const res = await fetch("/api/logs/copy", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tanggal }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || "Gagal menyalin log");
+      return;
+    }
+    const refreshed = await fetch(`/api/logs?tanggal=${tanggal}`).then((r) =>
+      r.json()
+    );
+    setLog(refreshed.log);
+    setNotice(`${data.copied} makanan disalin dari kemarin`);
+    setTimeout(() => setNotice(""), 2500);
+  }
+
+  const grouped = useMemo(() => {
+    const groups: Record<string, Entry[]> = {};
+    for (const e of entries) {
+      (groups[e.jenisMakan] ??= []).push(e);
+    }
+    return groups;
+  }, [entries]);
+
+  const inputCls =
+    "w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
+            <p className="text-slate-600 text-sm mt-1">
+              Catat setiap makanan dengan jumlah & satuan. Kalori dan makro
+              dihitung otomatis.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <CalendarDays className="w-4 h-4 text-slate-500" />
+            <input
+              type="date"
+              value={tanggal}
+              max={getTodayString()}
+              onChange={(e) => setTanggal(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div className="mt-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div className="mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm flex items-center gap-2">
+            <Check className="w-4 h-4" /> {notice}
+          </div>
+        )}
+
+        <div className="mt-5 grid sm:grid-cols-4 gap-3">
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <p className="text-xs text-slate-600">Kalori</p>
+            <p className="text-lg font-bold text-emerald-700">
+              {Math.round(totals.kalori)}
+              <span className="text-xs font-normal text-slate-500">
+                {" "}
+                / {targetKalori}
+              </span>
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-blue-50 border border-blue-100">
+            <p className="text-xs text-slate-600">Protein</p>
+            <p className="text-lg font-bold text-blue-700">
+              {Math.round(totals.protein)}g
+              <span className="text-xs font-normal text-slate-500">
+                {" "}
+                / {targetProteinG}g
+              </span>
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-100">
+            <p className="text-xs text-slate-600">Karbo</p>
+            <p className="text-lg font-bold text-amber-700">
+              {Math.round(totals.karbo)}g
+            </p>
+          </div>
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-100">
+            <p className="text-xs text-slate-600">Lemak</p>
+            <p className="text-lg font-bold text-rose-700">
+              {Math.round(totals.lemak)}g
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <h2 className="font-semibold text-slate-900">
+            Makanan {formatTanggalIndo(tanggal)}
+          </h2>
+          <div className="flex gap-2">
+            <button
+              onClick={handleCopyYesterday}
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+            >
+              <Copy className="w-3.5 h-3.5" /> Salin kemarin
+            </button>
+            <button
+              onClick={() => setShowPicker(true)}
+              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+            >
+              <Plus className="w-4 h-4" /> Tambah Makanan
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-10 text-center text-slate-500 flex items-center justify-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin" /> Memuat...
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="py-10 text-center text-slate-500">
+            Belum ada makanan tercatat untuk tanggal ini.
+          </div>
+        ) : (
+          <div className="mt-4 space-y-4">
+            {(Object.keys(JENIS_MAKAN_LABEL) as JenisMakan[]).map((key) => {
+              const items = grouped[key];
+              if (!items || items.length === 0) return null;
+              return (
+                <div key={key}>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
+                    {JENIS_MAKAN_LABEL[key]}
+                  </h3>
+                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                    {items.map((e) => (
+                      <div
+                        key={e.id}
+                        className="px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-800 truncate">
+                            {e.namaSnapshot}
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            {e.jumlah} {e.satuan.toLowerCase()} ≈ {e.gramDihitung} g
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-semibold text-slate-800">
+                            {Math.round(e.kalori)} kkal
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            P {Math.round(e.protein)}g • K {Math.round(e.karbo)}g • L{" "}
+                            {Math.round(e.lemak)}g
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteEntry(e.id)}
+                          className="p-2 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 shrink-0"
+                          aria-label="Hapus entri"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span
+              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                isGym ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-500"
+              }`}
+            >
+              <Dumbbell className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-semibold text-slate-900">Gym Hari Ini?</h2>
+              <p className="text-xs text-slate-500">
+                Aktifkan untuk isi catatan workout & berat badan
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => handleToggleGym(!isGym)}
+            disabled={savingLog}
+            className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${
+              isGym ? "bg-emerald-600" : "bg-slate-300"
+            }`}
+            aria-label="Toggle gym"
+          >
+            <span
+              className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                isGym ? "translate-x-6" : "translate-x-1"
+              }`}
+            />
+          </button>
+        </div>
+
+        {isGym && (
+          <div className="space-y-4 pt-2 border-t border-slate-100">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Catatan Workout (opsional)
+              </label>
+              <textarea
+                value={catatanWorkout}
+                onChange={(e) => setCatatanWorkout(e.target.value)}
+                rows={2}
+                placeholder="Contoh: Bench press 4x8 @ 50kg, squat 3x10 @ 60kg"
+                className={inputCls}
+              />
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Scale className="w-4 h-4 text-emerald-600" />
+                <p className="text-sm font-semibold text-slate-800">
+                  Timbang Berat Badan (karena sedang di gym)
+                </p>
+              </div>
+              <div className="flex gap-2 items-end">
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                    Berat Badan (kg)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={20}
+                    max={300}
+                    value={bbInput}
+                    onChange={(e) => setBbInput(e.target.value)}
+                    placeholder="65.5"
+                    className={inputCls}
+                  />
+                </div>
+                <button
+                  onClick={handleSaveBb}
+                  disabled={savingBb || !bbInput}
+                  className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
+                >
+                  {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
+                  Simpan BB
+                </button>
+              </div>
+              {log?.weighIn && (
+                <p className="text-xs text-emerald-700 mt-2 flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-100">
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Catatan Harian (opsional)
+            </label>
+            <input
+              value={catatan}
+              onChange={(e) => setCatatan(e.target.value)}
+              placeholder="Contoh: tidur kurang, agak lemas"
+              className={inputCls}
+            />
+          </div>
+          <button
+            onClick={() => saveLog()}
+            disabled={savingLog}
+            className="self-end px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            {savingLog ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            Simpan Catatan
+          </button>
+        </div>
+      </div>
+
+      {showPicker && (
+        <FoodPicker
+          onAdd={handleAddFood}
+          onClose={() => setShowPicker(false)}
+          defaultJenisMakan={pickerJenis}
+        />
+      )}
+    </div>
+  );
+}
