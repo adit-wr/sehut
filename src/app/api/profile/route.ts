@@ -1,0 +1,149 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { hitungTargetNutrisi } from "@/lib/calc";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: user.id },
+  });
+  return NextResponse.json({ profile });
+}
+
+export async function PUT(req: Request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await req.json();
+    const tinggiCm = Number(body.tinggiCm);
+    const bbAwalKg = Number(body.bbAwalKg);
+    const umur = Number(body.umur);
+    const jenisKelamin = String(body.jenisKelamin || "L");
+    const aktivitasLevel = String(body.aktivitasLevel || "MODERATE");
+    const goal = String(body.goal || "BULKING");
+    const surplusInput = Number(body.targetSurplusKkal);
+
+    if (
+      !Number.isFinite(tinggiCm) ||
+      tinggiCm < 100 ||
+      tinggiCm > 250 ||
+      !Number.isFinite(bbAwalKg) ||
+      bbAwalKg < 20 ||
+      bbAwalKg > 300 ||
+      !Number.isFinite(umur) ||
+      umur < 10 ||
+      umur > 100
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Data tubuh tidak valid (TB: 100–250 cm, BB: 20–300 kg, umur: 10–100)",
+        },
+        { status: 400 }
+      );
+    }
+    if (!["L", "P"].includes(jenisKelamin)) {
+      return NextResponse.json(
+        { error: "Jenis kelamin tidak valid" },
+        { status: 400 }
+      );
+    }
+    if (
+      !["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"].includes(
+        aktivitasLevel
+      )
+    ) {
+      return NextResponse.json(
+        { error: "Level aktivitas tidak valid" },
+        { status: 400 }
+      );
+    }
+    if (!["BULKING", "CUTTING", "MAINTAIN"].includes(goal)) {
+      return NextResponse.json({ error: "Tujuan tidak valid" }, { status: 400 });
+    }
+
+    const targetSurplusKkal = Number.isFinite(surplusInput)
+      ? Math.round(surplusInput)
+      : goal === "MAINTAIN"
+        ? 0
+        : goal === "CUTTING"
+          ? -400
+          : 300;
+
+    const calculated = hitungTargetNutrisi({
+      tinggiCm,
+      bbKg: bbAwalKg,
+      umur,
+      jenisKelamin: jenisKelamin as "L" | "P",
+      aktivitasLevel: aktivitasLevel as
+        | "SEDENTARY"
+        | "LIGHT"
+        | "MODERATE"
+        | "ACTIVE"
+        | "VERY_ACTIVE",
+      goal: goal as "BULKING" | "CUTTING" | "MAINTAIN",
+      surplusKkal: targetSurplusKkal,
+    });
+
+    // Target bisa dioverride manual oleh user
+    const targetKalori = body.targetKalori
+      ? Number(body.targetKalori)
+      : calculated.targetKalori;
+    const targetProteinG = body.targetProteinG
+      ? Number(body.targetProteinG)
+      : calculated.targetProteinG;
+    const targetKarboG = body.targetKarboG
+      ? Number(body.targetKarboG)
+      : calculated.targetKarboG;
+    const targetLemakG = body.targetLemakG
+      ? Number(body.targetLemakG)
+      : calculated.targetLemakG;
+
+    if (
+      targetKalori < 1200 ||
+      targetProteinG < 20 ||
+      targetKarboG < 20 ||
+      targetLemakG < 10
+    ) {
+      return NextResponse.json(
+        { error: "Target nutrisi tidak wajar" },
+        { status: 400 }
+      );
+    }
+
+    const data = {
+      tinggiCm,
+      bbAwalKg,
+      umur,
+      jenisKelamin,
+      aktivitasLevel,
+      goal,
+      targetSurplusKkal,
+      targetKalori,
+      targetProteinG,
+      targetKarboG,
+      targetLemakG,
+    };
+
+    const profile = await prisma.profile.upsert({
+      where: { userId: user.id },
+      update: data,
+      create: { userId: user.id, ...data },
+    });
+
+    return NextResponse.json({ profile, calculated });
+  } catch (err) {
+    console.error("Profile error:", err);
+    return NextResponse.json(
+      { error: "Terjadi kesalahan saat menyimpan profil" },
+      { status: 500 }
+    );
+  }
+}
