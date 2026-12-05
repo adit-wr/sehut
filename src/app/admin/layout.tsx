@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Shield } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AdminLogout } from "@/components/AdminLogout";
 
 export default async function AdminLayout({
   children,
@@ -36,6 +37,7 @@ export default async function AdminLayout({
               Kembali
             </Link>
             <ThemeToggle compact />
+            <AdminLogout />
           </div>
         </div>
       </header>
