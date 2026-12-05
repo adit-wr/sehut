@@ -130,6 +130,11 @@ export function DashboardClient({ name }: { name: string }) {
       ? Math.round((lastWeek.bbTerakhir - prevWeek.bbTerakhir) * 10) / 10
       : null;
 
+  const bbValues = data.weighIns.map((w) => w.bbKg);
+  const bbDomain: [number, number] = bbValues.length
+    ? [Math.floor(Math.min(...bbValues) - 1), Math.ceil(Math.max(...bbValues) + 1)]
+    : [0, 1];
+
   const chartData = data.daily.map((d) => ({
     ...d,
     label: new Date(`${d.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
@@ -316,17 +321,19 @@ export function DashboardClient({ name }: { name: string }) {
                     ),
                   }))}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
+                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
                   <YAxis
-                    domain={["dataMin - 1", "dataMax + 1"]}
+                    domain={bbDomain}
                     fontSize={11}
-                    stroke="#64748b"
+                    stroke="var(--color-slate-500)"
                     unit=" kg"
                   />
                   <Tooltip
                     formatter={(value) => [`${value} kg`, "Berat Badan"]}
-                    contentStyle={{ fontSize: 12 }}
+                    contentStyle={{ fontSize: 12, background: "var(--color-slate-100)", color: "var(--color-slate-900)", border: "1px solid var(--color-slate-300)" }}
+                    itemStyle={{ color: "var(--color-slate-900)" }}
+                    labelStyle={{ color: "var(--color-slate-500)" }}
                   />
                   <Line
                     type="monotone"
@@ -368,15 +375,17 @@ export function DashboardClient({ name }: { name: string }) {
                       <stop offset="100%" stopColor="#ef4444" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
-                  <YAxis fontSize={11} stroke="#64748b" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
+                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
+                  <YAxis fontSize={11} stroke="var(--color-slate-500)" />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} kkal`,
                       name === "kalori" ? "Kalori" : "Target",
                     ]}
-                    contentStyle={{ fontSize: 12 }}
+                    contentStyle={{ fontSize: 12, background: "var(--color-slate-100)", color: "var(--color-slate-900)", border: "1px solid var(--color-slate-300)" }}
+                    itemStyle={{ color: "var(--color-slate-900)" }}
+                    labelStyle={{ color: "var(--color-slate-500)" }}
                   />
                   <Area
                     type="monotone"
@@ -496,15 +505,17 @@ export function DashboardClient({ name }: { name: string }) {
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={tidurChart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="label" fontSize={11} stroke="#64748b" />
-                  <YAxis fontSize={11} stroke="#64748b" unit=" j" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
+                  <XAxis dataKey="label" fontSize={11} stroke="var(--color-slate-500)" />
+                  <YAxis fontSize={11} stroke="var(--color-slate-500)" unit=" j" />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} jam`,
                       name === "malam" ? "Tidur malam" : "Tidur siang",
                     ]}
-                    contentStyle={{ fontSize: 12 }}
+                    contentStyle={{ fontSize: 12, background: "var(--color-slate-100)", color: "var(--color-slate-900)", border: "1px solid var(--color-slate-300)" }}
+                    itemStyle={{ color: "var(--color-slate-900)" }}
+                    labelStyle={{ color: "var(--color-slate-500)" }}
                   />
                   <Bar dataKey="malam" stackId="tidur" fill="#4f46e5" radius={0} />
                   <Bar dataKey="siang" stackId="tidur" fill="#38bdf8" radius={0} />

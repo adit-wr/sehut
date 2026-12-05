@@ -112,7 +112,7 @@ export default function LoginPage() {
           Belum punya akun?{" "}
           <Link
             href="/register"
-            className="text-emerald-600 font-semibold hover:underline"
+            className="text-emerald-700 font-semibold hover:underline"
           >
             Daftar sekarang
           </Link>

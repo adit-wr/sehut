@@ -493,7 +493,7 @@ export function DailyLogClient({
       <div className="bg-white rounded-none border border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-slate-900 text-white">
+            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-slate-900 text-white dark:bg-slate-200 dark:text-slate-900">
               <Moon className="w-5 h-5" />
             </span>
             <div>
@@ -583,7 +583,7 @@ export function DailyLogClient({
           <button
             onClick={handleAddSleep}
             disabled={savingSleep}
-            className="px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
+            className="px-4 py-2 rounded-none bg-slate-900 hover:bg-slate-800 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-slate-300 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
           >
             {savingSleep ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -623,7 +623,7 @@ export function DailyLogClient({
             aria-label="Toggle gym"
           >
             <span
-              className={`absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-transform ${
+              className={`absolute top-1 w-5 h-5 rounded-full bg-[#ffffff] shadow transition-transform ${
                 isGym ? "translate-x-6" : "translate-x-1"
               }`}
             />

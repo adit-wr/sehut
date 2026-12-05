@@ -129,7 +129,7 @@ export default function RegisterPage() {
           Sudah punya akun?{" "}
           <Link
             href="/login"
-            className="text-emerald-600 font-semibold hover:underline"
+            className="text-emerald-700 font-semibold hover:underline"
           >
             Masuk di sini
           </Link>
