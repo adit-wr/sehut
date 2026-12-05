@@ -48,7 +48,7 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-50">
+    <div className="h-dvh overflow-hidden flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-50">
       <aside
         className={`${
           open ? "flex" : "hidden"
@@ -134,8 +134,8 @@ export function AppShell({
         />
       )}
 
-      <div className="flex-1 min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
+      <div className="flex-1 min-w-0 flex flex-col min-h-0">
+        <header className="lg:hidden shrink-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
           <button
             onClick={() => setOpen(true)}
             className="p-2 border border-slate-300"
@@ -148,8 +148,10 @@ export function AppShell({
           </span>
           <ThemeToggle compact />
         </header>
-        <main className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full">
+        <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 w-full">
+          <div className="max-w-6xl mx-auto w-full">
           {children}
+          </div>
         </main>
       </div>
     </div>

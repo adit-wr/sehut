@@ -186,11 +186,15 @@ input[type="time"] {
   }
 }
 
+/* iOS/Android auto-zoom saat fokus jika font < 16px */
 @media (max-width: 640px) {
+  input,
+  select,
+  textarea,
   input[type="date"],
   input[type="datetime-local"],
   input[type="month"],
   input[type="time"] {
-    font-size: 16px; /* mencegah auto-zoom di iOS */
+    font-size: 16px !important;
   }
 }
