@@ -273,15 +273,15 @@ export function DashboardClient({ name }: { name: string }) {
             <span className="font-semibold text-emerald-700">{goalLabel}</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-none border border-slate-300 overflow-hidden bg-white">
+        <div className="grid grid-cols-3 gap-2 w-full lg:flex lg:items-center lg:w-auto">
+          <div className="col-span-2 grid grid-cols-2 lg:inline-flex rounded-none border border-slate-300 overflow-hidden bg-white">
             {(["7", "30"] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => pilihMode(r)}
                 disabled={refreshing}
                 aria-pressed={mode === r}
-                className={`px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`w-full px-3.5 py-2 text-sm font-medium transition-colors ${
                   mode === r
                     ? "bg-emerald-600 text-white"
                     : "text-slate-600 hover:bg-slate-50"
@@ -296,7 +296,7 @@ export function DashboardClient({ name }: { name: string }) {
             value={mode === "month" ? bulan || data.period.start.slice(0, 7) : ""}
             disabled={refreshing}
             onChange={(e) => pilihBulan(e.target.value)}
-            className={`px-3 py-2 border text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+            className={`col-span-1 w-full lg:w-auto px-3 py-2 border text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
               mode === "month"
                 ? "border-emerald-600 text-emerald-700"
                 : "border-slate-300 text-slate-600"
@@ -541,7 +541,7 @@ export function DashboardClient({ name }: { name: string }) {
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={bbChart}>
+                <AreaChart data={bbChart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
                   <XAxis
                     dataKey="label"
@@ -550,6 +550,7 @@ export function DashboardClient({ name }: { name: string }) {
                   />
                   <YAxis
                     domain={bbDomain}
+                    width={38}
                     tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
                     unit=" kg"
                   />
@@ -599,7 +600,7 @@ export function DashboardClient({ name }: { name: string }) {
           ) : (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={calorieChart}>
+                <AreaChart data={calorieChart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="kaloriFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#ef4444" stopOpacity={0.5} />
@@ -612,7 +613,7 @@ export function DashboardClient({ name }: { name: string }) {
                     tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
                     tickFormatter={(v: string) => v.split(" ").slice(0, 2).join(" ")}
                   />
-                  <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <YAxis width={38} tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} kkal`,
@@ -739,14 +740,14 @@ export function DashboardClient({ name }: { name: string }) {
             </div>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={tidurChart}>
+                <BarChart data={tidurChart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
                   <XAxis
                     dataKey="label"
                     tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
                     tickFormatter={(v: string) => v.split(" ").slice(0, 2).join(" ")}
                   />
-                  <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} unit=" j" />
+                  <YAxis width={38} tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} unit=" j" />
                   <Tooltip
                     formatter={(value, name) => [
                       `${value} jam`,

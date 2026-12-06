@@ -4,24 +4,17 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Check,
-  Loader2,
-  Moon,
-  Pencil,
-  Plus,
-  Trash2,
 } from "lucide-react";
 import {
   encodeCatatanAktivitas,
-  formatDurasi,
   formatTanggalIndo,
-  getNowLocalString,
   getTodayString,
   type JenisMakan,
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 import { AddActivityDialog } from "./AddActivityDialog";
-import { SectionHeader } from "./ui/SectionHeader";
-import { LoadingState } from "./LoadingState";
+import { AddSleepDialog } from "./AddSleepDialog";
+import { SleepSection } from "./log/SleepSection";
 import type { ActivityEntry, Entry, LogData, SleepEntry } from "./log/types";
 import { AsupanSection } from "./log/AsupanSection";
 import { ActivitySection } from "./log/ActivitySection";
@@ -63,11 +56,7 @@ export function DailyLogClient({
   const [busyEntryId, setBusyEntryId] = useState<string | null>(null);
   const [busySleepId, setBusySleepId] = useState<string | null>(null);
   const [busyActivityId, setBusyActivityId] = useState<string | null>(null);
-  const [sleepMulai, setSleepMulai] = useState("");
-  const [sleepBangun, setSleepBangun] = useState("");
-  const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
-  const [savingSleep, setSavingSleep] = useState(false);
-  const [sleepError, setSleepError] = useState("");
+  const [showSleepDialog, setShowSleepDialog] = useState(false);
   const [showActivityDialog, setShowActivityDialog] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -98,10 +87,6 @@ export function DailyLogClient({
   const entries = useMemo(() => log?.entries ?? [], [log]);
   const sleeps = useMemo(() => log?.sleeps ?? [], [log]);
   const activities = useMemo(() => log?.activities ?? [], [log]);
-  const totalTidur = useMemo(
-    () => sleeps.reduce((acc, s) => acc + s.durasiMenit, 0),
-    [sleeps]
-  );
   const totals = useMemo(
     () =>
       entries.reduce(
@@ -162,53 +147,38 @@ export function DailyLogClient({
     }
   }
 
-  async function handleAddSleep() {
-    setSleepError("");
-    if (!sleepMulai || !sleepBangun) {
-      setSleepError("Isi jam tidur dan jam bangun");
-      return;
-    }
-    setSavingSleep(true);
-    try {
-      const res = await fetch("/api/sleep", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mulai: sleepMulai,
-          bangun: sleepBangun,
-          tipe: sleepTipe,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menyimpan tidur");
-      if (data.tanggal === tanggal) {
-        setLog((prev) =>
-          prev
-            ? {
-                ...prev,
-                sleeps: [...(prev.sleeps ?? []), data.sleep].sort((a, b) =>
-                  a.mulai.localeCompare(b.mulai)
-                ),
-              }
-            : prev
-        );
-        setNotice("Jadwal tidur tersimpan");
-        setTimeout(() => setNotice(""), 2500);
-        setSleepMulai("");
-        setSleepBangun("");
-      } else {
-        // Tidur tercatat pada tanggal bangun yang berbeda: pindah ke tanggal itu
-        setNotice(
-          `Tidur dicatat pada tanggal bangun: ${formatTanggalIndo(data.tanggal)}`
-        );
-        setSleepMulai("");
-        setSleepBangun("");
-        setTanggal(data.tanggal);
-      }
-    } catch (err) {
-      setSleepError(err instanceof Error ? err.message : "Gagal menyimpan tidur");
-    } finally {
-      setSavingSleep(false);
+  async function handleAddSleep(payload: {
+    mulai: string;
+    bangun: string;
+    tipe: "MALAM" | "SIANG";
+  }) {
+    const res = await fetch("/api/sleep", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Gagal menyimpan tidur");
+
+    setShowSleepDialog(false);
+    if (data.tanggal === tanggal) {
+      setLog((prev) =>
+        prev
+          ? {
+              ...prev,
+              sleeps: [...(prev.sleeps ?? []), data.sleep].sort((a, b) =>
+                a.mulai.localeCompare(b.mulai)
+              ),
+            }
+          : prev
+      );
+      setNotice("Jadwal tidur tersimpan");
+      setTimeout(() => setNotice(""), 2500);
+    } else {
+      setNotice(
+        `Tidur dicatat pada tanggal bangun: ${formatTanggalIndo(data.tanggal)}`
+      );
+      setTanggal(data.tanggal);
     }
   }
 
@@ -512,8 +482,6 @@ export function DailyLogClient({
     return groups;
   }, [entries]);
 
-  const inputCls =
-    "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
 
   return (
     <div className="space-y-5">
@@ -604,153 +572,15 @@ export function DailyLogClient({
         busyId={busyEntryId}
       />
 
-      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-        <SectionHeader
-          icon={Moon}
-          title="Jadwal Tidur"
-          subtitle={`Dicatat pada tanggal bangun • Total ${formatDurasi(totalTidur)}`}
-        />
-
-        {loading ? (
-          <LoadingState compact />
-        ) : (
-          <>
-        {sleeps.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
-            {sleeps.map((s) => (
-              <div
-                key={s.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border ${
-                        s.tipe === "SIANG"
-                          ? "border-slate-300 text-slate-500"
-                          : "border-emerald-600 bg-emerald-600 text-white"
-                      }`}
-                    >
-                      {s.tipe === "SIANG" ? "Siang" : "Malam"}
-                    </span>
-                    <p className="text-sm font-medium text-slate-800">
-                      {s.tipe === "SIANG" ? "Tidur Siang" : "Tidur Malam"}
-                    </p>
-                  </div>
-                  <p className="text-xs text-slate-500 break-words">
-                    {formatTanggalIndo(s.mulai.slice(0, 10))} {s.mulai.slice(11)} →{" "}
-                    {formatTanggalIndo(s.bangun.slice(0, 10))} {s.bangun.slice(11)}
-                  </p>
-                  <p className="text-xs font-semibold text-slate-700 tabular-nums mt-1">
-                    {formatDurasi(s.durasiMenit)}
-                  </p>
-                </div>
-                <div className="flex items-center justify-self-end">
-                  <button
-                    onClick={() => setEditingSleep(s)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-                    aria-label="Ubah tidur"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteSleep(s.id)}
-                    disabled={busySleepId === s.id}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
-                    aria-label="Hapus tidur"
-                  >
-                    {busySleepId === s.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <div className="min-w-0">
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Tidur Mulai
-            </label>
-            <input
-              type="datetime-local"
-              max={getNowLocalString()}
-              value={sleepMulai}
-              onChange={(e) =>
-                setSleepMulai(
-                  e.target.value > getNowLocalString()
-                    ? getNowLocalString()
-                    : e.target.value
-                )
-              }
-              className={inputCls}
-            />
-          </div>
-          <div className="min-w-0">
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Bangun
-            </label>
-            <input
-              type="datetime-local"
-              max={getNowLocalString()}
-              value={sleepBangun}
-              onChange={(e) =>
-                setSleepBangun(
-                  e.target.value > getNowLocalString()
-                    ? getNowLocalString()
-                    : e.target.value
-                )
-              }
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Jenis
-            </label>
-            <select
-              value={sleepTipe}
-              onChange={(e) =>
-                setSleepTipe(e.target.value as "MALAM" | "SIANG")
-              }
-              className={inputCls}
-            >
-              <option value="MALAM">Tidur Malam</option>
-              <option value="SIANG">Tidur Siang</option>
-            </select>
-          </div>
-        </div>
-
-        {sleepError && (
-          <p className="text-xs text-red-600 border border-red-200 bg-red-50 px-3 py-2">
-            {sleepError}
-          </p>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p className="text-xs text-slate-500">
-            Contoh: tidur Jumat 23:00, bangun Sabtu 05:00 → tercatat Sabtu.
-          </p>
-          <button
-            onClick={handleAddSleep}
-            disabled={savingSleep}
-            className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
-          >
-            {savingSleep ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Plus className="w-4 h-4" />
-            )}
-            Tambah Tidur
-          </button>
-        </div>
-          </>
-        )}
-      </div>
+      <SleepSection
+        tanggal={tanggal}
+        sleeps={sleeps}
+        loading={loading}
+        busyId={busySleepId}
+        onAdd={() => setShowSleepDialog(true)}
+        onEdit={setEditingSleep}
+        onDelete={handleDeleteSleep}
+      />
 
       <ActivitySection
         tanggal={tanggal}
@@ -799,6 +629,12 @@ export function DailyLogClient({
           activity={editingActivity}
           onSave={handleSaveActivityEdit}
           onClose={() => setEditingActivity(null)}
+        />
+      )}
+      {showSleepDialog && (
+        <AddSleepDialog
+          onAdd={handleAddSleep}
+          onClose={() => setShowSleepDialog(false)}
         />
       )}
       {showActivityDialog && (

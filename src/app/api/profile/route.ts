@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { hitungTargetNutrisi, hitungUmur } from "@/lib/calc";
+import { getUserToday } from "@/lib/timezone";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -30,7 +31,21 @@ export async function PUT(req: Request) {
 
     const body = await req.json();
     const tinggiCm = Number(body.tinggiCm);
-    const bbAwalKg = Number(body.bbAwalKg);
+
+    const existingProfile = await prisma.profile.findUnique({
+      where: { userId: user.id },
+    });
+    // Mode edit boleh tidak mengirim bbAwalKg (BB awal tetap disimpan)
+    const bbAwalKg = Number.isFinite(Number(body.bbAwalKg))
+      ? Number(body.bbAwalKg)
+      : (existingProfile?.bbAwalKg ?? NaN);
+    // BB baru dari halaman Profil & Target -> disimpan sebagai timbangan hari ini
+    const bbTerbaruInput = Number(body.bbTerbaru);
+    const bbTerbaruValid =
+      body.bbTerbaru !== undefined &&
+      Number.isFinite(bbTerbaruInput) &&
+      bbTerbaruInput >= 20 &&
+      bbTerbaruInput <= 300;
     const tanggalLahir =
       typeof body.tanggalLahir === "string" && body.tanggalLahir.trim()
         ? body.tanggalLahir.trim()
@@ -113,7 +128,9 @@ export async function PUT(req: Request) {
       orderBy: { tanggal: "desc" },
       select: { bbKg: true },
     });
-    const bbHitung = latestWeighIn?.bbKg ?? bbAwalKg;
+    const bbHitung = bbTerbaruValid
+      ? bbTerbaruInput
+      : (latestWeighIn?.bbKg ?? bbAwalKg);
 
     const calculated = hitungTargetNutrisi({
       tinggiCm,
@@ -179,6 +196,26 @@ export async function PUT(req: Request) {
       update: data,
       create: { userId: user.id, ...data },
     });
+
+    if (bbTerbaruValid) {
+      // Tanggal menurut waktu user; data pada tanggal itu ditimpa dengan nilai terbaru
+      const tanggal = await getUserToday();
+      const log = await prisma.dailyLog.upsert({
+        where: { userId_tanggal: { userId: user.id, tanggal } },
+        update: {},
+        create: { userId: user.id, tanggal },
+      });
+      await prisma.weighIn.upsert({
+        where: { userId_tanggal: { userId: user.id, tanggal } },
+        update: { bbKg: bbTerbaruInput, dailyLogId: log.id },
+        create: {
+          userId: user.id,
+          tanggal,
+          bbKg: bbTerbaruInput,
+          dailyLogId: log.id,
+        },
+      });
+    }
 
     return NextResponse.json({ profile, calculated });
   } catch (err) {

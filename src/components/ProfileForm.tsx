@@ -44,7 +44,13 @@ export function ProfileForm({
 }: ProfileFormProps) {
   const router = useRouter();
   const [tinggiCm, setTinggiCm] = useState(String(initialProfile?.tinggiCm ?? ""));
-  const [bbAwalKg, setBbAwalKg] = useState(String(initialProfile?.bbAwalKg ?? ""));
+  const [bbAwalKg, setBbAwalKg] = useState(
+    String(
+      mode === "edit"
+        ? (bbEfektif ?? initialProfile?.bbAwalKg ?? "")
+        : (initialProfile?.bbAwalKg ?? "")
+    )
+  );
   const [tanggalLahir, setTanggalLahir] = useState(
     initialProfile?.tanggalLahir ?? ""
   );
@@ -132,7 +138,9 @@ export function ProfileForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           tinggiCm: Number(tinggiCm),
-          bbAwalKg: Number(bbAwalKg),
+          ...(mode === "edit"
+            ? { bbTerbaru: Number(bbAwalKg) }
+            : { bbAwalKg: Number(bbAwalKg) }),
           tanggalLahir,
           jenisKelamin,
           aktivitasLevel,
@@ -206,16 +214,20 @@ export function ProfileForm({
               <>
                 <input
                   type="number"
-                  value={bbEfektif ?? bbAwalKg}
-                  readOnly
-                  className={`${inputCls} bg-slate-100 text-slate-600`}
+                  min={20}
+                  max={300}
+                  step="0.1"
+                  required
+                  value={bbAwalKg}
+                  onChange={(e) => setBbAwalKg(e.target.value)}
+                  className={inputCls}
                 />
                 <p className="text-xs text-slate-500 mt-1">
-                  Otomatis dari timbangan terbaru
+                  Disimpan sebagai BB terbaru hari ini
                   {bbTerbaru
-                    ? ` (${bbTerbaru.bbKg} kg · ${formatTanggalIndo(bbTerbaru.tanggal)})`
-                    : " (belum ada timbangan)"}
-                  .
+                    ? ` (sebelumnya ${bbTerbaru.bbKg} kg · ${formatTanggalIndo(bbTerbaru.tanggal)})`
+                    : ""}
+                  . Data tanggal ini akan ditimpa bila sudah ada.
                 </p>
               </>
             ) : (
