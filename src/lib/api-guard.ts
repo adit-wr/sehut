@@ -4,11 +4,12 @@ import {
   getClientIp,
   isAllowedOrigin,
 } from "./security";
+import { getSession } from "./auth";
 
 /**
  * Guard untuk semua endpoint yang mengubah data:
  * - tolak Origin lintas situs (CSRF dasar)
- * - batasi jumlah request per IP / per kunci
+ * - batasi jumlah request per IP DAN per user (bila sudah login)
  */
 export async function guardMutation(
   req: Request,
@@ -27,12 +28,15 @@ export async function guardMutation(
   const limit = options.limit ?? 60;
   const ip = getClientIp(req);
 
+  const session = await getSession();
+  const userKey = options.perUser ?? session?.userId;
+
   const checks = [
     consumeRateLimit(`${options.key}:ip:${ip}`, limit, windowMs),
   ];
-  if (options.perUser) {
+  if (userKey) {
     checks.push(
-      consumeRateLimit(`${options.key}:user:${options.perUser}`, limit, windowMs)
+      consumeRateLimit(`${options.key}:user:${userKey}`, limit, windowMs)
     );
   }
 
