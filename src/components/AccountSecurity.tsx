@@ -4,11 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, KeyRound, Loader2, LogOut, Trash2 } from "lucide-react";
 import { konfirmasi } from "@/lib/alert";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function AccountSecurity({ username }: { username: string }) {
   const router = useRouter();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [newPassword2, setNewPassword2] = useState("");
   const [deletePassword, setDeletePassword] = useState("");
   const [pesan, setPesan] = useState("");
   const [error, setError] = useState("");
@@ -29,6 +31,10 @@ export function AccountSecurity({ username }: { username: string }) {
   async function handlePassword(e: React.FormEvent) {
     e.preventDefault();
     reset();
+    if (newPassword !== newPassword2) {
+      setError("Konfirmasi password baru tidak sama");
+      return;
+    }
     setLoading("password");
     try {
       const res = await fetch("/api/account/password", {
@@ -43,6 +49,7 @@ export function AccountSecurity({ username }: { username: string }) {
       );
       setCurrentPassword("");
       setNewPassword("");
+      setNewPassword2("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengganti password");
     } finally {
@@ -142,25 +149,30 @@ export function AccountSecurity({ username }: { username: string }) {
         <form onSubmit={handlePassword} className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>Password Saat Ini</label>
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
+            <PasswordInput
               value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              onChange={setCurrentPassword}
+              autoComplete="current-password"
               className={inputCls}
             />
           </div>
           <div>
             <label className={labelCls}>Password Baru (min. 8)</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              maxLength={72}
-              autoComplete="new-password"
+            <PasswordInput
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={setNewPassword}
+              minLength={8}
+              autoComplete="new-password"
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Konfirmasi Password Baru</label>
+            <PasswordInput
+              value={newPassword2}
+              onChange={setNewPassword2}
+              minLength={8}
+              autoComplete="new-password"
               className={inputCls}
             />
           </div>
@@ -222,10 +234,9 @@ export function AccountSecurity({ username }: { username: string }) {
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
             <div className="flex-1">
               <label className={labelCls}>Password</label>
-              <input
-                type="password"
+              <PasswordInput
                 value={recoveryPassword}
-                onChange={(e) => setRecoveryPassword(e.target.value)}
+                onChange={setRecoveryPassword}
                 className={inputCls}
               />
             </div>
@@ -265,10 +276,9 @@ export function AccountSecurity({ username }: { username: string }) {
         <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
           <div className="flex-1">
             <label className={labelCls}>Konfirmasi Password</label>
-            <input
-              type="password"
+            <PasswordInput
               value={deletePassword}
-              onChange={(e) => setDeletePassword(e.target.value)}
+              onChange={setDeletePassword}
               className={inputCls}
             />
           </div>

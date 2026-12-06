@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Download, Loader2, ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoutOnMount } from "@/components/LogoutOnMount";
 
@@ -13,6 +14,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
@@ -21,6 +23,10 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    if (password !== password2) {
+      setError("Konfirmasi password tidak sama");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -194,15 +200,26 @@ export default function RegisterPage() {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Password
             </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              maxLength={72}
-              autoComplete="new-password"
+            <PasswordInput
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={setPassword}
+              minLength={8}
+              autoComplete="new-password"
               placeholder="Minimal 8 karakter"
+              className="w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1">
+              Konfirmasi Password
+            </label>
+            <PasswordInput
+              value={password2}
+              onChange={setPassword2}
+              minLength={8}
+              autoComplete="new-password"
+              placeholder="Ulangi password"
               className="w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
             />
           </div>

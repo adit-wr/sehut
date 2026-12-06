@@ -68,8 +68,8 @@ export function ProfileForm({
   // Untuk perhitungan: BB terbaru dari timbangan (jika ada), selain itu BB yang diketik
   const bbHitung =
     bbEfektif && bbEfektif > 0 ? bbEfektif : Number(bbAwalKg);
-  // Maintenance mempertahankan BB: surplus dikunci 0.
-  const surplusTerkunci = goal === "MAINTAIN";
+  // Kedua tujuan maintenance (pertahankan BB / rekomposisi): surplus dikunci 0.
+  const surplusTerkunci = goal === "MAINTAIN" || goal === "REKOMPOSISI";
   const surplusMagnitudo = Math.abs(Number(surplus));
   const surplusValid = surplusTerkunci
     ? true
@@ -345,7 +345,7 @@ export function ProfileForm({
             </div>
             <p className="text-xs text-slate-500 mt-1">
               {surplusTerkunci
-                ? "Maintenance (mempertahankan BB): surplus dikunci 0."
+                ? "Maintenance: surplus dikunci 0 (mempertahankan berat atau rekomposisi)."
                 : (
                   <>
                     Isi angkanya saja. Tanda otomatis:{" "}

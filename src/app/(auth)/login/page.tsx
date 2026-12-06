@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { tujuanSetelahLogin } from "@/lib/nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoutOnMount } from "@/components/LogoutOnMount";
@@ -145,14 +146,11 @@ export default function LoginPage() {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 Password Baru
               </label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                maxLength={72}
-                autoComplete="new-password"
+              <PasswordInput
                 value={recPassword}
-                onChange={(e) => setRecPassword(e.target.value)}
+                onChange={setRecPassword}
+                minLength={8}
+                autoComplete="new-password"
                 className={inputCls}
               />
             </div>
@@ -197,13 +195,10 @@ export default function LoginPage() {
             <label className="block text-sm font-medium text-slate-700 mb-1">
               Password
             </label>
-            <input
-              type="password"
-              required
-              maxLength={72}
-              autoComplete="current-password"
+            <PasswordInput
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={setPassword}
+              autoComplete="current-password"
               placeholder="Minimal 8 karakter"
               className="w-full px-3.5 py-2.5 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
             />

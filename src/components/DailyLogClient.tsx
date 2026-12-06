@@ -706,6 +706,7 @@ export function DailyLogClient({
       </div>
 
       <ActivitySection
+        tanggal={tanggal}
         activities={activities}
         onAdd={() => setShowActivityDialog(true)}
         onEdit={setEditingActivity}

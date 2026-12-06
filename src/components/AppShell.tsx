@@ -121,7 +121,6 @@ export function AppShell({
             </p>
             <p className="text-[11px] text-slate-500 truncate">@{username}</p>
           </div>
-          <ThemeToggle />
           <button
             onClick={handleLogout}
             disabled={loggingOut}
