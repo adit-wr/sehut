@@ -406,7 +406,7 @@ export function DashboardClient({ name }: { name: string }) {
             estimasi dari {today?.sesiOlahraga ?? 0} sesi olahraga hari ini
           </p>
         </div>
-        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Moon className="w-4 h-4" /> Tidur Hari Ini
           </div>
