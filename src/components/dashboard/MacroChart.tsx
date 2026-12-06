@@ -10,6 +10,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Beef, Droplet, Wheat, type LucideIcon } from "lucide-react";
+
+const IKON: Record<"protein" | "karbo" | "lemak", LucideIcon> = {
+  protein: Beef,
+  karbo: Wheat,
+  lemak: Droplet,
+};
 
 export function MacroChart({
   title,
@@ -31,12 +38,14 @@ export function MacroChart({
   }));
   const adaData = chart.some((d) => d.nilai > 0);
   const gradientId = `makro-${dataKey}`;
+  const Icon = IKON[dataKey];
 
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900">
-          Grafik {title}
+        <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+          <Icon className="w-4 h-4 text-emerald-600" />
+          Grafik {title} Harian
         </h2>
         <span className="text-xs text-slate-500 tabular-nums">
           Target {target} g

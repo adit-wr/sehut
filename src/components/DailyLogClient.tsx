@@ -2,7 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  Beef,
   CalendarDays,
+  Droplet,
+  Flame,
+  Wheat,
   Check,
 } from "lucide-react";
 import {
@@ -30,11 +34,15 @@ export function DailyLogClient({
   initialLog,
   targetKalori,
   targetProteinG,
+  targetKarboG,
+  targetLemakG,
 }: {
   initialTanggal: string;
   initialLog: LogData | null;
   targetKalori: number;
   targetProteinG: number;
+  targetKarboG: number;
+  targetLemakG: number;
 }) {
   const [tanggal, setTanggal] = useState(initialTanggal);
   const [log, setLog] = useState<LogData | null>(initialLog);
@@ -523,39 +531,57 @@ export function DailyLogClient({
           </div>
         )}
 
-        <div className="mt-5 grid sm:grid-cols-4 gap-3">
-          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
-            <p className="text-xs text-slate-600">Kalori</p>
-            <p className="text-lg font-bold text-emerald-700">
-              {Math.round(totals.kalori)}
-              <span className="text-xs font-normal text-slate-500">
-                {" "}
-                / {targetKalori}
-              </span>
-            </p>
-          </div>
-          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
-            <p className="text-xs text-slate-600">Protein</p>
-            <p className="text-lg font-bold text-emerald-700">
-              {Math.round(totals.protein)}g
-              <span className="text-xs font-normal text-slate-500">
-                {" "}
-                / {targetProteinG}g
-              </span>
-            </p>
-          </div>
-          <div className="p-3 rounded-none bg-emerald-50 border border-emerald-100">
-            <p className="text-xs text-slate-600">Karbo</p>
-            <p className="text-lg font-bold text-emerald-700">
-              {Math.round(totals.karbo)}g
-            </p>
-          </div>
-          <div className="p-3 rounded-none bg-red-50 border border-red-200">
-            <p className="text-xs text-slate-600">Lemak</p>
-            <p className="text-lg font-bold text-red-700">
-              {Math.round(totals.lemak)}g
-            </p>
-          </div>
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            {
+              label: "Kalori",
+              value: `${Math.round(totals.kalori)}`,
+              target: `${targetKalori} kkal`,
+              icon: Flame,
+              color: "text-emerald-700",
+              box: "bg-emerald-50 border-emerald-100",
+            },
+            {
+              label: "Protein",
+              value: `${Math.round(totals.protein)}g`,
+              target: `${targetProteinG}g`,
+              icon: Beef,
+              color: "text-emerald-700",
+              box: "bg-emerald-50 border-emerald-100",
+            },
+            {
+              label: "Karbo",
+              value: `${Math.round(totals.karbo)}g`,
+              target: `${targetKarboG}g`,
+              icon: Wheat,
+              color: "text-emerald-700",
+              box: "bg-emerald-50 border-emerald-100",
+            },
+            {
+              label: "Lemak",
+              value: `${Math.round(totals.lemak)}g`,
+              target: `${targetLemakG}g`,
+              icon: Droplet,
+              color: "text-red-700",
+              box: "bg-red-50 border-red-200",
+            },
+          ].map((m) => {
+            const Icon = m.icon;
+            return (
+              <div key={m.label} className={`p-3 rounded-none border ${m.box}`}>
+                <p className="text-xs text-slate-600 flex items-center gap-1.5">
+                  <Icon className="w-3.5 h-3.5" /> {m.label}
+                </p>
+                <p className={`text-lg font-bold ${m.color}`}>
+                  {m.value}
+                  <span className="text-xs font-normal text-slate-500">
+                    {" "}
+                    / {m.target}
+                  </span>
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
 

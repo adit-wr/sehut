@@ -28,6 +28,8 @@ export default async function LogPage() {
       initialLog={log}
       targetKalori={efektif.target.targetKalori}
       targetProteinG={efektif.target.targetProteinG}
+      targetKarboG={efektif.target.targetKarboG}
+      targetLemakG={efektif.target.targetLemakG}
     />
   );
 }
