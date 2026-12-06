@@ -423,7 +423,7 @@ export function DashboardClient({ name }: { name: string }) {
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+          <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
             <Target className="w-4 h-4 text-emerald-600" />
             Ringkasan {data.period.label}
           </h2>
@@ -506,7 +506,7 @@ export function DashboardClient({ name }: { name: string }) {
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <Scale className="w-4 h-4 text-emerald-600" />
                 Grafik Berat Badan
               </h2>
@@ -583,7 +583,7 @@ export function DashboardClient({ name }: { name: string }) {
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
                 <Flame className="w-4 h-4 text-emerald-600" />
                 Grafik Kalori Harian
               </h2>
@@ -645,7 +645,7 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
-        <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2 mb-1">
+        <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2 mb-1">
           <Target className="w-4 h-4 text-emerald-600" />
           Ringkasan Makro Hari Ini
         </h2>
@@ -694,7 +694,7 @@ export function DashboardClient({ name }: { name: string }) {
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+            <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2">
               <Moon className="w-4 h-4 text-emerald-600" />
               Monitoring Tidur
             </h2>
@@ -766,7 +766,7 @@ export function DashboardClient({ name }: { name: string }) {
       </div>
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
-        <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2 mb-4">
+        <h2 className="text-base font-semibold text-slate-900 flex items-center gap-2 mb-4">
           <CalendarDays className="w-4 h-4 text-emerald-600" />
           Progres Mingguan
         </h2>

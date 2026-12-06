@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity as ActivityIcon, Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity as ActivityIcon, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { formatDurasi, formatTanggalIndo, parseCatatanAktivitas } from "@/lib/calc";
 import { INTENSITAS_LABEL } from "@/lib/olahraga";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -12,12 +12,14 @@ export function ActivitySection({
   onAdd,
   onEdit,
   onDelete,
+  busyId,
 }: {
   tanggal: string;
   activities: ActivityEntry[];
   onAdd: () => void;
   onEdit: (activity: ActivityEntry) => void;
   onDelete: (id: string) => void;
+  busyId: string | null;
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
@@ -78,17 +80,23 @@ export function ActivitySection({
                 <div className="flex items-center justify-self-end">
                   <button
                     onClick={() => onEdit(a)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
+                    disabled={busyId === a.id}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600 disabled:opacity-50"
                     aria-label="Ubah olahraga"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => onDelete(a.id)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    disabled={busyId === a.id}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                     aria-label="Hapus olahraga"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {busyId === a.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>

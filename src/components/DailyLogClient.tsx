@@ -59,6 +59,9 @@ export function DailyLogClient({
   const [savingLog, setSavingLog] = useState(false);
   const [savingBb, setSavingBb] = useState(false);
   const [copying, setCopying] = useState(false);
+  const [busyEntryId, setBusyEntryId] = useState<string | null>(null);
+  const [busySleepId, setBusySleepId] = useState<string | null>(null);
+  const [busyActivityId, setBusyActivityId] = useState<string | null>(null);
   const [sleepMulai, setSleepMulai] = useState("");
   const [sleepBangun, setSleepBangun] = useState("");
   const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
@@ -239,18 +242,26 @@ export function DailyLogClient({
   }
 
   async function handleDeleteActivity(id: string) {
+    if (busyActivityId) return;
     if (!(await konfirmasi("Catatan olahraga ini akan dihapus.", "Hapus olahraga?"))) return;
-    const res = await fetch(`/api/activities/${id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Gagal menghapus olahraga");
-      return;
+    setBusyActivityId(id);
+    try {
+      const res = await fetch(`/api/activities/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menghapus olahraga");
+        return;
+      }
+      setLog((prev) =>
+        prev
+          ? { ...prev, activities: prev.activities.filter((a) => a.id !== id) }
+          : prev
+      );
+    } catch {
+      setError("Gagal menghapus olahraga");
+    } finally {
+      setBusyActivityId(null);
     }
-    setLog((prev) =>
-      prev
-        ? { ...prev, activities: prev.activities.filter((a) => a.id !== id) }
-        : prev
-    );
   }
 
   async function handleSaveEntryEdit(data: {
@@ -344,16 +355,24 @@ export function DailyLogClient({
   }
 
   async function handleDeleteSleep(id: string) {
+    if (busySleepId) return;
     if (!(await konfirmasi("Catatan tidur ini akan dihapus.", "Hapus tidur?"))) return;
-    const res = await fetch(`/api/sleep/${id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Gagal menghapus tidur");
-      return;
+    setBusySleepId(id);
+    try {
+      const res = await fetch(`/api/sleep/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menghapus tidur");
+        return;
+      }
+      setLog((prev) =>
+        prev ? { ...prev, sleeps: prev.sleeps.filter((s) => s.id !== id) } : prev
+      );
+    } catch {
+      setError("Gagal menghapus tidur");
+    } finally {
+      setBusySleepId(null);
     }
-    setLog((prev) =>
-      prev ? { ...prev, sleeps: prev.sleeps.filter((s) => s.id !== id) } : prev
-    );
   }
 
   async function handleAddFood(payload: EntryPayload) {
@@ -384,16 +403,24 @@ export function DailyLogClient({
   }
 
   async function handleDeleteEntry(id: string) {
+    if (busyEntryId) return;
     if (!(await konfirmasi("Entri asupan ini akan dihapus.", "Hapus asupan?"))) return;
-    const res = await fetch(`/api/logs/entries/${id}`, { method: "DELETE" });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Gagal menghapus entri");
-      return;
+    setBusyEntryId(id);
+    try {
+      const res = await fetch(`/api/logs/entries/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menghapus entri");
+        return;
+      }
+      setLog((prev) =>
+        prev ? { ...prev, entries: prev.entries.filter((e) => e.id !== id) } : prev
+      );
+    } catch {
+      setError("Gagal menghapus entri");
+    } finally {
+      setBusyEntryId(null);
     }
-    setLog((prev) =>
-      prev ? { ...prev, entries: prev.entries.filter((e) => e.id !== id) } : prev
-    );
   }
 
   async function handleSaveBb() {
@@ -573,6 +600,7 @@ export function DailyLogClient({
         onAdd={() => setShowPicker(true)}
         onEdit={setEditingEntry}
         onDelete={handleDeleteEntry}
+        busyId={busyEntryId}
       />
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
@@ -622,10 +650,15 @@ export function DailyLogClient({
                   </button>
                   <button
                     onClick={() => handleDeleteSleep(s.id)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    disabled={busySleepId === s.id}
+                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                     aria-label="Hapus tidur"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    {busySleepId === s.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -718,6 +751,7 @@ export function DailyLogClient({
         onAdd={() => setShowActivityDialog(true)}
         onEdit={setEditingActivity}
         onDelete={handleDeleteActivity}
+        busyId={busyActivityId}
       />
 
       <WeighInSection
