@@ -699,11 +699,11 @@ export function DailyLogClient({
         </div>
 
         {sleeps.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200">
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
             {sleeps.map((s) => (
               <div
                 key={s.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3"
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -842,36 +842,39 @@ export function DailyLogClient({
         </div>
 
         {activities.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200">
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
             {activities.map((a) => (
               <div
                 key={a.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3"
+                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] px-1.5 py-0.5 border border-emerald-600 bg-emerald-600 text-white">
-                      {INTENSITAS_LABEL[a.intensitas] ?? a.intensitas}
-                    </span>
-                    <p className="text-sm font-medium text-slate-800 break-words">
-                      {a.nama}
-                    </p>
-                  </div>
+                  <p className="text-sm font-medium text-slate-800 break-words">
+                    {a.nama}
+                  </p>
+                  <p className="text-xs text-slate-500 tabular-nums">
+                    {INTENSITAS_LABEL[a.intensitas] ?? a.intensitas} ·{" "}
+                    {formatDurasi(a.durasiMenit)}
+                  </p>
                   {(() => {
                     const { kaloriAi, catatan } = parseCatatanAktivitas(
                       a.catatan
                     );
                     return (
-                      <p className="text-xs text-slate-500 break-words">
-                        {a.durasiMenit} menit
-                        {kaloriAi !== null ? ` • AI ${Math.round(kaloriAi)} kkal` : ""}
-                        {catatan ? ` • ${catatan}` : ""}
-                      </p>
+                      <>
+                        {kaloriAi !== null && (
+                          <p className="text-sm font-semibold text-slate-800 tabular-nums mt-1">
+                            {Math.round(kaloriAi)} kkal
+                          </p>
+                        )}
+                        {catatan && (
+                          <p className="text-[11px] text-slate-500 break-words">
+                            {catatan}
+                          </p>
+                        )}
+                      </>
                     );
                   })()}
-                  <p className="text-xs font-semibold text-slate-700 tabular-nums mt-1">
-                    {formatDurasi(a.durasiMenit)}
-                  </p>
                 </div>
                 <div className="flex items-center justify-self-end">
                   <button
