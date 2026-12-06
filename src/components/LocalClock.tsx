@@ -9,23 +9,61 @@ const ZONA: Record<string, string> = {
   "Asia/Jayapura": "WIT",
 };
 
+interface ClockState {
+  now: Date;
+  tz: string;
+  kota: string | null;
+}
+
 /**
- * Jam realtime mengikuti zona waktu perangkat. Dirender hanya di client
- * agar tidak terjadi hydration mismatch.
+ * Jam realtime mengikuti perangkat. Nama kota diambil dari GPS (reverse
+ * geocode) bila diizinkan; jika tidak, dari zona waktu perangkat.
  */
 export function LocalClock() {
-  const [clock, setClock] = useState<{ now: Date; tz: string } | null>(null);
+  const [clock, setClock] = useState<ClockState | null>(null);
 
   useEffect(() => {
+    let active = true;
     const tick = () => {
-      setClock({
-        now: new Date(),
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      if (!active) return;
+      setClock((prev) => {
+        const tz =
+          Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+        return { now: new Date(), tz, kota: prev?.kota ?? null };
       });
     };
     const awal = setTimeout(tick, 0);
     const id = setInterval(tick, 1000);
+
+    // Ambil kota dari lokasi GPS (hanya sekali)
+    if (typeof navigator !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const res = await fetch(
+              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=id`
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+            const kota: string | undefined =
+              data.city || data.locality || data.principalSubdivision;
+            if (active && kota) {
+              setClock((prev) => (prev ? { ...prev, kota } : prev));
+            }
+          } catch {
+            // jatuh ke nama dari zona waktu
+          }
+        },
+        () => {
+          // izin ditolak: tetap pakai zona waktu
+        },
+        { maximumAge: 10 * 60 * 1000, timeout: 8000 }
+      );
+    }
+
     return () => {
+      active = false;
       clearTimeout(awal);
       clearInterval(id);
     };
@@ -34,18 +72,14 @@ export function LocalClock() {
   if (!clock) {
     return (
       <div className="mb-8 border border-slate-300 dark:border-slate-200 px-3 py-2">
-        <p className="text-[10px] uppercase tracking-[0.18em] text-slate-400">
-          Waktu lokal
-        </p>
-        <p className="text-sm font-black text-slate-400 tabular-nums">
-          --.--.--
-        </p>
+        <p className="text-sm font-black text-slate-400 tabular-nums">--.--.--</p>
       </div>
     );
   }
 
-  const { now, tz } = clock;
-  const kota = (tz.split("/").pop() ?? "Lokal").replace(/_/g, " ");
+  const { now, tz, kota } = clock;
+  const namaKota =
+    kota ?? (tz.split("/").pop() ?? "Lokal").replace(/_/g, " ");
   const zona =
     ZONA[tz] ??
     new Intl.DateTimeFormat("id-ID", { timeZone: tz, timeZoneName: "short" })
@@ -70,11 +104,8 @@ export function LocalClock() {
 
   return (
     <div className="mb-8 border border-slate-300 dark:border-slate-200 px-3 py-2">
-      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
-        Waktu lokal
-      </p>
       <p className="text-sm font-black uppercase tracking-tight text-slate-900 tabular-nums">
-        {kota} {jam}{" "}
+        {namaKota} {jam}{" "}
         <span className="text-emerald-600">{zona}</span>
       </p>
       <p className="text-[10px] uppercase tracking-[0.08em] text-slate-500">

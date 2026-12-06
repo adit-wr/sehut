@@ -68,12 +68,18 @@ export function ProfileForm({
   // Untuk perhitungan: BB terbaru dari timbangan (jika ada), selain itu BB yang diketik
   const bbHitung =
     bbEfektif && bbEfektif > 0 ? bbEfektif : Number(bbAwalKg);
+  // Maintenance mempertahankan BB: surplus dikunci 0.
+  const surplusTerkunci = goal === "MAINTAIN";
   const surplusMagnitudo = Math.abs(Number(surplus));
-  const surplusValid =
-    surplus.trim() !== "" && Number.isFinite(Number(surplus));
+  const surplusValid = surplusTerkunci
+    ? true
+    : surplus.trim() !== "" && Number.isFinite(Number(surplus));
   // Tanda otomatis: cutting = minus, lainnya = plus
-  const surplusBertanda =
-    goal === "CUTTING" ? -surplusMagnitudo : surplusMagnitudo;
+  const surplusBertanda = surplusTerkunci
+    ? 0
+    : goal === "CUTTING"
+      ? -surplusMagnitudo
+      : surplusMagnitudo;
 
   const kebutuhanNormal =
     Number(tinggiCm) > 0 && bbHitung > 0 && umur !== null
@@ -322,7 +328,7 @@ export function ProfileForm({
             <label className={labelCls}>Surplus / Defisit Kalori (kkal)</label>
             <div className="flex">
               <span className="px-3 py-2.5 border border-r-0 border-slate-300 bg-slate-100 text-sm font-bold text-slate-700">
-                {goal === "CUTTING" ? "−" : "+"}
+                {surplusTerkunci ? "±" : goal === "CUTTING" ? "−" : "+"}
               </span>
               <input
                 type="number"
@@ -330,15 +336,23 @@ export function ProfileForm({
                 min={0}
                 max={1000}
                 required
-                value={surplus}
+                disabled={surplusTerkunci}
+                value={surplusTerkunci ? "0" : surplus}
                 onChange={(e) => setSurplus(e.target.value.replace("-", ""))}
                 placeholder={String(Math.abs(hint))}
-                className={inputCls}
+                className={`${inputCls} disabled:bg-slate-100 disabled:text-slate-500`}
               />
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              Isi angkanya saja. Tanda otomatis:{" "}
-              <strong>{goal === "CUTTING" ? "−" : "+"}</strong> untuk tujuan ini.
+              {surplusTerkunci
+                ? "Maintenance (mempertahankan BB): surplus dikunci 0."
+                : (
+                  <>
+                    Isi angkanya saja. Tanda otomatis:{" "}
+                    <strong>{goal === "CUTTING" ? "−" : "+"}</strong> untuk tujuan
+                    ini.
+                  </>
+                )}
             </p>
             {preview && surplusValid && (
               <p className="text-xs text-slate-700 mt-2 font-medium">

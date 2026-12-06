@@ -45,6 +45,7 @@ interface DailyPoint {
   tidurMenit: number;
   olahragaMenit: number;
   sesiOlahraga: number;
+  kaloriTerbakar: number;
   jumlahOlahraga: number;
   tidurMalamMenit: number;
   tidurSiangMenit: number;
@@ -61,6 +62,7 @@ interface WeekPoint {
   jumlahTimbangan: number;
   rataTidurMenit: number;
   totalOlahragaMenit: number;
+  kaloriTerbakar: number;
 }
 
 interface Ringkasan {
@@ -75,6 +77,8 @@ interface Ringkasan {
   rataKalori: number;
   totalOlahragaMenit: number;
   totalSesiOlahraga: number;
+  totalKaloriTerbakar: number;
+  rataKaloriTerbakarPerHariTercatat: number;
   hariOlahraga: number;
   rataTidurPeriode: number;
   tanggalKosong: string[];
@@ -209,6 +213,7 @@ export function DashboardClient({ name }: { name: string }) {
     tidurMenit: 0,
     olahragaMenit: 0,
     sesiOlahraga: 0,
+    kaloriTerbakar: 0,
     jumlahOlahraga: 0,
     tidurMalamMenit: 0,
     tidurSiangMenit: 0,
@@ -338,7 +343,7 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
             <Scale className="w-4 h-4" /> BB Terbaru
@@ -371,6 +376,10 @@ export function DashboardClient({ name }: { name: string }) {
               }}
             />
           </div>
+          <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
+            Net {(today?.kalori ?? 0) - (today?.kaloriTerbakar ?? 0)} kkal ·
+            terbakar {today?.kaloriTerbakar ?? 0} kkal
+          </p>
         </div>
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
           <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
@@ -383,6 +392,18 @@ export function DashboardClient({ name }: { name: string }) {
             {today && today.sesiOlahraga > 0
               ? `${today.sesiOlahraga} sesi · ${formatTanggalIndo(data.today)}`
               : "Belum ada olahraga hari ini"}
+          </p>
+        </div>
+        <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-slate-500 text-xs mb-2">
+            <Flame className="w-4 h-4" /> Kalori Terbakar
+          </div>
+          <p className="text-2xl font-bold text-emerald-700 tabular-nums">
+            {today?.kaloriTerbakar ?? 0}
+            <span className="text-sm font-normal text-slate-500"> kkal</span>
+          </p>
+          <p className="text-[11px] text-slate-500 mt-1">
+            estimasi dari {today?.sesiOlahraga ?? 0} sesi olahraga hari ini
           </p>
         </div>
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4">
@@ -434,6 +455,14 @@ export function DashboardClient({ name }: { name: string }) {
             {
               l: "Sesi olahraga",
               v: `${data.ringkasan.totalSesiOlahraga} sesi`,
+            },
+            {
+              l: "Total kalori terbakar",
+              v: `${data.ringkasan.totalKaloriTerbakar} kkal`,
+            },
+            {
+              l: "Rata-rata terbakar",
+              v: `${data.ringkasan.rataKaloriTerbakarPerHariTercatat} kkal`,
             },
             {
               l: "Total tidur",
@@ -756,6 +785,7 @@ export function DashboardClient({ name }: { name: string }) {
                   <th className="py-2 pr-3 font-medium text-right">Terisi</th>
                   <th className="py-2 pr-3 font-medium text-right">BB Terakhir</th>
                   <th className="py-2 pr-3 font-medium text-right">Olahraga</th>
+                  <th className="py-2 pr-3 font-medium text-right">Terbakar</th>
                   <th className="py-2 pr-3 font-medium text-right">Tidur</th>
                   <th className="py-2 font-medium text-right">Timbangan</th>
                 </tr>
@@ -774,6 +804,9 @@ export function DashboardClient({ name }: { name: string }) {
                     </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">
                       {w.totalOlahragaMenit} mnt · {w.sesiOlahraga} sesi
+                    </td>
+                    <td className="py-2.5 pr-3 text-right whitespace-nowrap">
+                      {w.kaloriTerbakar ?? 0} kkal
                     </td>
                     <td className="py-2.5 pr-3 text-right whitespace-nowrap">{jamTidur(w.rataTidurMenit)}</td>
                     <td className="py-2.5 text-right">{w.jumlahTimbangan}x</td>

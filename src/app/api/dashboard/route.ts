@@ -5,7 +5,9 @@ import {
   addDays,
   diffDays,
   AKTIVITAS_TARGET,
+  hitungKaloriTerbakar,
   hitungTargetNutrisi,
+  parseCatatanAktivitas,
   type AktivitasLevel,
   type GoalType,
 } from "@/lib/calc";
@@ -176,6 +178,20 @@ export async function GET(req: Request) {
       );
       const sesiOlahraga =
         log.activities.length + (log.isGym && !adaAktivitasGym ? 1 : 0);
+      const bbHari = log.weighIn?.bbKg ?? bbEfektif;
+      const kaloriTerbakar = log.activities.reduce((acc, a) => {
+        const { kaloriAi } = parseCatatanAktivitas(a.catatan);
+        return (
+          acc +
+          (kaloriAi ??
+            hitungKaloriTerbakar({
+              nama: a.nama,
+              intensitas: a.intensitas,
+              durasiMenit: a.durasiMenit,
+              bbKg: bbHari,
+            }))
+        );
+      }, 0);
       const tidurMalamMenit = log.sleeps
         .filter((s) => s.tipe !== "SIANG")
         .reduce((acc, s) => acc + s.durasiMenit, 0);
@@ -197,6 +213,7 @@ export async function GET(req: Request) {
         jumlahTidur: log.sleeps.length,
         olahragaMenit,
         sesiOlahraga,
+        kaloriTerbakar: Math.round(kaloriTerbakar),
         jumlahOlahraga: log.activities.length,
       };
     });
@@ -225,6 +242,13 @@ export async function GET(req: Request) {
       (acc, d) => acc + d.sesiOlahraga,
       0
     );
+    const totalKaloriTerbakar = periode.reduce(
+      (acc, d) => acc + d.kaloriTerbakar,
+      0
+    );
+    const rataKaloriTerbakarPerHariTercatat = hariTerisi
+      ? Math.round(totalKaloriTerbakar / hariTerisi)
+      : 0;
     const hariOlahraga = periode.filter((d) => d.sesiOlahraga > 0).length;
     const hariTidur = periode.filter((d) => d.tidurMenit > 0);
     const rataTidurPeriode = hariTidur.length
@@ -260,6 +284,7 @@ export async function GET(req: Request) {
         tidurTotal: number;
         tidurHari: number;
         olahragaTotal: number;
+        terbakarTotal: number;
       }
     >();
     for (const d of daily) {
@@ -276,6 +301,7 @@ export async function GET(req: Request) {
           tidurTotal: 0,
           tidurHari: 0,
           olahragaTotal: 0,
+          terbakarTotal: 0,
         };
       current.hari += 1;
       current.kaloriTotal += d.kalori;
@@ -283,6 +309,7 @@ export async function GET(req: Request) {
       current.sesiOlahraga += d.sesiOlahraga;
       if (d.bbKg !== null) current.bbList.push(d.bbKg);
       current.olahragaTotal += d.olahragaMenit;
+      current.terbakarTotal += d.kaloriTerbakar;
       if (d.tidurMenit > 0) {
         current.tidurTotal += d.tidurMenit;
         current.tidurHari += 1;
@@ -302,6 +329,7 @@ export async function GET(req: Request) {
         jumlahTimbangan: w.bbList.length,
         rataTidurMenit: w.tidurHari ? Math.round(w.tidurTotal / w.tidurHari) : 0,
         totalOlahragaMenit: w.olahragaTotal,
+        kaloriTerbakar: w.terbakarTotal,
       }))
       .sort((a, b) => b.senin.localeCompare(a.senin));
 
@@ -445,6 +473,8 @@ export async function GET(req: Request) {
         totalOlahragaMenit,
         hariOlahraga,
         totalSesiOlahraga,
+        totalKaloriTerbakar,
+        rataKaloriTerbakarPerHariTercatat,
         rataTidurPeriode,
         tanggalKosong,
       },

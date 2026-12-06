@@ -12,10 +12,13 @@ import {
   Plus,
   Save,
   Scale,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import {
+  encodeCatatanAktivitas,
   formatDurasi,
+  parseCatatanAktivitas,
   formatTanggalIndo,
   getNowLocalString,
   getTodayString,
@@ -145,6 +148,12 @@ export function DailyLogClient({
   const [actCatatan, setActCatatan] = useState("");
   const [savingAct, setSavingAct] = useState(false);
   const [actError, setActError] = useState("");
+  const [actEstimasi, setActEstimasi] = useState<{
+    kaloriTerbakar: number;
+    catatan?: string;
+  } | null>(null);
+  const [actAiLoading, setActAiLoading] = useState(false);
+  const [actAiMessage, setActAiMessage] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -292,6 +301,58 @@ export function DailyLogClient({
     }
   }
 
+  function ubahFieldAktivitas(fn: () => void) {
+    fn();
+    setActEstimasi(null);
+    setActAiMessage("");
+  }
+
+  async function handleHitungAktivitas() {
+    setActError("");
+    setActAiMessage("");
+    const nama = actNama === "Lainnya" ? actNamaLain.trim() : actNama;
+    const durasi = Number(actDurasi);
+    if (!nama) {
+      setActError("Isi nama olahraga");
+      return;
+    }
+    if (!Number.isFinite(durasi) || durasi < 1 || durasi > 600) {
+      setActError("Durasi harus 1–600 menit");
+      return;
+    }
+    if (nama.toLowerCase() === "gym" && actCatatan.trim().length < 3) {
+      setActError("Isi gerakan gym hari ini (mis. pull day, bench press)");
+      return;
+    }
+    setActAiLoading(true);
+    try {
+      const res = await fetch("/api/ai/activity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nama,
+          durasiMenit: durasi,
+          intensitas: actIntensitas,
+          detail: actCatatan,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghitung kalori");
+      setActEstimasi(data.estimate);
+      setActAiMessage(
+        data.estimate.catatan
+          ? `Asumsi Gemini: ${data.estimate.catatan}`
+          : "Estimasi siap. Periksa sebelum menambahkan."
+      );
+    } catch (err) {
+      setActAiMessage(
+        err instanceof Error ? err.message : "Gagal menghitung kalori"
+      );
+    } finally {
+      setActAiLoading(false);
+    }
+  }
+
   async function handleAddActivity() {
     setActError("");
     const nama = actNama === "Lainnya" ? actNamaLain.trim() : actNama;
@@ -304,6 +365,10 @@ export function DailyLogClient({
       setActError("Durasi harus 1–600 menit");
       return;
     }
+    if (!actEstimasi) {
+      setActError("Hitung kalori dengan AI terlebih dahulu");
+      return;
+    }
     setSavingAct(true);
     try {
       const res = await fetch("/api/activities", {
@@ -314,7 +379,10 @@ export function DailyLogClient({
           nama,
           durasiMenit: durasi,
           intensitas: actIntensitas,
-          catatan: actCatatan,
+          catatan: encodeCatatanAktivitas(
+            actEstimasi.kaloriTerbakar,
+            actCatatan
+          ),
         }),
       });
       const data = await res.json();
@@ -326,6 +394,8 @@ export function DailyLogClient({
       );
       setActDurasi("");
       setActCatatan("");
+      setActEstimasi(null);
+      setActAiMessage("");
       if (actNama === "Lainnya") setActNamaLain("");
       setNotice("Olahraga tersimpan");
       setTimeout(() => setNotice(""), 2500);
@@ -909,10 +979,18 @@ export function DailyLogClient({
                       {a.nama}
                     </p>
                   </div>
-                  <p className="text-xs text-slate-500 break-words">
-                    {a.durasiMenit} menit
-                    {a.catatan ? ` • ${a.catatan}` : ""}
-                  </p>
+                  {(() => {
+                    const { kaloriAi, catatan } = parseCatatanAktivitas(
+                      a.catatan
+                    );
+                    return (
+                      <p className="text-xs text-slate-500 break-words">
+                        {a.durasiMenit} menit
+                        {kaloriAi !== null ? ` • AI ${Math.round(kaloriAi)} kkal` : ""}
+                        {catatan ? ` • ${catatan}` : ""}
+                      </p>
+                    );
+                  })()}
                   <p className="text-xs font-semibold text-slate-700 tabular-nums mt-1">
                     {formatDurasi(a.durasiMenit)}
                   </p>
@@ -945,7 +1023,7 @@ export function DailyLogClient({
             </label>
             <select
               value={actNama}
-              onChange={(e) => setActNama(e.target.value)}
+              onChange={(e) => ubahFieldAktivitas(() => setActNama(e.target.value))}
               className={inputCls}
             >
               {OLAHRAGA.map((o) => (
@@ -962,7 +1040,7 @@ export function DailyLogClient({
               </label>
               <input
                 value={actNamaLain}
-                onChange={(e) => setActNamaLain(e.target.value)}
+                onChange={(e) => ubahFieldAktivitas(() => setActNamaLain(e.target.value))}
                 placeholder="Contoh: Panjat Tebing"
                 className={inputCls}
               />
@@ -977,7 +1055,7 @@ export function DailyLogClient({
               min={1}
               max={600}
               value={actDurasi}
-              onChange={(e) => setActDurasi(e.target.value)}
+              onChange={(e) => ubahFieldAktivitas(() => setActDurasi(e.target.value))}
               placeholder="60"
               className={inputCls}
             />
@@ -1004,8 +1082,8 @@ export function DailyLogClient({
             </label>
             <input
               value={actCatatan}
-              onChange={(e) => setActCatatan(e.target.value)}
-              placeholder="Contoh: 5 km"
+              onChange={(e) => ubahFieldAktivitas(() => setActCatatan(e.target.value))}
+              placeholder={actNama === "Gym" ? "Gerakan: pull day, bench press…" : "Contoh: 5 km"}
               className={inputCls}
             />
           </div>
@@ -1017,10 +1095,55 @@ export function DailyLogClient({
           </p>
         )}
 
-        <div className="flex justify-end">
+        {actAiMessage && (
+          <p className="text-xs text-emerald-700">{actAiMessage}</p>
+        )}
+
+        {actEstimasi && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
+            <div className="p-2 border border-emerald-200 bg-emerald-50">
+              <p className="text-[10px] uppercase tracking-[0.08em] text-slate-500">
+                Kalori terbakar
+              </p>
+              <p className="font-bold text-sm text-emerald-700 tabular-nums">
+                {Math.round(actEstimasi.kaloriTerbakar)}
+              </p>
+            </div>
+            <div className="p-2 border border-slate-200 bg-slate-50">
+              <p className="text-[10px] uppercase tracking-[0.08em] text-slate-500">
+                Durasi
+              </p>
+              <p className="font-bold text-sm text-slate-800 tabular-nums">
+                {actDurasi || 0} mnt
+              </p>
+            </div>
+            <div className="p-2 border border-slate-200 bg-slate-50 col-span-2 sm:col-span-1">
+              <p className="text-[10px] uppercase tracking-[0.08em] text-slate-500">
+                Intensitas
+              </p>
+              <p className="font-bold text-sm text-slate-800">
+                {INTENSITAS_LABEL[actIntensitas]}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
+          <button
+            onClick={handleHitungAktivitas}
+            disabled={actAiLoading}
+            className="px-4 py-2 rounded-none border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60 text-sm font-semibold flex items-center justify-center gap-2"
+          >
+            {actAiLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Sparkles className="w-4 h-4" />
+            )}
+            Hitung Kalori dengan AI
+          </button>
           <button
             onClick={handleAddActivity}
-            disabled={savingAct}
+            disabled={savingAct || !actEstimasi}
             className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center justify-center gap-2"
           >
             {savingAct ? (

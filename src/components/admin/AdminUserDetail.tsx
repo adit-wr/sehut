@@ -7,6 +7,7 @@ import { isSuperAdminName } from "@/lib/admin";
 import {
   hitungTargetNutrisi,
   formatDurasi,
+  parseCatatanAktivitas,
   formatTanggalIndo,
   GOAL_LABEL,
   JENIS_MAKAN_LABEL,
@@ -287,7 +288,12 @@ export async function AdminUserDetail({
                       {a.intensitas}
                     </span>{" "}
                     {a.nama} · {formatDurasi(a.durasiMenit)}
-                    {a.catatan ? ` · ${a.catatan}` : ""}
+                    {(() => {
+                      const { kaloriAi, catatan } = parseCatatanAktivitas(
+                        a.catatan
+                      );
+                      return `${kaloriAi !== null ? ` · AI ${Math.round(kaloriAi)} kkal` : ""}${catatan ? ` · ${catatan}` : ""}`;
+                    })()}
                   </p>
                 ))}
               </div>

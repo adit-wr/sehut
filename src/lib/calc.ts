@@ -42,7 +42,7 @@ export const AKTIVITAS_LABEL: Record<AktivitasLevel, string> = {
 
 export const GOAL_LABEL: Record<GoalType, string> = {
   BULKING: "Bulking (Naikkan Massa Otot / BB)",
-  MAINTAIN: "Mempertahankan BB (Maintenance)",
+  MAINTAIN: "Maintenance (Mempertahankan BB)",
   REKOMPOSISI: "Maintenance (Naikkan Massa Otot & Turunkan Lemak)",
   CUTTING: "Cutting (Turunkan Lemak / BB)",
 };
@@ -116,6 +116,81 @@ export function hitungTargetNutrisi(params: {
     targetKarboG,
     targetLemakG,
   };
+}
+
+/** Perkiraan MET (intensitas energi) per jenis olahraga pada intensitas sedang. */
+const MET_AKTIVITAS: Record<string, number> = {
+  gym: 5,
+  "latihan beban": 5,
+  lari: 9,
+  "jalan cepat": 4,
+  badminton: 5.5,
+  voli: 4,
+  "sepak bola": 7,
+  futsal: 7,
+  basket: 6.5,
+  renang: 8,
+  bersepeda: 7,
+  tenis: 7,
+  "tenis meja": 4,
+  yoga: 3,
+  pilates: 3,
+  hiit: 8,
+  senam: 5,
+  mendaki: 6,
+  tinju: 9,
+  "muay thai": 10,
+  karate: 8,
+  panahan: 3,
+  golf: 4,
+  skateboard: 6,
+  dansa: 5,
+};
+
+/**
+ * Estimasi kalori terbakar: MET × berat badan (kg) × durasi (jam),
+ * disesuaikan dengan intensitas yang dipilih.
+ */
+export function hitungKaloriTerbakar(params: {
+  nama: string;
+  intensitas: string;
+  durasiMenit: number;
+  bbKg: number;
+}): number {
+  const { nama, intensitas, durasiMenit, bbKg } = params;
+  if (!Number.isFinite(durasiMenit) || durasiMenit <= 0 || bbKg <= 0) return 0;
+  const key = nama.trim().toLowerCase();
+  const metDasar = MET_AKTIVITAS[key] ?? 6;
+  const faktor =
+    intensitas === "RINGAN" ? 0.8 : intensitas === "BERAT" ? 1.2 : 1;
+  return Math.round(metDasar * faktor * bbKg * (durasiMenit / 60));
+}
+
+const AI_TAG = /^\[\[AI:(\d+(?:\.\d+)?)\]\]\s*/;
+
+/** Pisahkan estimasi kalori AI (disimpan sebagai tag di catatan) dari catatan user. */
+export function parseCatatanAktivitas(catatan: string | null): {
+  kaloriAi: number | null;
+  catatan: string | null;
+} {
+  if (!catatan) return { kaloriAi: null, catatan: null };
+  const match = catatan.match(AI_TAG);
+  if (!match) return { kaloriAi: null, catatan };
+  const sisa = catatan.replace(AI_TAG, "").trim();
+  return {
+    kaloriAi: Number(match[1]),
+    catatan: sisa.length ? sisa : null,
+  };
+}
+
+export function encodeCatatanAktivitas(
+  kaloriAi: number | null,
+  catatan: string
+): string {
+  const bersih = catatan.trim();
+  return kaloriAi !== null
+    ? `[[AI:${Math.round(kaloriAi)}]] ${bersih}`.trim()
+    : bersih;
 }
 
 export function konversiKeGram(params: {
