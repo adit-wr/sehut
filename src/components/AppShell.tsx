@@ -1,13 +1,12 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   CalendarDays,
   ChartNoAxesCombined,
   LogOut,
-  Loader2,
   Menu,
   Settings2,
   Shield,
@@ -16,13 +15,8 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
+import { LocalClock } from "./LocalClock";
 import { menuAktif, susunMenu } from "@/lib/nav";
-
-function LinkPending() {
-  const { pending } = useLinkStatus();
-  if (!pending) return null;
-  return <Loader2 className="w-3.5 h-3.5 animate-spin ml-auto" />;
-}
 
 const baseNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
@@ -82,6 +76,8 @@ export function AppShell({
           </button>
         </div>
 
+        <LocalClock />
+
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-400 mb-3">
           Navigasi
         </p>
@@ -110,7 +106,6 @@ export function AppShell({
                 </span>
                 <Icon className="w-4 h-4" />
                 {item.label}
-                <LinkPending />
               </Link>
             );
           })}

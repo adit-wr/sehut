@@ -240,11 +240,13 @@ export function AddFoodDialog({
             )}
             Hitung Kalori & Makro dengan AI
           </button>
-          <p className="text-[11px] text-slate-500">
-            Agar kuota AI hemat: tulis singkat dan relevan, misalnya
-            “nasi 200g, 2 telur, 1 indomie”. Hindari kalimat panjang atau
-            pertanyaan lain.
-          </p>
+          <div className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] leading-relaxed text-emerald-800">
+            <strong className="font-bold uppercase tracking-[0.08em]">
+              Token AI dibatasi.
+            </strong>{" "}
+            Tulis singkat dan relevan, misalnya “nasi 200g, 2 telur, 1 indomie”.
+            Input di luar konteks gizi akan dijeda 10 menit.
+          </div>
 
           {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
 

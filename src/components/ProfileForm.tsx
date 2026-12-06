@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AKTIVITAS_LABEL,
+  formatTanggalIndo,
   AKTIVITAS_TARGET,
   GOAL_DEFAULT_SURPLUS,
   GOAL_LABEL,
@@ -57,7 +58,7 @@ export function ProfileForm({
     (initialProfile?.goal as GoalType) ?? "BULKING"
   );
   const [surplus, setSurplus] = useState(
-    initialProfile ? String(initialProfile.targetSurplusKkal) : ""
+    initialProfile ? String(Math.abs(initialProfile.targetSurplusKkal)) : ""
   );
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -67,8 +68,12 @@ export function ProfileForm({
   // Untuk perhitungan: BB terbaru dari timbangan (jika ada), selain itu BB yang diketik
   const bbHitung =
     bbEfektif && bbEfektif > 0 ? bbEfektif : Number(bbAwalKg);
-  const surplusNum = Number(surplus);
-  const surplusValid = surplus.trim() !== "" && Number.isFinite(surplusNum);
+  const surplusMagnitudo = Math.abs(Number(surplus));
+  const surplusValid =
+    surplus.trim() !== "" && Number.isFinite(Number(surplus));
+  // Tanda otomatis: cutting = minus, lainnya = plus
+  const surplusBertanda =
+    goal === "CUTTING" ? -surplusMagnitudo : surplusMagnitudo;
 
   const kebutuhanNormal =
     Number(tinggiCm) > 0 && bbHitung > 0 && umur !== null
@@ -91,7 +96,7 @@ export function ProfileForm({
         jenisKelamin,
         aktivitasLevel,
         goal,
-        surplusKkal: surplusValid ? surplusNum : 0,
+        surplusKkal: surplusValid ? surplusBertanda : 0,
       })
     : null;
 
@@ -126,7 +131,7 @@ export function ProfileForm({
           jenisKelamin,
           aktivitasLevel,
           goal,
-          targetSurplusKkal: surplusNum,
+          targetSurplusKkal: surplusBertanda,
         }),
       });
       const data = await res.json();
@@ -202,7 +207,7 @@ export function ProfileForm({
                 <p className="text-xs text-slate-500 mt-1">
                   Otomatis dari timbangan terbaru
                   {bbTerbaru
-                    ? ` (${bbTerbaru.bbKg} kg · ${bbTerbaru.tanggal})`
+                    ? ` (${bbTerbaru.bbKg} kg · ${formatTanggalIndo(bbTerbaru.tanggal)})`
                     : " (belum ada timbangan)"}
                   .
                 </p>
@@ -277,12 +282,15 @@ export function ProfileForm({
             02 · Tujuan Program
           </h2>
         </div>
-        <div className="grid sm:grid-cols-3 gap-3">
+        <div className="grid sm:grid-cols-2 gap-3">
           {(Object.keys(GOAL_LABEL) as GoalType[]).map((key) => (
             <button
               key={key}
               type="button"
-              onClick={() => setGoal(key)}
+              onClick={() => {
+                setGoal(key);
+                setSurplus(String(Math.abs(GOAL_DEFAULT_SURPLUS[key])));
+              }}
               className={`h-full text-left p-3.5 rounded-none border-2 text-sm font-medium transition ${
                 goal === key
                   ? "border-emerald-600 bg-emerald-50 text-emerald-700"
@@ -312,24 +320,31 @@ export function ProfileForm({
 
           <div>
             <label className={labelCls}>Surplus / Defisit Kalori (kkal)</label>
-            <input
-              type="number"
-              step="50"
-              min={-1000}
-              max={1000}
-              required
-              value={surplus}
-              onChange={(e) => setSurplus(e.target.value)}
-              placeholder={hint > 0 ? `+${hint}` : String(hint)}
-              className={inputCls}
-            />
+            <div className="flex">
+              <span className="px-3 py-2.5 border border-r-0 border-slate-300 bg-slate-100 text-sm font-bold text-slate-700">
+                {goal === "CUTTING" ? "−" : "+"}
+              </span>
+              <input
+                type="number"
+                step="50"
+                min={0}
+                max={1000}
+                required
+                value={surplus}
+                onChange={(e) => setSurplus(e.target.value.replace("-", ""))}
+                placeholder={String(Math.abs(hint))}
+                className={inputCls}
+              />
+            </div>
             <p className="text-xs text-slate-500 mt-1">
-              Isi manual. Contoh: bulking +300, cutting −300, maintenance 0.
+              Isi angkanya saja. Tanda otomatis:{" "}
+              <strong>{goal === "CUTTING" ? "−" : "+"}</strong> untuk tujuan ini.
             </p>
             {preview && surplusValid && (
               <p className="text-xs text-slate-700 mt-2 font-medium">
                 Target kalori: {kebutuhanNormal?.tdee ?? 0}{" "}
-                {surplusNum >= 0 ? "+" : "−"} {Math.abs(surplusNum)} ={" "}
+                {surplusBertanda >= 0 ? "+" : "−"}{" "}
+                {Math.abs(surplusBertanda)} ={" "}
                 <span className="text-emerald-700">{preview.targetKalori} kkal</span>
               </p>
             )}

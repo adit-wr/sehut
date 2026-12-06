@@ -5,7 +5,7 @@ export type AktivitasLevel =
   | "MODERATE"
   | "ACTIVE"
   | "VERY_ACTIVE";
-export type GoalType = "BULKING" | "CUTTING" | "MAINTAIN";
+export type GoalType = "BULKING" | "MAINTAIN" | "REKOMPOSISI" | "CUTTING";
 export type SatuanAsupan = "GRAM" | "PORSI" | "BUTIR" | "SDM";
 export type JenisMakan = "SARAPAN" | "SIANG" | "MALAM" | "SNACK";
 
@@ -43,6 +43,7 @@ export const AKTIVITAS_LABEL: Record<AktivitasLevel, string> = {
 export const GOAL_LABEL: Record<GoalType, string> = {
   BULKING: "Bulking (Naikkan Massa Otot / BB)",
   MAINTAIN: "Mempertahankan BB (Maintenance)",
+  REKOMPOSISI: "Maintenance (Naikkan Massa Otot & Turunkan Lemak)",
   CUTTING: "Cutting (Turunkan Lemak / BB)",
 };
 
@@ -50,6 +51,7 @@ export const GOAL_LABEL: Record<GoalType, string> = {
 export const GOAL_DEFAULT_SURPLUS: Record<GoalType, number> = {
   BULKING: 300,
   MAINTAIN: 0,
+  REKOMPOSISI: 0,
   CUTTING: -300,
 };
 
@@ -91,7 +93,8 @@ export function hitungTargetNutrisi(params: {
   const targetKalori = Math.max(1200, Math.round(tdee + surplus));
 
   // Protein: 2.0g/kg for bulking/cutting, 1.8g/kg for maintain
-  const proteinPerKg = goal === "MAINTAIN" ? 1.8 : 2.0;
+  const proteinPerKg =
+    goal === "MAINTAIN" ? 1.8 : goal === "REKOMPOSISI" ? 2.2 : 2.0;
   const targetProteinG = Math.round(bbKg * proteinPerKg);
 
   // Fat: 25% of target calories (9 kcal/g)
@@ -267,9 +270,8 @@ export function formatDurasi(menit: number): string {
 export function formatTanggalIndo(dateStr: string): string {  const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString("id-ID", {
-    weekday: "short",
     day: "numeric",
-    month: "short",
+    month: "long",
     year: "numeric",
   });
 }

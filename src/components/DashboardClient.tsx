@@ -187,10 +187,7 @@ export function DashboardClient({ name }: { name: string }) {
 
   const bbChart = data.weighIns.map((w) => ({
     ...w,
-    label: new Date(`${w.tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "short",
-    }),
+    label: formatTanggalIndo(w.tanggal),
   }));
   const bbValues = data.weighIns.map((w) => w.bbKg);
   const bbDomain: [number, number] = bbValues.length
@@ -228,10 +225,7 @@ export function DashboardClient({ name }: { name: string }) {
     const d = byDate.get(tanggal) ?? { ...hariKosong, tanggal };
     return {
       ...d,
-      label: new Date(`${tanggal}T00:00:00`).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-      }),
+      label: formatTanggalIndo(tanggal),
     };
   });
   const calorieChart = visibleChart.map((d) => ({
@@ -520,7 +514,11 @@ export function DashboardClient({ name }: { name: string }) {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={bbChart}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
+                    tickFormatter={(v: string) => v.split(" ").slice(0, 2).join(" ")}
+                  />
                   <YAxis
                     domain={bbDomain}
                     tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
@@ -580,7 +578,11 @@ export function DashboardClient({ name }: { name: string }) {
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
+                    tickFormatter={(v: string) => v.split(" ").slice(0, 2).join(" ")}
+                  />
                   <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
                   <Tooltip
                     formatter={(value, name) => [
@@ -710,7 +712,11 @@ export function DashboardClient({ name }: { name: string }) {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={tidurChart}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-slate-200)" />
-                  <XAxis dataKey="label" tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: "var(--color-slate-500)", fontSize: 11 }}
+                    tickFormatter={(v: string) => v.split(" ").slice(0, 2).join(" ")}
+                  />
                   <YAxis tick={{ fill: "var(--color-slate-500)", fontSize: 11 }} unit=" j" />
                   <Tooltip
                     formatter={(value, name) => [

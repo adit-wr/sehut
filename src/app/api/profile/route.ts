@@ -91,7 +91,7 @@ export async function PUT(req: Request) {
         { status: 400 }
       );
     }
-    if (!["BULKING", "CUTTING", "MAINTAIN"].includes(goal)) {
+    if (!["BULKING", "CUTTING", "MAINTAIN", "REKOMPOSISI"].includes(goal)) {
       return NextResponse.json({ error: "Tujuan tidak valid" }, { status: 400 });
     }
 

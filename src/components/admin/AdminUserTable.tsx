@@ -285,7 +285,7 @@ export async function AdminUserTable({
                       <td className="py-2 pr-3 whitespace-nowrap text-slate-400">
                         {log.createdAt.toLocaleString("id-ID", {
                           timeZone,
-                          dateStyle: "short",
+                          dateStyle: "long",
                           timeStyle: "short",
                         })}
                       </td>

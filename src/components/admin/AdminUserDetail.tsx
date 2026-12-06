@@ -191,7 +191,12 @@ export async function AdminUserDetail({
           <dl className="text-sm space-y-1.5">
             {[
               ["Dibuat", formatTanggalIndo(`${user.createdAt.getFullYear()}-${String(user.createdAt.getMonth() + 1).padStart(2, "0")}-${String(user.createdAt.getDate()).padStart(2, "0")}`)],
-              ["Tanggal lahir", user.profile?.tanggalLahir ?? "—"],
+              [
+                "Tanggal lahir",
+                user.profile?.tanggalLahir
+                  ? formatTanggalIndo(user.profile.tanggalLahir)
+                  : "—",
+              ],
               ["Jenis kelamin", user.profile?.jenisKelamin === "P" ? "Perempuan" : user.profile ? "Laki-laki" : "—"],
               ["Aktivitas", user.profile?.aktivitasLevel ?? "—"],
             ].map(([k, v]) => (

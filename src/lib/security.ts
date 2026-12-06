@@ -131,6 +131,30 @@ export async function consumeRateLimit(
   };
 }
 
+/** Set cooldown untuk sebuah kunci (mis. input AI di luar konteks). */
+export async function setCooldown(key: string, windowMs: number): Promise<void> {
+  const now = Date.now();
+  const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+  const safeKey = `cooldown:${createHash("sha256").update(key).digest("hex").slice(0, 32)}`;
+  await prisma.rateLimit.upsert({
+    where: { key_windowStart: { key: safeKey, windowStart } },
+    update: { count: 1 },
+    create: { key: safeKey, windowStart, count: 1 },
+  });
+}
+
+/** Sisa cooldown dalam detik (0 jika tidak ada). */
+export async function getCooldown(key: string, windowMs: number): Promise<number> {
+  const now = Date.now();
+  const safeKey = `cooldown:${createHash("sha256").update(key).digest("hex").slice(0, 32)}`;
+  const row = await prisma.rateLimit.findFirst({
+    where: { key: safeKey, windowStart: { gt: new Date(now - windowMs) } },
+    orderBy: { windowStart: "desc" },
+  });
+  if (!row) return 0;
+  return Math.max(1, Math.ceil((row.windowStart.getTime() + windowMs - now) / 1000));
+}
+
 export async function rateLimitResponse(
   key: string,
   limit: number,
