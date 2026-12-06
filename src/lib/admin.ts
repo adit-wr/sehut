@@ -2,6 +2,12 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "./auth";
 import { normalizeUsername } from "./security";
 
+/** Apakah username ini akun super admin (dari env ADMIN_USERNAME)? */
+export function isSuperAdminName(username: string): boolean {
+  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
+  return Boolean(adminUsername) && username === adminUsername;
+}
+
 /**
  * Admin bersifat tersembunyi: pengguna non-admin mendapat 404,
  * bukan redirect, agar keberadaan /admin tidak terlihat.
@@ -21,8 +27,7 @@ export async function isAdminUser() {
  */
 export async function isSuperAdmin() {
   const user = await isAdminUser();
-  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
-  if (!user || !adminUsername || user.username !== adminUsername) {
+  if (!user || !isSuperAdminName(user.username)) {
     return null;
   }
   return user;
@@ -30,6 +35,12 @@ export async function isSuperAdmin() {
 
 export async function requireAdmin() {
   const user = await isAdminUser();
+  if (!user) notFound();
+  return user;
+}
+
+export async function requireSuperAdmin() {
+  const user = await isSuperAdmin();
   if (!user) notFound();
   return user;
 }

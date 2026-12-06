@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LogoutOnMount } from "@/components/LogoutOnMount";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,8 +37,9 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      const target =
-        data.user?.role === "ADMIN"
+      const target = data.user?.isSuperAdmin
+        ? "/superadmin"
+        : data.user?.role === "ADMIN"
           ? "/admin"
           : data.user?.hasProfile
             ? "/dashboard"
@@ -87,6 +89,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 relative">
+      <LogoutOnMount />
       <div className="absolute top-4 right-4">
         <ThemeToggle compact />
       </div>

@@ -103,6 +103,7 @@ export async function POST(req: Request) {
         username: admin.username,
         name: admin.name,
         role: admin.role,
+        isSuperAdmin: true,
         hasProfile: Boolean(admin.profile),
       },
     });
@@ -135,6 +136,7 @@ export async function POST(req: Request) {
       username: user.username,
       name: user.name,
       role: user.role,
+      isSuperAdmin: false,
       hasProfile: Boolean(user.profile),
     },
   });

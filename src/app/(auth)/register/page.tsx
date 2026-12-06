@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Copy, Download, Loader2, ShieldAlert } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LogoutOnMount } from "@/components/LogoutOnMount";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -132,6 +133,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 relative">
+      <LogoutOnMount />
       <div className="absolute top-4 right-4">
         <ThemeToggle compact />
       </div>

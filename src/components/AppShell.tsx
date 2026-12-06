@@ -10,6 +10,7 @@ import {
   Loader2,
   Menu,
   Settings2,
+  Shield,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -22,7 +23,7 @@ function LinkPending() {
   return <Loader2 className="w-3.5 h-3.5 animate-spin ml-auto" />;
 }
 
-const navItems = [
+const baseNavItems = [
   { href: "/dashboard", label: "Dashboard", icon: ChartNoAxesCombined },
   { href: "/log", label: "Log Harian", icon: CalendarDays },
   { href: "/profil", label: "Profil & Target", icon: Settings2 },
@@ -33,11 +34,16 @@ export function AppShell({
   children,
   name,
   username,
+  isAdmin,
 }: {
   children: React.ReactNode;
   name: string;
   username: string;
+  isAdmin: boolean;
 }) {
+  const navItems = isAdmin
+    ? [{ href: "/admin", label: "Admin", icon: Shield }, ...baseNavItems]
+    : baseNavItems;
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);

@@ -251,7 +251,7 @@ export function AccountSecurity({ username }: { username: string }) {
           href="/api/account/export"
           className="inline-flex px-4 py-2 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 items-center gap-2"
         >
-          <Download className="w-4 h-4" /> Unduh Semua Data (JSON)
+          <Download className="w-4 h-4" /> Unduh Semua Data (CSV)
         </a>
       </section>
 
