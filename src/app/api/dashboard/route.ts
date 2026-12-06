@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { addDays, diffDays } from "@/lib/calc";
+import { addDays, diffDays, AKTIVITAS_TARGET, type AktivitasLevel } from "@/lib/calc";
 import { getUserTimeZone, getUserToday } from "@/lib/timezone";
 
 type Mode = "7" | "30" | "month";
@@ -107,6 +107,32 @@ export async function GET(req: Request) {
     if (!profile) {
       return NextResponse.json({ error: "Profil belum diisi" }, { status: 400 });
     }
+
+    // Pengingat selalu tentang hari ini / minggu ini, bukan periode yang dilihat
+    const seninMingguIni = seninDariTanggal(today);
+    const [todayLogDb, mingguIni] = await Promise.all([
+      prisma.dailyLog.findUnique({
+        where: { userId_tanggal: { userId: user.id, tanggal: today } },
+        include: { entries: true, sleeps: true, activities: true },
+      }),
+      prisma.dailyLog.findMany({
+        where: {
+          userId: user.id,
+          tanggal: { gte: seninMingguIni, lte: today },
+        },
+        include: { activities: true },
+      }),
+    ]);
+    const olahragaMingguIniMenit = mingguIni.reduce(
+      (acc, l) => acc + l.activities.reduce((b, a) => b + a.durasiMenit, 0),
+      0
+    );
+    const sesiMingguIni =
+      mingguIni.reduce((acc, l) => acc + l.activities.length, 0) +
+      mingguIni.filter(
+        (l) =>
+          l.isGym && !l.activities.some((a) => a.nama.toLowerCase() === "gym")
+      ).length;
 
     const daily = logs.map((log) => {
       const totals = log.entries.reduce(
@@ -288,21 +314,57 @@ export async function GET(req: Request) {
       today.slice(0, 7)
     ).reverse();
 
-    const todayLog = daily.find((d) => d.tanggal === today);
     const pengingat: string[] = [];
-    if (!todayLog || todayLog.jumlahMakanan === 0) {
+    if (!todayLogDb || todayLogDb.entries.length === 0) {
       pengingat.push("Belum ada makanan tercatat hari ini. Yuk isi log harian.");
     }
-    if (todayLog && todayLog.jumlahTidur === 0) {
+    if (!todayLogDb || todayLogDb.sleeps.length === 0) {
       pengingat.push("Belum ada catatan tidur untuk hari ini. Isi jam tidur & bangunmu.");
     }
     if (tidurTerakhir && tidurTerakhir.durasiMenit < 360) {
       pengingat.push("Tidur terakhir kurang dari 6 jam. Usahakan istirahat cukup.");
     }
 
-    const kaloriHariIni = todayLog?.kalori ?? 0;
+    // Pengingat makro yang masih kurang
+    if (todayLogDb && todayLogDb.entries.length > 0) {
+      const totalHariIni = todayLogDb.entries.reduce(
+        (acc, e) => ({
+          kalori: acc.kalori + e.kalori,
+          protein: acc.protein + e.protein,
+          karbo: acc.karbo + e.karbo,
+          lemak: acc.lemak + e.lemak,
+        }),
+        { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
+      );
+      const kurang: [string, number, number][] = [
+        ["Protein", Math.round(totalHariIni.protein), profile.targetProteinG],
+        ["Karbo", Math.round(totalHariIni.karbo), profile.targetKarboG],
+        ["Lemak", Math.round(totalHariIni.lemak), profile.targetLemakG],
+      ];
+      for (const [label, value, target] of kurang) {
+        if (target > 0 && value < target) {
+          pengingat.push(
+            `${label} hari ini ${value} g, kurang ${target - value} g dari target (${target} g).`
+          );
+        }
+      }
+    }
+
+    // Pengingat olahraga sesuai level aktivitas di profil
+    const targetOlahraga =
+      AKTIVITAS_TARGET[profile.aktivitasLevel as AktivitasLevel] ??
+      AKTIVITAS_TARGET.MODERATE;
+    if (olahragaMingguIniMenit < targetOlahraga.menit) {
+      pengingat.push(
+        `Olahraga minggu ini ${olahragaMingguIniMenit} mnt (${sesiMingguIni} sesi), kurang ${targetOlahraga.menit - olahragaMingguIniMenit} mnt dari target level aktivitasmu (${targetOlahraga.menit} mnt/minggu).`
+      );
+    }
+
+    const kaloriHariIni = todayLogDb
+      ? Math.round(todayLogDb.entries.reduce((acc, e) => acc + e.kalori, 0))
+      : 0;
     const target = profile.targetKalori;
-    if (todayLog && kaloriHariIni > 0) {
+    if (todayLogDb && kaloriHariIni > 0) {
       const selisih = kaloriHariIni - target;
       if (profile.goal === "BULKING") {
         if (selisih < 0) {

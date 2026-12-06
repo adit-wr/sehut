@@ -128,6 +128,13 @@ export async function estimateFoodWithGemini(
     } catch (err) {
       // Bukan makanan: jangan coba model lain, langsung tolak
       if (err instanceof BukanMakananError) throw err;
+
+      const pesan = err instanceof Error ? err.message : String(err);
+      if (/429|quota|RESOURCE_EXHAUSTED|rate limit/i.test(pesan)) {
+        throw new Error(
+          "Kuota AI sedang dibatasi. Tunggu sebentar, lalu tulis makanan sesingkat mungkin (contoh: nasi 200g, 2 telur)."
+        );
+      }
       lastError = err;
     }
   }

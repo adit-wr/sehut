@@ -17,6 +17,21 @@ export const AKTIVITAS_MULTIPLIER: Record<AktivitasLevel, number> = {
   VERY_ACTIVE: 1.9,
 };
 
+/**
+ * Target olahraga mingguan berdasarkan level aktivitas yang dipilih user.
+ * Dipakai untuk pengingat bila aktivitas minggu ini masih kurang.
+ */
+export const AKTIVITAS_TARGET: Record<
+  AktivitasLevel,
+  { sesi: number; menit: number }
+> = {
+  SEDENTARY: { sesi: 1, menit: 60 },
+  LIGHT: { sesi: 3, menit: 150 },
+  MODERATE: { sesi: 5, menit: 250 },
+  ACTIVE: { sesi: 6, menit: 350 },
+  VERY_ACTIVE: { sesi: 7, menit: 450 },
+};
+
 export const AKTIVITAS_LABEL: Record<AktivitasLevel, string> = {
   SEDENTARY: "Sangat jarang olahraga (kerja duduk)",
   LIGHT: "Olahraga ringan 1–3x / minggu",

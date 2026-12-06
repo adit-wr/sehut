@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AKTIVITAS_LABEL,
+  AKTIVITAS_TARGET,
   GOAL_DEFAULT_SURPLUS,
   GOAL_LABEL,
   getTodayString,
@@ -234,6 +235,10 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
                 </option>
               ))}
             </select>
+            <p className="text-xs text-slate-500 mt-1">
+              Target olahraga mingguan: ±{AKTIVITAS_TARGET[aktivitasLevel].menit} menit
+              ({AKTIVITAS_TARGET[aktivitasLevel].sesi} sesi).
+            </p>
           </div>
         </div>
       </section>
