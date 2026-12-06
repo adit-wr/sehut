@@ -58,6 +58,7 @@ export function DailyLogClient({
   const [loading, setLoading] = useState(false);
   const [savingLog, setSavingLog] = useState(false);
   const [savingBb, setSavingBb] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [sleepMulai, setSleepMulai] = useState("");
   const [sleepBangun, setSleepBangun] = useState("");
   const [sleepTipe, setSleepTipe] = useState<"MALAM" | "SIANG">("MALAM");
@@ -443,24 +444,36 @@ export function DailyLogClient({
   }
 
   async function handleCopyYesterday() {
+    if (copying) return;
     setError("");
     setNotice("");
-    const res = await fetch("/api/logs/copy", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tanggal }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || "Gagal menyalin log");
-      return;
+    setCopying(true);
+    try {
+      const res = await fetch("/api/logs/copy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tanggal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menyalin log");
+        return;
+      }
+      const refreshed = await fetch(`/api/logs?tanggal=${tanggal}`).then((r) =>
+        r.json()
+      );
+      setLog(refreshed.log);
+      setNotice(
+        data.copied > 0
+          ? `${data.copied} asupan disalin dari kemarin`
+          : "Asupan kemarin sudah ada semua, tidak ada yang disalin ulang"
+      );
+      setTimeout(() => setNotice(""), 2500);
+    } catch {
+      setError("Gagal menyalin log");
+    } finally {
+      setCopying(false);
     }
-    const refreshed = await fetch(`/api/logs?tanggal=${tanggal}`).then((r) =>
-      r.json()
-    );
-    setLog(refreshed.log);
-    setNotice(`${data.copied} asupan disalin dari kemarin`);
-    setTimeout(() => setNotice(""), 2500);
   }
 
   const grouped = useMemo(() => {
@@ -556,6 +569,7 @@ export function DailyLogClient({
         grouped={grouped}
         loading={loading}
         onCopyYesterday={handleCopyYesterday}
+        copying={copying}
         onAdd={() => setShowPicker(true)}
         onEdit={setEditingEntry}
         onDelete={handleDeleteEntry}

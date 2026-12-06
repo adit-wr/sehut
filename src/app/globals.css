@@ -208,3 +208,20 @@ input[type="time"] {
     transform: translateX(200%);
   }
 }
+
+/* Cursor tangan untuk elemen yang bisa diklik */
+button:not(:disabled),
+[role="button"]:not(:disabled),
+summary,
+select,
+label[for],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}

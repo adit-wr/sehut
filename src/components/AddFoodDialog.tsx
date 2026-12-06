@@ -13,8 +13,19 @@ export interface EntryPayload {
   lemak: number;
 }
 
+interface EstimasiItem {
+  nama: string;
+  jumlah: string;
+  gram: number;
+  kalori: number;
+  protein: number;
+  karbo: number;
+  lemak: number;
+}
+
 interface Estimasi {
   nama: string;
+  items?: EstimasiItem[];
   kalori: number;
   protein: number;
   karbo: number;
@@ -251,10 +262,32 @@ export function AddFoodDialog({
           {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
 
           {estimasi && (
-            <div className="p-4 rounded-none border border-emerald-200 bg-emerald-50/70 space-y-3">
+            <div className="p-4 rounded-none border border-emerald-200 bg-emerald-50 space-y-3">
               <p className="text-sm font-semibold text-emerald-800">
                 {estimasi.nama}
               </p>
+              {estimasi.items && estimasi.items.length > 0 && (
+                <div className="divide-y divide-emerald-100 border border-emerald-200 bg-white">
+                  {estimasi.items.map((item, i) => (
+                    <div
+                      key={`${item.nama}-${i}`}
+                      className="px-2.5 py-2 flex items-start justify-between gap-3 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-800 truncate">
+                          {item.nama}
+                        </p>
+                        {item.jumlah && (
+                          <p className="text-slate-500">{item.jumlah}</p>
+                        )}
+                      </div>
+                      <span className="tabular-nums font-semibold text-slate-700 shrink-0">
+                        {Math.round(item.kalori)} kkal
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 <div className="bg-white p-2 border border-emerald-100">
                   <p className="text-[11px] text-slate-500">Kalori</p>

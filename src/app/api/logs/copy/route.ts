@@ -47,8 +47,30 @@ export async function POST(req: Request) {
       create: { userId: user.id, tanggal },
     });
 
+    const existing = await prisma.foodEntry.findMany({
+      where: { dailyLogId: target.id },
+    });
+    const signature = (e: {
+      jenisMakan: string;
+      namaSnapshot: string;
+      jumlah: number;
+      satuan: string;
+      kalori: number;
+      protein: number;
+      karbo: number;
+      lemak: number;
+    }) =>
+      [e.jenisMakan, e.namaSnapshot, e.jumlah, e.satuan, e.kalori, e.protein, e.karbo, e.lemak].join("|");
+    const sudahAda = new Set(existing.map(signature));
+
+    const unik = sumber.entries.filter((e) => !sudahAda.has(signature(e)));
+
+    if (unik.length === 0) {
+      return NextResponse.json({ copied: 0 });
+    }
+
     await prisma.foodEntry.createMany({
-      data: sumber.entries.map((e) => ({
+      data: unik.map((e) => ({
         dailyLogId: target.id,
         jenisMakan: e.jenisMakan,
         namaSnapshot: e.namaSnapshot,
@@ -62,7 +84,7 @@ export async function POST(req: Request) {
       })),
     });
 
-    return NextResponse.json({ copied: sumber.entries.length });
+    return NextResponse.json({ copied: unik.length });
   } catch (err) {
     console.error("Copy log error:", err);
     return NextResponse.json(

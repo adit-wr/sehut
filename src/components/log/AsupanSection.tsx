@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Pencil, Plus, Trash2, Utensils } from "lucide-react";
+import { Copy, Loader2, Pencil, Plus, Trash2, Utensils } from "lucide-react";
 import {
   formatTanggalIndo,
   JENIS_MAKAN_LABEL,
@@ -16,6 +16,7 @@ export function AsupanSection({
   grouped,
   loading,
   onCopyYesterday,
+  copying,
   onAdd,
   onEdit,
   onDelete,
@@ -25,6 +26,7 @@ export function AsupanSection({
   grouped: Record<string, Entry[]>;
   loading: boolean;
   onCopyYesterday: () => void;
+  copying: boolean;
   onAdd: () => void;
   onEdit: (entry: Entry) => void;
   onDelete: (id: string) => void;
@@ -39,9 +41,15 @@ export function AsupanSection({
           <>
             <button
               onClick={onCopyYesterday}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+              disabled={copying}
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium disabled:opacity-60"
             >
-              <Copy className="w-3.5 h-3.5" /> Salin kemarin
+              {copying ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" />
+              )}
+              {copying ? "Menyalin..." : "Salin kemarin"}
             </button>
             <button
               onClick={onAdd}
