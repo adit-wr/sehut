@@ -92,7 +92,7 @@ export default function LoginPage() {
         <div className="flex items-center gap-3 mb-6">
           <Logo size="lg" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Masuk ke Sehut</h1>
+            <h1 className="text-xl font-black uppercase tracking-tight text-slate-900">Masuk ke Sehut</h1>
             <p className="text-sm text-slate-500">
               Pantau kalori, makro & progres olahraga
             </p>

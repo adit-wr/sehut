@@ -82,7 +82,7 @@ export default function RegisterPage() {
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900">Simpan Kode Pemulihan</h1>
+              <h1 className="text-xl font-black uppercase tracking-tight text-slate-900">Simpan Kode Pemulihan</h1>
               <p className="text-sm text-slate-500">Hanya ditampilkan sekali</p>
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
         <div className="flex items-center gap-3 mb-6">
           <Logo size="lg" />
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Daftar Akun Baru</h1>
+            <h1 className="text-xl font-black uppercase tracking-tight text-slate-900">Daftar Akun Baru</h1>
             <p className="text-sm text-slate-500">
               Mulai tracking program bulking, cutting, atau maintain
             </p>

@@ -20,6 +20,7 @@ import {
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 import { AddActivityDialog } from "./AddActivityDialog";
+import { SectionHeader } from "./ui/SectionHeader";
 import type { ActivityEntry, Entry, LogData, SleepEntry } from "./log/types";
 import { AsupanSection } from "./log/AsupanSection";
 import { ActivitySection } from "./log/ActivitySection";
@@ -478,7 +479,7 @@ export function DailyLogClient({
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
+            <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">Log Harian</h1>
             <p className="text-slate-600 text-sm mt-1">
             Catat makanan, minuman, atau suplemen (nama + gram). Kalori dan makro
             dihitung otomatis dengan bantuan AI.
@@ -561,19 +562,11 @@ export function DailyLogClient({
       />
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-              <Moon className="w-5 h-5" />
-            </span>
-            <div>
-              <h2 className="font-semibold text-slate-900">Jadwal Tidur</h2>
-              <p className="text-xs text-slate-500">
-                Dicatat pada tanggal bangun • Total {formatDurasi(totalTidur)}
-              </p>
-            </div>
-          </div>
-        </div>
+        <SectionHeader
+          icon={Moon}
+          title="Jadwal Tidur"
+          subtitle={`Dicatat pada tanggal bangun • Total ${formatDurasi(totalTidur)}`}
+        />
 
         {sleeps.length > 0 && (
           <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">

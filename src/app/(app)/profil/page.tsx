@@ -18,7 +18,7 @@ export default async function ProfilPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Profil & Target</h1>
+        <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">Profil & Target</h1>
         <p className="text-slate-600 mt-1">
           Tujuan saat ini:{" "}
           <span className="font-semibold text-emerald-700">

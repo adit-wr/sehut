@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Loader2, Scale } from "lucide-react";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export function WeighInSection({
   weighIn,
@@ -22,15 +23,11 @@ export function WeighInSection({
 
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-      <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-          <Scale className="w-5 h-5" />
-        </span>
-        <div>
-          <h2 className="font-semibold text-slate-900">Timbang Berat Badan</h2>
-          <p className="text-xs text-slate-500">Catat berat badan pada tanggal ini</p>
-        </div>
-      </div>
+      <SectionHeader
+        icon={Scale}
+        title="Timbang Berat Badan"
+        subtitle="Catat berat badan pada tanggal ini"
+      />
       <div className="flex gap-2 items-end">
         <div className="flex-1">
           <label className="block text-xs font-medium text-slate-600 mb-1">

@@ -1,8 +1,9 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Activity as ActivityIcon, Pencil, Plus, Trash2 } from "lucide-react";
 import { formatDurasi, formatTanggalIndo, parseCatatanAktivitas } from "@/lib/calc";
 import { INTENSITAS_LABEL } from "@/lib/olahraga";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { ActivityEntry } from "./types";
 
 export function ActivitySection({
@@ -20,19 +21,19 @@ export function ActivitySection({
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="font-semibold text-slate-900">
-          Olahraga {formatTanggalIndo(tanggal)}
-        </h2>
-        <div className="flex gap-2">
+      <SectionHeader
+        icon={ActivityIcon}
+        title="Olahraga"
+        subtitle={formatTanggalIndo(tanggal)}
+        actions={
           <button
             onClick={onAdd}
             className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
           >
             <Plus className="w-4 h-4" /> Tambah Olahraga
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {activities.length === 0 ? (
         <div className="py-10 text-center text-slate-500">

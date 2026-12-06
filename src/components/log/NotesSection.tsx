@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Save } from "lucide-react";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export function NotesSection({
   catatan,
@@ -15,15 +16,11 @@ export function NotesSection({
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-      <div className="flex items-center gap-3">
-        <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-          <Save className="w-5 h-5" />
-        </span>
-        <div>
-          <h2 className="font-semibold text-slate-900">Catatan Harian</h2>
-          <p className="text-xs text-slate-500">Opsional</p>
-        </div>
-      </div>
+      <SectionHeader
+        icon={Save}
+        title="Catatan Harian"
+        subtitle="Opsional"
+      />
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1">
           <input

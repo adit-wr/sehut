@@ -1,12 +1,13 @@
 "use client";
 
-import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, Pencil, Plus, Trash2, Utensils } from "lucide-react";
 import {
   formatTanggalIndo,
   JENIS_MAKAN_LABEL,
   type JenisMakan,
 } from "@/lib/calc";
 import { LoadingState } from "@/components/LoadingState";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import type { Entry } from "./types";
 
 export function AsupanSection({
@@ -30,25 +31,27 @@ export function AsupanSection({
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2 className="font-semibold text-slate-900">
-          Asupan {formatTanggalIndo(tanggal)}
-        </h2>
-        <div className="flex gap-2">
-          <button
-            onClick={onCopyYesterday}
-            className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
-          >
-            <Copy className="w-3.5 h-3.5" /> Salin kemarin
-          </button>
-          <button
-            onClick={onAdd}
-            className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
-          >
-            <Plus className="w-4 h-4" /> Tambah Asupan
-          </button>
-        </div>
-      </div>
+      <SectionHeader
+        icon={Utensils}
+        title="Asupan"
+        subtitle={formatTanggalIndo(tanggal)}
+        actions={
+          <>
+            <button
+              onClick={onCopyYesterday}
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
+            >
+              <Copy className="w-3.5 h-3.5" /> Salin kemarin
+            </button>
+            <button
+              onClick={onAdd}
+              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+            >
+              <Plus className="w-4 h-4" /> Tambah Asupan
+            </button>
+          </>
+        }
+      />
 
       {loading ? (
         <LoadingState compact />

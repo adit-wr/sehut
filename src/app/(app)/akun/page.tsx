@@ -9,7 +9,7 @@ export default async function AkunPage() {
   return (
     <div className="max-w-3xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-900">Akun & Keamanan</h1>
+        <h1 className="text-2xl font-black uppercase tracking-tight text-slate-900">Akun & Keamanan</h1>
         <p className="text-slate-600 mt-1">
           Masuk sebagai <span className="font-semibold">@{user.username}</span>.
           Kelola password, data, dan akun Anda di sini.
