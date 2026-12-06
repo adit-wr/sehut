@@ -9,7 +9,7 @@ type Params = { params: Promise<{ userId: string }> };
 export async function PATCH(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {
     key: "admin-role",
-    limit: 20,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

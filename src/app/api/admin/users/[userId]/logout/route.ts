@@ -8,7 +8,7 @@ type Params = { params: Promise<{ userId: string }> };
 export async function POST(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {
     key: "admin-force-logout",
-    limit: 20,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

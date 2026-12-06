@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Sparkles, X } from "lucide-react";
 import { JENIS_MAKAN_LABEL, type JenisMakan } from "@/lib/calc";
+import { bolehKirim } from "@/lib/throttle";
 
 export interface EntryPayload {
   namaSnapshot: string;
@@ -97,6 +98,7 @@ export function AddFoodDialog({
   }
 
   async function handleEstimasi() {
+    if (!bolehKirim("entry-ai")) return;
     if (nama.trim().length < 3) {
       setAiMessage("Tulis asupan minimal 3 karakter");
       return;
@@ -129,6 +131,7 @@ export function AddFoodDialog({
   }
 
   async function handleSubmit() {
+    if (!bolehKirim("entry-add")) return;
     setError("");
     if (!estimasi) {
       setError("Hitung dulu nilai gizinya dengan AI");

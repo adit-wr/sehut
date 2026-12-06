@@ -9,7 +9,7 @@ import { getSession } from "./auth";
 /**
  * Guard untuk semua endpoint yang mengubah data:
  * - tolak Origin lintas situs (CSRF dasar)
- * - batasi jumlah request per IP DAN per user (bila sudah login)
+ * - batasi jumlah request per user (IP hanya dipakai bila belum login)
  */
 export async function guardMutation(
   req: Request,
@@ -31,14 +31,12 @@ export async function guardMutation(
   const session = await getSession();
   const userKey = options.perUser ?? session?.userId;
 
+  // Utamakan per user (IP bisa berpindah); IP hanya untuk request tanpa sesi.
   const checks = [
-    consumeRateLimit(`${options.key}:ip:${ip}`, limit, windowMs),
+    userKey
+      ? consumeRateLimit(`${options.key}:user:${userKey}`, limit, windowMs)
+      : consumeRateLimit(`${options.key}:ip:${ip}`, limit, windowMs),
   ];
-  if (userKey) {
-    checks.push(
-      consumeRateLimit(`${options.key}:user:${userKey}`, limit, windowMs)
-    );
-  }
 
   const results = await Promise.all(checks);
   const blocked = results.find((r) => !r.allowed);

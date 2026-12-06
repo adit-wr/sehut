@@ -10,7 +10,7 @@ const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
     key: "sleep-create",
-    limit: 60,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

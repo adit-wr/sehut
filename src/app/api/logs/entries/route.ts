@@ -9,7 +9,7 @@ import type { JenisMakan } from "@/lib/calc";
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
     key: "entries-create",
-    limit: 120,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

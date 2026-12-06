@@ -39,7 +39,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
     key: "logs-save",
-    limit: 60,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

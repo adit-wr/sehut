@@ -6,7 +6,7 @@ import { guardMutation } from "@/lib/api-guard";
 export async function DELETE(req: Request) {
   const guardError = await guardMutation(req, {
     key: "account-delete",
-    limit: 5,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

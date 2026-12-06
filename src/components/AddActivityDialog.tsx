@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Activity, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { INTENSITAS_LABEL, OLAHRAGA } from "@/lib/olahraga";
+import { bolehKirim } from "@/lib/throttle";
 
 export interface ActivityPayload {
   nama: string;
@@ -46,6 +47,7 @@ export function AddActivityDialog({
   }
 
   async function handleHitung() {
+    if (!bolehKirim("activity-ai")) return;
     setError("");
     setAiMessage("");
     const namaFinal = nama === "Lainnya" ? namaLain.trim() : nama;
@@ -92,6 +94,7 @@ export function AddActivityDialog({
   }
 
   async function handleSubmit() {
+    if (!bolehKirim("activity-add")) return;
     setError("");
     const namaFinal = nama === "Lainnya" ? namaLain.trim() : nama;
     const durasiNum = Number(durasi);

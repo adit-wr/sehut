@@ -8,7 +8,7 @@ import { addDays } from "@/lib/calc";
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
     key: "logs-copy",
-    limit: 20,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

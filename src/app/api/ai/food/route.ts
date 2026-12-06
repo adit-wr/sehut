@@ -13,7 +13,7 @@ export async function POST(req: Request) {
 
   const guardError = await guardMutation(req, {
     key: "ai-food",
-    limit: 15,
+    limit: 10,
     windowMs: 60 * 1000,
     perUser: user.id,
   });

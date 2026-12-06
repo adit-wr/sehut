@@ -13,7 +13,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function PUT(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {
     key: "activity-edit",
-    limit: 60,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;
@@ -94,7 +94,7 @@ export async function PUT(req: Request, { params }: Params) {
 export async function DELETE(req: Request, { params }: Params) {
   const guardError = await guardMutation(req, {
     key: "activity-delete",
-    limit: 60,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

@@ -11,7 +11,7 @@ const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
     key: "activity-create",
-    limit: 60,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

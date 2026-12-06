@@ -19,7 +19,7 @@ export async function GET() {
 export async function PUT(req: Request) {
   const guardError = await guardMutation(req, {
     key: "profile",
-    limit: 30,
+    limit: 10,
     windowMs: 60 * 1000,
   });
   if (guardError) return guardError;

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Moon, Plus, X } from "lucide-react";
 import { getNowLocalString } from "@/lib/calc";
+import { bolehKirim } from "@/lib/throttle";
 
 export interface SleepPayload {
   mulai: string;
@@ -29,6 +30,7 @@ export function AddSleepDialog({
   const clamp = (value: string) => (value > sekarang ? sekarang : value);
 
   async function handleSubmit() {
+    if (!bolehKirim("sleep-add")) return;
     setError("");
     if (!mulai || !bangun) {
       setError("Isi jam tidur dan jam bangun");
