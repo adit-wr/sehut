@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft as BackIcon, BedDouble, Dumbbell, Moon, Scale, Utensils } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
+import { isSuperAdminName } from "@/lib/admin";
 import {
   formatDurasi,
   formatTanggalIndo,
@@ -81,7 +82,7 @@ export async function AdminUserDetail({
                 : "border-slate-300 text-slate-500"
             }`}
           >
-            {user.role}
+            {isSuperAdminName(user.username) ? "SUPERADMIN" : user.role}
           </span>
         </div>
 
