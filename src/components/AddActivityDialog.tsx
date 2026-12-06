@@ -168,6 +168,7 @@ export function AddActivityDialog({
                 </label>
                 <input
                   value={namaLain}
+                  maxLength={60}
                   onChange={(e) => ubah(() => setNamaLain(e.target.value))}
                   placeholder="Contoh: Panjat Tebing"
                   className={inputCls}
@@ -214,6 +215,7 @@ export function AddActivityDialog({
               </label>
               <input
                 value={detail}
+                maxLength={300}
                 onChange={(e) => ubah(() => setDetail(e.target.value))}
                 placeholder={
                   nama === "Gym"
@@ -243,6 +245,14 @@ export function AddActivityDialog({
             )}
             Hitung Kalori dengan AI
           </button>
+
+          <div className="border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] leading-relaxed text-emerald-800">
+            <strong className="font-bold uppercase tracking-[0.08em]">
+              Token AI dibatasi.
+            </strong>{" "}
+            Isi durasi dan detail gerakan seperlunya. Input di luar konteks
+            olahraga akan dijeda 10 menit.
+          </div>
 
           {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
 
