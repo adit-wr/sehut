@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { geminiConfig } from "./env";
 
 export class BukanAsupanError extends Error {}
 export class BukanOlahragaError extends Error {}
@@ -93,13 +94,12 @@ async function mintaJson(
   systemPrompt: string,
   userText: string
 ): Promise<Record<string, unknown>> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const { apiKey, model: preferredModel } = geminiConfig();
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY belum dikonfigurasi di .env");
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const preferredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   // Satu model saja agar hasil konsisten antar pemanggilan
   const modelsToTry = [preferredModel];
 

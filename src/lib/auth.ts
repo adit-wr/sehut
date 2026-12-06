@@ -3,16 +3,13 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
+import { authSecret } from "./env";
 
 const COOKIE_NAME = "sehut_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 hari
 
 function getSecretKey() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error("AUTH_SECRET tidak valid atau belum diatur di .env");
-  }
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(authSecret());
 }
 
 export async function hashPassword(password: string): Promise<string> {

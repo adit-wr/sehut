@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "./auth";
-import { normalizeUsername } from "./security";
+import { adminUsername } from "./env";
 
 /** Apakah username ini akun super admin (dari env ADMIN_USERNAME)? */
 export function isSuperAdminName(username: string): boolean {
-  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
-  return Boolean(adminUsername) && username === adminUsername;
+  const admin = adminUsername();
+  return Boolean(admin) && username === admin;
 }
 
 /**

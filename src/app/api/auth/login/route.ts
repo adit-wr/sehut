@@ -7,6 +7,7 @@ import {
   setSessionCookie,
   verifyPassword,
 } from "@/lib/auth";
+import { adminPassword, adminUsername } from "@/lib/env";
 import {
   consumeRateLimit,
   getClientIp,
@@ -62,11 +63,11 @@ export async function POST(req: Request) {
   }
 
   // Admin tersembunyi: kredensial hanya dari environment variable.
-  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
-  const adminPassword = process.env.ADMIN_PASSWORD ?? "";
+  const superUsername = adminUsername();
+  const superPassword = adminPassword();
 
-  if (adminUsername && username === adminUsername) {
-    if (!adminPassword || !samaPersis(password, adminPassword)) {
+  if (superUsername && username === superUsername) {
+    if (!superPassword || !samaPersis(password, superPassword)) {
       await verifyPassword(password, DUMMY_PASSWORD_HASH);
       return salah();
     }
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
       );
       return salah();
     }
-    const passwordHash = await hashPassword(adminPassword);
+    const passwordHash = await hashPassword(superPassword);
     const admin = await prisma.user.upsert({
       where: { username },
       update: { role: "ADMIN" },

@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { prisma } from "./db";
 import { DEFAULT_TIMEZONE, getTodayString } from "./calc";
+import { adminUsername } from "./env";
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
 const RESERVED_USERNAMES = new Set([
@@ -21,11 +22,11 @@ export function normalizeUsername(value: unknown): string {
 }
 
 export function isValidUsername(value: string): boolean {
-  const adminUsername = normalizeUsername(process.env.ADMIN_USERNAME ?? "");
+  const admin = adminUsername();
   return (
     USERNAME_RE.test(value) &&
     !RESERVED_USERNAMES.has(value) &&
-    (!adminUsername || value !== adminUsername)
+    (!admin || value !== admin)
   );
 }
 
