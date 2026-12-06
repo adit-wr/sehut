@@ -1,0 +1,33 @@
+export const OLAHRAGA = [
+  "Gym",
+  "Lari",
+  "Jalan Cepat",
+  "Badminton",
+  "Voli",
+  "Sepak Bola",
+  "Futsal",
+  "Basket",
+  "Renang",
+  "Bersepeda",
+  "Tenis",
+  "Tenis Meja",
+  "Yoga",
+  "Pilates",
+  "HIIT",
+  "Senam",
+  "Mendaki",
+  "Tinju",
+  "Muay Thai",
+  "Karate",
+  "Panahan",
+  "Golf",
+  "Skateboard",
+  "Dansa",
+  "Lainnya",
+];
+
+export const INTENSITAS_LABEL: Record<string, string> = {
+  RINGAN: "Ringan",
+  SEDANG: "Sedang",
+  BERAT: "Berat",
+};
