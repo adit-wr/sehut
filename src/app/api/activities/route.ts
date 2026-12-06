@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { guardMutation } from "@/lib/api-guard";
+import { guardAddBurst, guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
 import { isTanggalWajarUser } from "@/lib/timezone";
 import { isGymActivityName, syncDailyLogGym } from "@/lib/activity-gym";
@@ -21,6 +21,11 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const burstError = await guardAddBurst(user.id, {
+      kunci: "activities-add",
+      perHari: 40,
+    });
+    if (burstError) return burstError;
 
     const body = await req.json();
     const tanggal = String(body.tanggal ?? "");

@@ -11,6 +11,37 @@ import { getSession } from "./auth";
  * - tolak Origin lintas situs (CSRF dasar)
  * - batasi jumlah request per user (IP hanya dipakai bila belum login)
  */
+/**
+ * Jeda server-side antar penambahan data (tidak bisa diakali dari browser)
+ * + batas harian. Kembalikan response 429 bila terlewati.
+ */
+export async function guardAddBurst(
+  userId: string,
+  opsi: { kunci: string; perHari: number }
+): Promise<NextResponse | null> {
+  const jeda = await consumeRateLimit(`${opsi.kunci}:jeda:${userId}`, 1, 2000);
+  if (!jeda.allowed) {
+    return NextResponse.json(
+      { error: "Terlalu cepat. Tunggu 2 detik sebelum menambah lagi." },
+      { status: 429, headers: { "Retry-After": String(jeda.retryAfter) } }
+    );
+  }
+  const harian = await consumeRateLimit(
+    `${opsi.kunci}:hari:${userId}`,
+    opsi.perHari,
+    24 * 60 * 60 * 1000
+  );
+  if (!harian.allowed) {
+    return NextResponse.json(
+      {
+        error: `Batas harian tercapai (${opsi.perHari}). Coba lagi besok.`,
+      },
+      { status: 429, headers: { "Retry-After": String(harian.retryAfter) } }
+    );
+  }
+  return null;
+}
+
 export async function guardMutation(
   req: Request,
   options: {

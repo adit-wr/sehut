@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isTanggalWajarUser } from "@/lib/timezone";
-import { guardMutation } from "@/lib/api-guard";
+import { guardAddBurst, guardMutation } from "@/lib/api-guard";
 import { hitungDurasiTidur } from "@/lib/calc";
 
 const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
@@ -20,6 +20,11 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+    const burstError = await guardAddBurst(user.id, {
+      kunci: "sleeps-add",
+      perHari: 30,
+    });
+    if (burstError) return burstError;
 
     const body = await req.json();
     const mulai = String(body.mulai ?? "").trim();
