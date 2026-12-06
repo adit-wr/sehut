@@ -5,8 +5,8 @@ import { Logo } from "./Logo";
 const MANFAAT = [
   {
     no: "01",
-    judul: "Input makanan alami",
-    isi: "Tulis makanannya seperti biasa, misalnya “nasi 750 gram, 2 butir telur, 1 Indomie”. AI menghitung total kalori, protein, karbo, dan lemaknya.",
+    judul: "Input asupan alami",
+    isi: "Tulis asupanmu seperti biasa, misalnya “nasi 750 gram, 2 butir telur, 1 Indomie”. AI menghitung total kalori, protein, karbo, dan lemaknya.",
   },
   {
     no: "02",
@@ -29,7 +29,7 @@ const LANGKAH = [
   {
     no: "02",
     judul: "Catat harian",
-    isi: "Tambah makanan dengan estimasi AI, catat olahraga, jadwal tidur, dan berat badan kapan saja.",
+    isi: "Tambah asupan dengan estimasi AI, catat olahraga, jadwal tidur, dan berat badan kapan saja.",
   },
   {
     no: "03",
@@ -52,7 +52,7 @@ const FITUR = [
 
 const FAQ = [
   {
-    q: "Apakah makanan harus ditimbang dalam gram?",
+    q: "Apakah asupan harus ditimbang dalam gram?",
     a: "Tidak selalu. Jumlah bisa ditulis dalam deskripsi, misalnya “2 butir telur” atau “1 bungkus Indomie”.",
   },
   {
@@ -122,7 +122,7 @@ export function LandingPage() {
               <span className="text-emerald-600">terukur</span> setiap hari.
             </h1>
             <p className="mt-5 text-slate-600 max-w-xl leading-relaxed">
-              Tulis makanan yang kamu makan — AI menghitung kalori dan
+              Tulis makanan, minuman, atau suplemenmu — AI menghitung kalori dan
               makronya. Pantau berat badan, tidur, olahraga, dan progres
               mingguan dalam satu dashboard.
             </p>

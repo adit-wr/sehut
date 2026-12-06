@@ -6,7 +6,7 @@ export type AktivitasLevel =
   | "ACTIVE"
   | "VERY_ACTIVE";
 export type GoalType = "BULKING" | "CUTTING" | "MAINTAIN";
-export type SatuanMakanan = "GRAM" | "PORSI" | "BUTIR" | "SDM";
+export type SatuanAsupan = "GRAM" | "PORSI" | "BUTIR" | "SDM";
 export type JenisMakan = "SARAPAN" | "SIANG" | "MALAM" | "SNACK";
 
 export const AKTIVITAS_MULTIPLIER: Record<AktivitasLevel, number> = {
@@ -60,7 +60,7 @@ export const JENIS_MAKAN_LABEL: Record<JenisMakan, string> = {
   SNACK: "Camilan / Snack",
 };
 
-export const SATUAN_LABEL: Record<SatuanMakanan, string> = {
+export const SATUAN_LABEL: Record<SatuanAsupan, string> = {
   GRAM: "gram",
   PORSI: "porsi",
   BUTIR: "butir",
@@ -117,7 +117,7 @@ export function hitungTargetNutrisi(params: {
 
 export function konversiKeGram(params: {
   jumlah: number;
-  satuan: SatuanMakanan;
+  satuan: SatuanAsupan;
   gramPerPorsi?: number | null;
   gramPerButir?: number | null;
   gramPerSdm?: number | null;
@@ -134,7 +134,7 @@ export function konversiKeGram(params: {
       if (!gramPerPorsi || gramPerPorsi <= 0) {
         return {
           gram: null,
-          error: "Makanan ini belum punya konversi gram per porsi",
+          error: "Asupan ini belum punya konversi gram per porsi",
         };
       }
       return { gram: Math.round(jumlah * gramPerPorsi * 10) / 10 };
@@ -142,7 +142,7 @@ export function konversiKeGram(params: {
       if (!gramPerButir || gramPerButir <= 0) {
         return {
           gram: null,
-          error: "Makanan ini belum punya konversi gram per butir",
+          error: "Asupan ini belum punya konversi gram per butir",
         };
       }
       return { gram: Math.round(jumlah * gramPerButir * 10) / 10 };
@@ -150,7 +150,7 @@ export function konversiKeGram(params: {
       if (!gramPerSdm || gramPerSdm <= 0) {
         return {
           gram: null,
-          error: "Makanan ini belum punya konversi gram per sdm",
+          error: "Asupan ini belum punya konversi gram per sdm",
         };
       }
       return { gram: Math.round(jumlah * gramPerSdm * 10) / 10 };

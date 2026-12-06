@@ -9,9 +9,6 @@ export default async function HomePage() {
     if (isSuperAdminName(user.username)) {
       redirect("/superadmin");
     }
-    if (user.role === "ADMIN") {
-      redirect("/admin");
-    }
     if (!user.profile) {
       redirect("/onboarding");
     }

@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
     if (!sumber || sumber.entries.length === 0) {
       return NextResponse.json(
-        { error: `Tidak ada entri makanan pada ${sumberTanggal}` },
+        { error: `Tidak ada entri asupan pada ${sumberTanggal}` },
         { status: 404 }
       );
     }

@@ -462,7 +462,7 @@ export function DailyLogClient({
       body: JSON.stringify({ ...payload, tanggal }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Gagal menambah makanan");
+    if (!res.ok) throw new Error(data.error || "Gagal menambah asupan");
     setLog((prev) =>
       prev
         ? { ...prev, entries: [...prev.entries, data.entry] }
@@ -482,7 +482,7 @@ export function DailyLogClient({
   }
 
   async function handleDeleteEntry(id: string) {
-    if (!(await konfirmasi("Entri makanan ini akan dihapus.", "Hapus makanan?"))) return;
+    if (!(await konfirmasi("Entri asupan ini akan dihapus.", "Hapus asupan?"))) return;
     const res = await fetch(`/api/logs/entries/${id}`, { method: "DELETE" });
     const data = await res.json();
     if (!res.ok) {
@@ -558,7 +558,7 @@ export function DailyLogClient({
       r.json()
     );
     setLog(refreshed.log);
-    setNotice(`${data.copied} makanan disalin dari kemarin`);
+    setNotice(`${data.copied} asupan disalin dari kemarin`);
     setTimeout(() => setNotice(""), 2500);
   }
 
@@ -580,7 +580,7 @@ export function DailyLogClient({
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Log Harian</h1>
             <p className="text-slate-600 text-sm mt-1">
-            Catat makanan yang kamu makan (nama + gram). Kalori dan makro
+            Catat makanan, minuman, atau suplemen (nama + gram). Kalori dan makro
             dihitung otomatis dengan bantuan AI.
           </p>
           </div>
@@ -652,7 +652,7 @@ export function DailyLogClient({
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-semibold text-slate-900">
-            Makanan {formatTanggalIndo(tanggal)}
+            Asupan {formatTanggalIndo(tanggal)}
           </h2>
           <div className="flex gap-2">
             <button
@@ -665,7 +665,7 @@ export function DailyLogClient({
               onClick={() => setShowPicker(true)}
               className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
             >
-              <Plus className="w-4 h-4" /> Tambah Makanan
+              <Plus className="w-4 h-4" /> Tambah Asupan
             </button>
           </div>
         </div>
@@ -674,7 +674,7 @@ export function DailyLogClient({
           <LoadingState compact />
         ) : entries.length === 0 ? (
           <div className="py-10 text-center text-slate-500">
-            Belum ada makanan tercatat untuk tanggal ini.
+            Belum ada asupan tercatat untuk tanggal ini.
           </div>
         ) : (
           <div className="mt-4 space-y-4">

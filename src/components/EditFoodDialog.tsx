@@ -45,7 +45,7 @@ export function EditFoodDialog({
   async function handleSave() {
     setError("");
     if (!nama.trim()) {
-      setError("Nama makanan wajib diisi");
+      setError("Nama asupan wajib diisi");
       return;
     }
     setSaving(true);
@@ -70,7 +70,7 @@ export function EditFoodDialog({
       <button className="absolute inset-0 bg-black/40" onClick={onClose} aria-label="Tutup" />
       <div className="relative w-full sm:max-w-md bg-white rounded-none p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-bold text-slate-900">Ubah Makanan</h2>
+          <h2 className="font-bold text-slate-900">Ubah Asupan</h2>
           <button onClick={onClose} className="p-1.5 hover:bg-slate-100" aria-label="Tutup">
             <X className="w-5 h-5" />
           </button>
@@ -89,7 +89,7 @@ export function EditFoodDialog({
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-600 mb-1">
-              Waktu Makan
+              Waktu
             </label>
             <select
               value={jenis}

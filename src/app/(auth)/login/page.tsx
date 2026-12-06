@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { tujuanSetelahLogin } from "@/lib/nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogoutOnMount } from "@/components/LogoutOnMount";
 
@@ -37,14 +38,7 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      const target = data.user?.isSuperAdmin
-        ? "/superadmin"
-        : data.user?.role === "ADMIN"
-          ? "/admin"
-          : data.user?.hasProfile
-            ? "/dashboard"
-            : "/onboarding";
-      router.replace(target);
+      router.replace(tujuanSetelahLogin(data.user ?? {}));
     } catch {
       setError("Terjadi kesalahan jaringan");
       setLoading(false);

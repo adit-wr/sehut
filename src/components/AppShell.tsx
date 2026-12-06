@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
+import { menuAktif, susunMenu } from "@/lib/nav";
 
 function LinkPending() {
   const { pending } = useLinkStatus();
@@ -41,9 +42,11 @@ export function AppShell({
   username: string;
   isAdmin: boolean;
 }) {
-  const navItems = isAdmin
-    ? [{ href: "/admin", label: "Admin", icon: Shield }, ...baseNavItems]
-    : baseNavItems;
+  // Admin ditaruh paling akhir (05) agar Dashboard tetap jadi halaman pertama
+  const navItems = susunMenu(
+    baseNavItems,
+    isAdmin ? { href: "/admin", label: "Admin", icon: Shield } : null
+  );
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -84,7 +87,7 @@ export function AppShell({
         </p>
         <nav className="space-y-0 flex-1">
           {navItems.map((item, index) => {
-            const active = pathname === item.href;
+            const active = menuAktif(pathname, item.href);
             const Icon = item.icon;
             return (
               <Link

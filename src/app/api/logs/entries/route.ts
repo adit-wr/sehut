@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     const namaSnapshot = cleanText(body.namaSnapshot, 200);
     if (!namaSnapshot) {
       return NextResponse.json(
-        { error: "Nama makanan wajib diisi" },
+        { error: "Nama asupan wajib diisi" },
         { status: 400 }
       );
     }
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Tambah makanan error:", err);
     return NextResponse.json(
-      { error: "Terjadi kesalahan saat menambah makanan" },
+      { error: "Terjadi kesalahan saat menambah asupan" },
       { status: 500 }
     );
   }

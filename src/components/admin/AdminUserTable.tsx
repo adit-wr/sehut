@@ -4,6 +4,7 @@ import { Users, ChevronRight, ShieldCheck } from "lucide-react";
 import { formatTanggalIndo } from "@/lib/calc";
 import { getUserTimeZone } from "@/lib/timezone";
 import { isSuperAdminName } from "@/lib/admin";
+import { hitungTargetNutrisi, type AktivitasLevel, type GoalType } from "@/lib/calc";
 
 const PER_PAGE = 25;
 
@@ -50,14 +51,43 @@ export async function AdminUserTable({
         select: {
           bbAwalKg: true,
           tinggiCm: true,
+          umur: true,
+          jenisKelamin: true,
+          aktivitasLevel: true,
           goal: true,
-          targetKalori: true,
+          targetSurplusKkal: true,
         },
+      },
+      weighIns: {
+        orderBy: { tanggal: "desc" },
+        take: 1,
+        select: { bbKg: true, tanggal: true },
+      },
+      dailyLogs: {
+        orderBy: { tanggal: "desc" },
+        take: 1,
+        select: { tanggal: true },
       },
       _count: { select: { dailyLogs: true, weighIns: true } },
     },
     }),
   ]);
+
+  const bbTerbaruDari = (u: (typeof users)[number]) =>
+    u.weighIns[0]?.bbKg ?? u.profile?.bbAwalKg ?? null;
+  const targetDari = (u: (typeof users)[number]) => {
+    const bb = bbTerbaruDari(u);
+    if (!u.profile || bb === null) return null;
+    return hitungTargetNutrisi({
+      tinggiCm: u.profile.tinggiCm,
+      bbKg: bb,
+      umur: u.profile.umur,
+      jenisKelamin: u.profile.jenisKelamin as "L" | "P",
+      aktivitasLevel: u.profile.aktivitasLevel as AktivitasLevel,
+      goal: u.profile.goal as GoalType,
+      surplusKkal: u.profile.targetSurplusKkal,
+    });
+  };
 
   const totalUser = total;
   const totalAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
@@ -181,17 +211,27 @@ export async function AdminUserTable({
                 {!showAudit && (
                   <>
                     <td className="py-3 px-3 text-right whitespace-nowrap">
-                      {u.profile
-                        ? `${u.profile.bbAwalKg} kg / ${u.profile.tinggiCm} cm`
+                      {bbTerbaruDari(u) !== null
+                        ? `${bbTerbaruDari(u)} kg`
                         : "—"}
+                      {u.weighIns[0] && (
+                        <span className="block text-[10px] text-slate-400">
+                          {formatTanggalIndo(u.weighIns[0].tanggal)}
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-right whitespace-nowrap">
-                      {u.profile ? `${u.profile.targetKalori} kkal` : "—"}
+                      {targetDari(u) ? `${targetDari(u)!.targetKalori} kkal` : "—"}
                     </td>
                     <td className="py-3 px-3 text-right">{u._count.dailyLogs}</td>
                     <td className="py-3 px-3 text-right">{u._count.weighIns}</td>
                   </>
                 )}
+                <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500">
+                  {u.dailyLogs[0]
+                    ? formatTanggalIndo(u.dailyLogs[0].tanggal)
+                    : "Belum ada"}
+                </td>
                 <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500">
                   {formatTanggalIndo(
                     `${u.createdAt.getFullYear()}-${String(u.createdAt.getMonth() + 1).padStart(2, "0")}-${String(u.createdAt.getDate()).padStart(2, "0")}`
@@ -209,7 +249,7 @@ export async function AdminUserTable({
             ))}
             {users.length === 0 && (
               <tr>
-                <td colSpan={showAudit ? 4 : 8} className="py-10 text-center text-slate-500">
+                <td colSpan={showAudit ? 5 : 9} className="py-10 text-center text-slate-500">
                   Belum ada pengguna.
                 </td>
               </tr>

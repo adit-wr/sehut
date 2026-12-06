@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isSuperAdminName } from "@/lib/admin";
 import {
+  hitungTargetNutrisi,
   formatDurasi,
   formatTanggalIndo,
   GOAL_LABEL,
@@ -48,7 +49,26 @@ export async function AdminUserDetail({
     data: { adminId: me?.id ?? "unknown", action: "VIEW_USER", targetId: user.id },
   });
 
-  const totalMakanan = user.dailyLogs.reduce((a, l) => a + l.entries.length, 0);
+  const bbTerbaru = user.weighIns[0]?.bbKg ?? user.profile?.bbAwalKg ?? null;
+  const targetEfektif =
+    user.profile && bbTerbaru !== null
+      ? hitungTargetNutrisi({
+          tinggiCm: user.profile.tinggiCm,
+          bbKg: bbTerbaru,
+          umur: user.profile.umur,
+          jenisKelamin: user.profile.jenisKelamin as "L" | "P",
+          aktivitasLevel: user.profile.aktivitasLevel as
+            | "SEDENTARY"
+            | "LIGHT"
+            | "MODERATE"
+            | "ACTIVE"
+            | "VERY_ACTIVE",
+          goal: user.profile.goal as "BULKING" | "CUTTING" | "MAINTAIN",
+          surplusKkal: user.profile.targetSurplusKkal,
+        })
+      : null;
+
+  const totalAsupan = user.dailyLogs.reduce((a, l) => a + l.entries.length, 0);
   const totalTidur = user.dailyLogs.reduce(
     (a, l) => a + l.sleeps.reduce((b, s) => b + s.durasiMenit, 0),
     0
@@ -97,16 +117,20 @@ export async function AdminUserDetail({
         {user.profile ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
             {[
-              { l: "BB / TB", v: `${user.profile.bbAwalKg} kg / ${user.profile.tinggiCm} cm` },
+              {
+                l: "BB Terbaru",
+                v: bbTerbaru !== null ? `${bbTerbaru} kg` : "—",
+              },
+              { l: "Tinggi", v: `${user.profile.tinggiCm} cm` },
               { l: "Umur", v: `${user.profile.umur} th` },
               {
                 l: "Tujuan",
                 v: GOAL_LABEL[user.profile.goal as GoalType] ?? user.profile.goal,
               },
-              { l: "Target", v: `${user.profile.targetKalori} kkal` },
-              { l: "Protein", v: `${user.profile.targetProteinG} g` },
-              { l: "Karbo", v: `${user.profile.targetKarboG} g` },
-              { l: "Lemak", v: `${user.profile.targetLemakG} g` },
+              { l: "Target", v: targetEfektif ? `${targetEfektif.targetKalori} kkal` : "—" },
+              { l: "Protein", v: targetEfektif ? `${targetEfektif.targetProteinG} g` : "—" },
+              { l: "Karbo", v: targetEfektif ? `${targetEfektif.targetKarboG} g` : "—" },
+              { l: "Lemak", v: targetEfektif ? `${targetEfektif.targetLemakG} g` : "—" },
               { l: "Surplus", v: `${user.profile.targetSurplusKkal} kkal` },
             ].map((x) => (
               <div key={x.l} className="p-2.5 border border-slate-200 bg-slate-50">
@@ -124,7 +148,7 @@ export async function AdminUserDetail({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
           {[
             { l: "Log (30 hr)", v: `${user.dailyLogs.length}`, icon: BedDouble },
-            { l: "Makanan", v: `${totalMakanan}`, icon: Utensils },
+            { l: "Asupan", v: `${totalAsupan}`, icon: Utensils },
             { l: "Tidur", v: formatDurasi(totalTidur), icon: Moon },
             { l: "Olahraga", v: formatDurasi(totalOlahraga), icon: Dumbbell },
           ].map((x) => {

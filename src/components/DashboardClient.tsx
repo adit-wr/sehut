@@ -40,7 +40,7 @@ interface DailyPoint {
   karbo: number;
   lemak: number;
   isGym: boolean;
-  jumlahMakanan: number;
+  jumlahAsupan: number;
   bbKg: number | null;
   tidurMenit: number;
   olahragaMenit: number;
@@ -207,7 +207,7 @@ export function DashboardClient({ name }: { name: string }) {
     karbo: 0,
     lemak: 0,
     isGym: false,
-    jumlahMakanan: 0,
+    jumlahAsupan: 0,
     bbKg: null,
     tidurMenit: 0,
     olahragaMenit: 0,

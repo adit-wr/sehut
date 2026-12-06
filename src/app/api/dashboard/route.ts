@@ -189,7 +189,7 @@ export async function GET(req: Request) {
         karbo: Math.round(totals.karbo),
         lemak: Math.round(totals.lemak),
         isGym: log.isGym,
-        jumlahMakanan: log.entries.length,
+        jumlahAsupan: log.entries.length,
         bbKg: log.weighIn?.bbKg ?? null,
         tidurMenit,
         tidurMalamMenit,
@@ -338,7 +338,7 @@ export async function GET(req: Request) {
 
     const pengingat: string[] = [];
     if (!todayLogDb || todayLogDb.entries.length === 0) {
-      pengingat.push("Belum ada makanan tercatat hari ini. Yuk isi log harian.");
+      pengingat.push("Belum ada asupan tercatat hari ini. Yuk isi log harian.");
     }
     if (!todayLogDb || todayLogDb.sleeps.length === 0) {
       pengingat.push("Belum ada catatan tidur untuk hari ini. Isi jam tidur & bangunmu.");

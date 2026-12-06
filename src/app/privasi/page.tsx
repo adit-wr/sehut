@@ -8,7 +8,7 @@ const SECTIONS: { judul: string; isi: string[] }[] = [
     judul: "Data yang Kami Simpan",
     isi: [
       "Data akun: username, nama lengkap, dan password (disimpan sebagai hash bcrypt, bukan teks asli).",
-      "Data kesehatan yang Anda masukkan sendiri: tinggi/berat badan, tanggal lahir, profil target, log makanan, jadwal tidur, olahraga, dan timbangan berat badan.",
+      "Data kesehatan yang Anda masukkan sendiri: tinggi/berat badan, tanggal lahir, profil target, log asupan, jadwal tidur, olahraga, dan timbangan berat badan.",
       "Data teknis terbatas: catatan pembatasan percobaan login (IP di-hash, bukan disimpan mentah) dan waktu pembuatan data.",
     ],
   },
@@ -16,7 +16,7 @@ const SECTIONS: { judul: string; isi: string[] }[] = [
     judul: "Penggunaan Data",
     isi: [
       "Data hanya dipakai untuk menampilkan dashboard, grafik, dan menghitung target Anda.",
-      "Deskripsi makanan yang Anda ketik dikirim ke layanan Google Gemini untuk menghitung kalori & makro. Jangan masukkan data pribadi sensitif ke kolom makanan.",
+      "Deskripsi asupan yang Anda ketik dikirim ke layanan Google Gemini untuk menghitung kalori & makro. Jangan masukkan data pribadi sensitif ke kolom asupan.",
       "Kami tidak menjual data Anda dan tidak menampilkannya ke pengguna lain.",
     ],
   },
