@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { getEffectiveProfile } from "@/lib/effective-profile";
 import { ProfileForm } from "@/components/ProfileForm";
 import { GOAL_LABEL } from "@/lib/calc";
 
@@ -9,12 +9,11 @@ export default async function ProfilPage() {
   if (!user) {
     redirect("/login");
   }
-  const profile = await prisma.profile.findUnique({
-    where: { userId: user.id },
-  });
-  if (!profile) {
+  const efektif = await getEffectiveProfile(user.id);
+  if (!efektif) {
     redirect("/onboarding");
   }
+  const profile = efektif.profile;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -25,10 +24,15 @@ export default async function ProfilPage() {
           <span className="font-semibold text-emerald-700">
             {GOAL_LABEL[profile.goal as keyof typeof GOAL_LABEL] ?? profile.goal}
           </span>
-          . Ubah data kapan saja bila BB berubah signifikan.
+          . Target kalori & makro otomatis mengikuti BB terbaru.
         </p>
       </div>
-      <ProfileForm mode="edit" initialProfile={profile} />
+      <ProfileForm
+        mode="edit"
+        initialProfile={profile}
+        bbEfektif={efektif.bbSaatIni}
+        bbTerbaru={efektif.latestWeighIn}
+      />
     </div>
   );
 }

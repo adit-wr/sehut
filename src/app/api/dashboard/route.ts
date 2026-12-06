@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { addDays, diffDays, AKTIVITAS_TARGET, type AktivitasLevel } from "@/lib/calc";
+import {
+  addDays,
+  diffDays,
+  AKTIVITAS_TARGET,
+  hitungTargetNutrisi,
+  type AktivitasLevel,
+  type GoalType,
+} from "@/lib/calc";
 import { getUserTimeZone, getUserToday } from "@/lib/timezone";
 
 type Mode = "7" | "30" | "month";
@@ -107,6 +114,21 @@ export async function GET(req: Request) {
     if (!profile) {
       return NextResponse.json({ error: "Profil belum diisi" }, { status: 400 });
     }
+
+    // BB efektif = timbangan terbaru (atau BB awal), lalu target dihitung ulang
+    const bbTerbaruKg = weighIns.length
+      ? weighIns[weighIns.length - 1].bbKg
+      : null;
+    const bbEfektif = bbTerbaruKg ?? profile.bbAwalKg;
+    const targetEfektif = hitungTargetNutrisi({
+      tinggiCm: profile.tinggiCm,
+      bbKg: bbEfektif,
+      umur: profile.umur,
+      jenisKelamin: profile.jenisKelamin as "L" | "P",
+      aktivitasLevel: profile.aktivitasLevel as AktivitasLevel,
+      goal: profile.goal as GoalType,
+      surplusKkal: profile.targetSurplusKkal,
+    });
 
     // Pengingat selalu tentang hari ini / minggu ini, bukan periode yang dilihat
     const seninMingguIni = seninDariTanggal(today);
@@ -337,9 +359,9 @@ export async function GET(req: Request) {
         { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
       );
       const kurang: [string, number, number][] = [
-        ["Protein", Math.round(totalHariIni.protein), profile.targetProteinG],
-        ["Karbo", Math.round(totalHariIni.karbo), profile.targetKarboG],
-        ["Lemak", Math.round(totalHariIni.lemak), profile.targetLemakG],
+        ["Protein", Math.round(totalHariIni.protein), targetEfektif.targetProteinG],
+        ["Karbo", Math.round(totalHariIni.karbo), targetEfektif.targetKarboG],
+        ["Lemak", Math.round(totalHariIni.lemak), targetEfektif.targetLemakG],
       ];
       for (const [label, value, target] of kurang) {
         if (target > 0 && value < target) {
@@ -363,7 +385,7 @@ export async function GET(req: Request) {
     const kaloriHariIni = todayLogDb
       ? Math.round(todayLogDb.entries.reduce((acc, e) => acc + e.kalori, 0))
       : 0;
-    const target = profile.targetKalori;
+    const target = targetEfektif.targetKalori;
     if (todayLogDb && kaloriHariIni > 0) {
       const selisih = kaloriHariIni - target;
       if (profile.goal === "BULKING") {
@@ -428,11 +450,12 @@ export async function GET(req: Request) {
       },
       profile: {
         goal: profile.goal,
-        targetKalori: profile.targetKalori,
-        targetProteinG: profile.targetProteinG,
-        targetKarboG: profile.targetKarboG,
-        targetLemakG: profile.targetLemakG,
+        targetKalori: targetEfektif.targetKalori,
+        targetProteinG: targetEfektif.targetProteinG,
+        targetKarboG: targetEfektif.targetKarboG,
+        targetLemakG: targetEfektif.targetLemakG,
         bbAwalKg: profile.bbAwalKg,
+        bbSaatIni: bbEfektif,
       },
       daily,
       weekly,

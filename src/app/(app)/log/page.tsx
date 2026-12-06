@@ -1,16 +1,15 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { getEffectiveProfile } from "@/lib/effective-profile";
 import { getUserToday } from "@/lib/timezone";
 import { DailyLogClient } from "@/components/DailyLogClient";
 
 export default async function LogPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const profile = await prisma.profile.findUnique({
-    where: { userId: user.id },
-  });
-  if (!profile) redirect("/onboarding");
+  const efektif = await getEffectiveProfile(user.id);
+  if (!efektif) redirect("/onboarding");
 
   const tanggal = await getUserToday();
   const log = await prisma.dailyLog.findUnique({
@@ -27,8 +26,8 @@ export default async function LogPage() {
     <DailyLogClient
       initialTanggal={tanggal}
       initialLog={log}
-      targetKalori={profile.targetKalori}
-      targetProteinG={profile.targetProteinG}
+      targetKalori={efektif.target.targetKalori}
+      targetProteinG={efektif.target.targetProteinG}
     />
   );
 }

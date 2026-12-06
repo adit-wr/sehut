@@ -31,9 +31,16 @@ interface ProfileFormProps {
     targetLemakG: number;
   } | null;
   mode?: "onboarding" | "edit";
+  bbEfektif?: number;
+  bbTerbaru?: { bbKg: number; tanggal: string } | null;
 }
 
-export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileFormProps) {
+export function ProfileForm({
+  initialProfile,
+  mode = "onboarding",
+  bbEfektif,
+  bbTerbaru,
+}: ProfileFormProps) {
   const router = useRouter();
   const [tinggiCm, setTinggiCm] = useState(String(initialProfile?.tinggiCm ?? ""));
   const [bbAwalKg, setBbAwalKg] = useState(String(initialProfile?.bbAwalKg ?? ""));
@@ -57,14 +64,17 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const [loading, setLoading] = useState(false);
 
   const umur = tanggalLahir ? hitungUmur(tanggalLahir) : null;
+  // Untuk perhitungan: BB terbaru dari timbangan (jika ada), selain itu BB yang diketik
+  const bbHitung =
+    bbEfektif && bbEfektif > 0 ? bbEfektif : Number(bbAwalKg);
   const surplusNum = Number(surplus);
   const surplusValid = surplus.trim() !== "" && Number.isFinite(surplusNum);
 
   const kebutuhanNormal =
-    Number(tinggiCm) > 0 && Number(bbAwalKg) > 0 && umur !== null
+    Number(tinggiCm) > 0 && bbHitung > 0 && umur !== null
       ? hitungTargetNutrisi({
           tinggiCm: Number(tinggiCm),
-          bbKg: Number(bbAwalKg),
+          bbKg: bbHitung,
           umur,
           jenisKelamin,
           aktivitasLevel,
@@ -76,7 +86,7 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
   const preview = kebutuhanNormal
     ? hitungTargetNutrisi({
         tinggiCm: Number(tinggiCm),
-        bbKg: Number(bbAwalKg),
+        bbKg: bbHitung,
         umur: umur as number,
         jenisKelamin,
         aktivitasLevel,
@@ -181,17 +191,35 @@ export function ProfileForm({ initialProfile, mode = "onboarding" }: ProfileForm
           </div>
           <div>
             <label className={labelCls}>Berat Badan (kg)</label>
-            <input
-              type="number"
-              min={20}
-              max={300}
-              step="0.1"
-              required
-              value={bbAwalKg}
-              onChange={(e) => setBbAwalKg(e.target.value)}
-              placeholder="65"
-              className={inputCls}
-            />
+            {mode === "edit" ? (
+              <>
+                <input
+                  type="number"
+                  value={bbEfektif ?? bbAwalKg}
+                  readOnly
+                  className={`${inputCls} bg-slate-100 text-slate-600`}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Otomatis dari timbangan terbaru
+                  {bbTerbaru
+                    ? ` (${bbTerbaru.bbKg} kg · ${bbTerbaru.tanggal})`
+                    : " (belum ada timbangan)"}
+                  .
+                </p>
+              </>
+            ) : (
+              <input
+                type="number"
+                min={20}
+                max={300}
+                step="0.1"
+                required
+                value={bbAwalKg}
+                onChange={(e) => setBbAwalKg(e.target.value)}
+                placeholder="65"
+                className={inputCls}
+              />
+            )}
           </div>
           <div className="min-w-0">
             <label className={labelCls}>Tanggal Lahir</label>

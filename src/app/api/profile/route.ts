@@ -107,9 +107,17 @@ export async function PUT(req: Request) {
       );
     }
 
+    // BB untuk perhitungan mengikuti timbangan terbaru (jika ada)
+    const latestWeighIn = await prisma.weighIn.findFirst({
+      where: { userId: user.id },
+      orderBy: { tanggal: "desc" },
+      select: { bbKg: true },
+    });
+    const bbHitung = latestWeighIn?.bbKg ?? bbAwalKg;
+
     const calculated = hitungTargetNutrisi({
       tinggiCm,
-      bbKg: bbAwalKg,
+      bbKg: bbHitung,
       umur,
       jenisKelamin: jenisKelamin as "L" | "P",
       aktivitasLevel: aktivitasLevel as
