@@ -2,17 +2,20 @@
 
 import { Loader2, Save } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { LoadingState } from "@/components/LoadingState";
 
 export function NotesSection({
   catatan,
   saving,
   onChange,
   onSave,
+  loading,
 }: {
   catatan: string;
   saving: boolean;
   onChange: (value: string) => void;
   onSave: () => void;
+  loading: boolean;
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
@@ -21,6 +24,9 @@ export function NotesSection({
         title="Catatan Harian"
         subtitle="Opsional"
       />
+      {loading ? (
+        <LoadingState compact />
+      ) : (
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="flex-1">
           <input
@@ -43,6 +49,7 @@ export function NotesSection({
           Simpan Catatan
         </button>
       </div>
+      )}
     </div>
   );
 }

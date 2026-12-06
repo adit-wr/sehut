@@ -21,6 +21,7 @@ import {
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 import { AddActivityDialog } from "./AddActivityDialog";
 import { SectionHeader } from "./ui/SectionHeader";
+import { LoadingState } from "./LoadingState";
 import type { ActivityEntry, Entry, LogData, SleepEntry } from "./log/types";
 import { AsupanSection } from "./log/AsupanSection";
 import { ActivitySection } from "./log/ActivitySection";
@@ -581,9 +582,9 @@ export function DailyLogClient({
               {Math.round(totals.karbo)}g
             </p>
           </div>
-          <div className="p-3 rounded-none bg-slate-100 border border-slate-200">
+          <div className="p-3 rounded-none bg-red-50 border border-red-200">
             <p className="text-xs text-slate-600">Lemak</p>
-            <p className="text-lg font-bold text-slate-700">
+            <p className="text-lg font-bold text-red-700">
               {Math.round(totals.lemak)}g
             </p>
           </div>
@@ -610,6 +611,10 @@ export function DailyLogClient({
           subtitle={`Dicatat pada tanggal bangun • Total ${formatDurasi(totalTidur)}`}
         />
 
+        {loading ? (
+          <LoadingState compact />
+        ) : (
+          <>
         {sleeps.length > 0 && (
           <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
             {sleeps.map((s) => (
@@ -743,6 +748,8 @@ export function DailyLogClient({
             Tambah Tidur
           </button>
         </div>
+          </>
+        )}
       </div>
 
       <ActivitySection
@@ -752,6 +759,7 @@ export function DailyLogClient({
         onEdit={setEditingActivity}
         onDelete={handleDeleteActivity}
         busyId={busyActivityId}
+        loading={loading}
       />
 
       <WeighInSection
@@ -761,6 +769,7 @@ export function DailyLogClient({
         onInput={setBbInput}
         onSave={handleSaveBb}
         onDelete={handleDeleteBb}
+        loading={loading}
       />
 
       <NotesSection
@@ -768,6 +777,7 @@ export function DailyLogClient({
         saving={savingLog}
         onChange={setCatatan}
         onSave={() => saveLog()}
+        loading={loading}
       />
 
       {editingEntry && (

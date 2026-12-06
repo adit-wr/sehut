@@ -2,6 +2,7 @@
 
 import { Check, Loader2, Scale } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { LoadingState } from "@/components/LoadingState";
 
 export function WeighInSection({
   weighIn,
@@ -10,6 +11,7 @@ export function WeighInSection({
   onInput,
   onSave,
   onDelete,
+  loading,
 }: {
   weighIn: { id: string; bbKg: number } | null;
   bbInput: string;
@@ -17,6 +19,7 @@ export function WeighInSection({
   onInput: (value: string) => void;
   onSave: () => void;
   onDelete: () => void;
+  loading: boolean;
 }) {
   const inputCls =
     "w-full px-3 py-2 rounded-none border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm bg-white";
@@ -28,6 +31,10 @@ export function WeighInSection({
         title="Timbang Berat Badan"
         subtitle="Catat berat badan pada tanggal ini"
       />
+      {loading ? (
+        <LoadingState compact />
+      ) : (
+      <>
       <div className="flex gap-2 items-end">
         <div className="flex-1">
           <label className="block text-xs font-medium text-slate-600 mb-1">
@@ -65,6 +72,8 @@ export function WeighInSection({
             Hapus
           </button>
         </div>
+      )}
+      </>
       )}
     </div>
   );

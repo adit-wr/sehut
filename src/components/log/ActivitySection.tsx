@@ -4,6 +4,7 @@ import { Activity as ActivityIcon, Loader2, Pencil, Plus, Trash2 } from "lucide-
 import { formatDurasi, formatTanggalIndo, parseCatatanAktivitas } from "@/lib/calc";
 import { INTENSITAS_LABEL } from "@/lib/olahraga";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { LoadingState } from "@/components/LoadingState";
 import type { ActivityEntry } from "./types";
 
 export function ActivitySection({
@@ -13,6 +14,7 @@ export function ActivitySection({
   onEdit,
   onDelete,
   busyId,
+  loading,
 }: {
   tanggal: string;
   activities: ActivityEntry[];
@@ -20,6 +22,7 @@ export function ActivitySection({
   onEdit: (activity: ActivityEntry) => void;
   onDelete: (id: string) => void;
   busyId: string | null;
+  loading: boolean;
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
@@ -37,7 +40,9 @@ export function ActivitySection({
         }
       />
 
-      {activities.length === 0 ? (
+      {loading ? (
+        <LoadingState compact />
+      ) : activities.length === 0 ? (
         <div className="py-10 text-center text-slate-500">
           Belum ada olahraga tercatat untuk tanggal ini.
         </div>

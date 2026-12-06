@@ -121,6 +121,7 @@ export function AppShell({
             </p>
             <p className="text-[11px] text-slate-500 truncate">@{username}</p>
           </div>
+          <ThemeToggle />
           <button
             onClick={handleLogout}
             disabled={loggingOut}
@@ -141,15 +142,15 @@ export function AppShell({
       )}
 
       <div className="flex-1 min-w-0 flex flex-col min-h-0">
-        <header className="lg:hidden shrink-0 z-30 flex items-center justify-between px-4 py-3 bg-white border-b-2 border-slate-900 dark:border-slate-200">
+        <header className="lg:hidden shrink-0 z-30 flex items-center justify-between px-3 py-2 bg-white border-b-2 border-slate-900 dark:border-slate-200">
           <button
             onClick={() => setOpen(true)}
-            className="p-2 border border-slate-300"
+            className="p-1.5 border border-slate-300"
             aria-label="Buka menu"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <Logo size="sm" withText textClassName="text-lg font-black uppercase tracking-tighter text-slate-900" />
+          <Logo size="sm" withText textClassName="text-base font-black uppercase tracking-tighter text-slate-900" />
           <ThemeToggle compact />
         </header>
         <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 w-full">
