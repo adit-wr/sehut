@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Loader2, Plus, Sparkles, X } from "lucide-react";
 import { JENIS_MAKAN_LABEL, type JenisMakan } from "@/lib/calc";
 import { bolehKirim } from "@/lib/throttle";
+import { Countdown } from "@/components/Countdown";
 
 export interface EntryPayload {
   namaSnapshot: string;
@@ -51,6 +52,7 @@ export function AddFoodDialog({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [riwayat, setRiwayat] = useState<Estimasi[]>([]);
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
 
   // Saran dari riwayat asupan sendiri (menghemat kuota AI)
   useEffect(() => {
@@ -114,6 +116,10 @@ export function AddFoodDialog({
       });
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 429) {
+          const retry = Number(res.headers.get("Retry-After")) || 60;
+          setCooldownUntil(Date.now() + retry * 1000);
+        }
         setAiMessage(data.error || "Gagal menghitung dengan AI");
       } else {
         setEstimasi(data.estimate);
@@ -263,6 +269,11 @@ export function AddFoodDialog({
           </div>
 
           {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
+          {cooldownUntil && (
+            <p className="text-xs text-red-600 flex items-center gap-1.5 border border-red-200 bg-red-50 px-3 py-2">
+              AI dijeda sementara: <Countdown until={cooldownUntil} />
+            </p>
+          )}
 
           {estimasi && (
             <div className="p-4 rounded-none border border-emerald-200 bg-emerald-50 space-y-3">

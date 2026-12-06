@@ -49,3 +49,29 @@ export function toastSukses(pesan: string) {
     timerProgressBar: true,
   });
 }
+
+/** Konfirmasi hapus akun: user harus mengetik ulang username. */
+export async function konfirmasiHapusUser(username: string): Promise<boolean> {
+  const hasil = await Swal.fire({
+    title: "Hapus pengguna?",
+    html: `Akun <b>@${username}</b> beserta semua datanya akan dihapus permanen.<br/>Ketik <b>${username}</b> untuk konfirmasi.`,
+    icon: "warning",
+    iconColor: MERAH,
+    input: "text",
+    inputPlaceholder: username,
+    showCancelButton: true,
+    confirmButtonText: "Hapus permanen",
+    cancelButtonText: "Batal",
+    confirmButtonColor: MERAH,
+    cancelButtonColor: GELAP,
+    reverseButtons: true,
+    preConfirm: (value) => {
+      if (value !== username) {
+        Swal.showValidationMessage("Username tidak sama");
+        return false;
+      }
+      return true;
+    },
+  });
+  return hasil.isConfirmed;
+}

@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { consumeRateLimit, getCooldown, setCooldown } from "@/lib/security";
 import { estimateFoodWithGemini, BukanAsupanError } from "@/lib/gemini";
-import { cleanText } from "@/lib/security";
+import { periksaInputAi } from "@/lib/ai-input";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   }
 
   // Kuota harian per user (mengendalikan biaya API)
-  const kuota = await consumeRateLimit(`ai:day:${user.id}`, 40, 24 * 60 * 60 * 1000);
+  const kuota = await consumeRateLimit(`ai:day:${user.id}`, 30, 24 * 60 * 60 * 1000);
   if (!kuota.allowed) {
     return NextResponse.json(
       { error: "Kuota hitung AI hari ini habis. Coba lagi besok." },
@@ -44,13 +44,21 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const query = cleanText(body.query, 200) ?? "";
-    if (!query || query.length < 3) {
+    const masalah = periksaInputAi(body.query, { label: "Deskripsi asupan" });
+    if (masalah) {
+      return NextResponse.json({ error: masalah }, { status: 400 });
+    }
+    const query = String(body.query).trim();
+
+    // Maksimal 1 permintaan AI tiap 2 detik
+    const burst = await consumeRateLimit(`ai:burst:${user.id}`, 1, 2000);
+    if (!burst.allowed) {
       return NextResponse.json(
-        { error: "Deskripsi makanan minimal 3 karakter" },
-        { status: 400 }
+        { error: "Tunggu sebentar sebelum menghitung lagi." },
+        { status: 429, headers: { "Retry-After": String(burst.retryAfter) } }
       );
     }
+
     const estimate = await estimateFoodWithGemini(query);
     return NextResponse.json({ estimate });
   } catch (err) {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { cleanText, consumeRateLimit, getCooldown, setCooldown } from "@/lib/security";
+import { periksaInputAi } from "@/lib/ai-input";
 import { estimateActivityWithGemini, BukanOlahragaError } from "@/lib/gemini";
 
 export async function POST(req: Request) {
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   }
 
   // Kuota harian AI dipakai bersama dengan estimasi makanan
-  const kuota = await consumeRateLimit(`ai:day:${user.id}`, 40, 24 * 60 * 60 * 1000);
+  const kuota = await consumeRateLimit(`ai:day:${user.id}`, 30, 24 * 60 * 60 * 1000);
   if (!kuota.allowed) {
     return NextResponse.json(
       { error: "Kuota hitung AI hari ini habis. Coba lagi besok." },
@@ -65,6 +66,21 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Isi gerakan yang dilakukan hari ini (mis. pull day, bench press)" },
         { status: 400 }
+      );
+    }
+    const masalahDetail = detail
+      ? periksaInputAi(detail, { min: 3, label: "Detail olahraga" })
+      : null;
+    if (masalahDetail) {
+      return NextResponse.json({ error: masalahDetail }, { status: 400 });
+    }
+
+    // Maksimal 1 permintaan AI tiap 2 detik
+    const burst = await consumeRateLimit(`ai:burst:${user.id}`, 1, 2000);
+    if (!burst.allowed) {
+      return NextResponse.json(
+        { error: "Tunggu sebentar sebelum menghitung lagi." },
+        { status: 429, headers: { "Retry-After": String(burst.retryAfter) } }
       );
     }
 

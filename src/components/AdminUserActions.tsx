@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LogOut, ShieldOff, ShieldCheck } from "lucide-react";
-import { konfirmasi } from "@/lib/alert";
+import { Loader2, LogOut, ShieldOff, ShieldCheck, Trash2 } from "lucide-react";
+import { konfirmasi, konfirmasiHapusUser } from "@/lib/alert";
 
 export function AdminUserActions({
   userId,
@@ -15,7 +15,7 @@ export function AdminUserActions({
   role: string;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState<"" | "role" | "logout">("");
+  const [loading, setLoading] = useState<"" | "role" | "logout" | "delete">("");
   const [error, setError] = useState("");
   const isAdmin = role === "ADMIN";
 
@@ -40,6 +40,25 @@ export function AdminUserActions({
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal mengubah role");
+    } finally {
+      setLoading("");
+    }
+  }
+
+  async function handleHapus() {
+    setError("");
+    if (!(await konfirmasiHapusUser(username))) return;
+    setLoading("delete");
+    try {
+      const res = await fetch(`/api/admin/users/${userId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus pengguna");
+      router.replace("/superadmin");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menghapus pengguna");
     } finally {
       setLoading("");
     }
@@ -75,6 +94,18 @@ export function AdminUserActions({
           <LogOut className="w-3.5 h-3.5" />
         )}
         Paksa Logout
+      </button>
+      <button
+        onClick={handleHapus}
+        disabled={loading === "delete"}
+        className="inline-flex items-center gap-2 px-3 py-2 border border-red-300 text-[11px] font-bold uppercase tracking-[0.12em] text-red-600 hover:bg-red-600 hover:text-white disabled:opacity-60"
+      >
+        {loading === "delete" ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <Trash2 className="w-3.5 h-3.5" />
+        )}
+        Hapus User
       </button>
       <button
         onClick={handleToggleRole}

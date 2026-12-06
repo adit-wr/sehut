@@ -4,6 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 import { authSecret } from "./env";
+import { sentuhAktif } from "./session-tracking";
 
 const COOKIE_NAME = "sehut_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 hari
@@ -102,5 +103,6 @@ export const getCurrentUser = cache(async () => {
     },
   });
   if (!user || user.sessionVersion !== session.v) return null;
+  sentuhAktif(user.id);
   return user;
 });

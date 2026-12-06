@@ -5,6 +5,7 @@ import { formatTanggalIndo } from "@/lib/calc";
 import { getUserTimeZone } from "@/lib/timezone";
 import { isSuperAdminName } from "@/lib/admin";
 import { hitungTargetNutrisi, type AktivitasLevel, type GoalType } from "@/lib/calc";
+import { pastikanKolomLogin, ONLINE_WINDOW_MS } from "@/lib/session-tracking";
 
 const PER_PAGE = 25;
 
@@ -17,6 +18,7 @@ export async function AdminUserTable({
   basePath: string;
   showAudit: boolean;
 }) {
+  await pastikanKolomLogin();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 50);
   const page = Math.max(1, Number(sp.page) || 1);
@@ -47,6 +49,8 @@ export async function AdminUserTable({
       name: true,
       role: true,
       createdAt: true,
+      lastLoginAt: true,
+      lastSeenAt: true,
       profile: {
         select: {
           bbAwalKg: true,
@@ -88,6 +92,20 @@ export async function AdminUserTable({
       surplusKkal: u.profile.targetSurplusKkal,
     });
   };
+
+  const fmtWaktu = (d: Date | null) =>
+    d
+      ? d.toLocaleString("id-ID", {
+          timeZone,
+          dateStyle: "medium",
+          timeStyle: "short",
+        })
+      : "Belum pernah";
+  // Waktu sekarang hanya untuk menentukan status online (server component).
+  // eslint-disable-next-line react-hooks/purity
+  const sekarang = Date.now();
+  const online = (d: Date | null) =>
+    Boolean(d) && sekarang - (d as Date).getTime() < ONLINE_WINDOW_MS;
 
   const totalUser = total;
   const totalAdmin = await prisma.user.count({ where: { role: "ADMIN" } });
@@ -228,9 +246,18 @@ export async function AdminUserTable({
                   </>
                 )}
                 <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500">
-                  {u.dailyLogs[0]
-                    ? formatTanggalIndo(u.dailyLogs[0].tanggal)
-                    : "Belum ada"}
+                  {fmtWaktu(u.lastLoginAt)}
+                </td>
+                <td className="py-3 px-3 whitespace-nowrap">
+                  {online(u.lastSeenAt) ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+                      <span className="w-2 h-2 bg-emerald-600" /> Online
+                    </span>
+                  ) : (
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-slate-400">
+                      Offline
+                    </span>
+                  )}
                 </td>
                 <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-500">
                   {formatTanggalIndo(
@@ -249,7 +276,7 @@ export async function AdminUserTable({
             ))}
             {users.length === 0 && (
               <tr>
-                <td colSpan={showAudit ? 5 : 9} className="py-10 text-center text-slate-500">
+                <td colSpan={showAudit ? 7 : 10} className="py-10 text-center text-slate-500">
                   Belum ada pengguna.
                 </td>
               </tr>

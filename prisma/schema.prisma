@@ -14,6 +14,8 @@ model User {
   role           String     @default("USER") // "USER" | "ADMIN"
   passwordHash   String
   sessionVersion Int        @default(0)
+  lastLoginAt    DateTime?
+  lastSeenAt     DateTime?
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 

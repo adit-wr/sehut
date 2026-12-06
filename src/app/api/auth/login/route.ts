@@ -8,6 +8,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { adminPassword, adminUsername } from "@/lib/env";
+import { catatLogin } from "@/lib/session-tracking";
 import {
   consumeRateLimit,
   getClientIp,
@@ -93,6 +94,7 @@ export async function POST(req: Request) {
       },
       include: { profile: true },
     });
+    await catatLogin(admin.id);
     await setSessionCookie({
       userId: admin.id,
       username: admin.username,
@@ -125,6 +127,7 @@ export async function POST(req: Request) {
     return salah();
   }
 
+  await catatLogin(user.id);
   await setSessionCookie({
     userId: user.id,
     username: user.username,

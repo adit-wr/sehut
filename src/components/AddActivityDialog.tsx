@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Activity, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { INTENSITAS_LABEL, OLAHRAGA } from "@/lib/olahraga";
 import { bolehKirim } from "@/lib/throttle";
+import { Countdown } from "@/components/Countdown";
 
 export interface ActivityPayload {
   nama: string;
@@ -33,6 +34,7 @@ export function AddActivityDialog({
   } | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessage, setAiMessage] = useState("");
+  const [cooldownUntil, setCooldownUntil] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -77,7 +79,13 @@ export function AddActivityDialog({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menghitung kalori");
+      if (!res.ok) {
+        if (res.status === 429) {
+          const retry = Number(res.headers.get("Retry-After")) || 60;
+          setCooldownUntil(Date.now() + retry * 1000);
+        }
+        throw new Error(data.error || "Gagal menghitung kalori");
+      }
       setEstimasi(data.estimate);
       setAiMessage(
         data.estimate.catatan
@@ -258,6 +266,11 @@ export function AddActivityDialog({
           </div>
 
           {aiMessage && <p className="text-xs text-emerald-700">{aiMessage}</p>}
+          {cooldownUntil && (
+            <p className="text-xs text-red-600 flex items-center gap-1.5 border border-red-200 bg-red-50 px-3 py-2">
+              AI dijeda sementara: <Countdown until={cooldownUntil} />
+            </p>
+          )}
 
           {estimasi && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">

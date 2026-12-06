@@ -26,6 +26,7 @@ import {
   Target,
 } from "lucide-react";
 import { LoadingState } from "./LoadingState";
+import { MacroChart } from "./dashboard/MacroChart";
 import {
   addDays,
   formatTanggalIndo,
@@ -643,6 +644,28 @@ export function DashboardClient({ name }: { name: string }) {
             </div>
           )}
         </div>
+
+        <MacroChart
+          title="Protein"
+          dataKey="protein"
+          color="#dc2626"
+          target={data.profile.targetProteinG}
+          data={visibleChart}
+        />
+        <MacroChart
+          title="Karbo"
+          dataKey="karbo"
+          color="#f87171"
+          target={data.profile.targetKarboG}
+          data={visibleChart}
+        />
+        <MacroChart
+          title="Lemak"
+          dataKey="lemak"
+          color="#94a3b8"
+          target={data.profile.targetLemakG}
+          data={visibleChart}
+        />
       </div>
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
