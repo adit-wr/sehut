@@ -151,7 +151,6 @@ export function AppShell({
             <Menu className="w-5 h-5" />
           </button>
           <Logo size="sm" withText textClassName="text-base font-black uppercase tracking-tighter text-slate-900" />
-          <ThemeToggle compact />
         </header>
         <main className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:p-8 w-full">
           <div className="max-w-6xl mx-auto w-full">

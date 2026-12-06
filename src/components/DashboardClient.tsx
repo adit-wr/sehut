@@ -274,14 +274,14 @@ export function DashboardClient({ name }: { name: string }) {
           </p>
         </div>
         <div className="grid grid-cols-3 gap-2 w-full lg:flex lg:items-center lg:w-auto">
-          <div className="col-span-2 grid grid-cols-2 lg:inline-flex rounded-none border border-slate-300 overflow-hidden bg-white">
+          <div className="col-span-2 grid grid-cols-2 lg:inline-flex lg:w-auto rounded-none border border-slate-300 overflow-hidden bg-white">
             {(["7", "30"] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => pilihMode(r)}
                 disabled={refreshing}
                 aria-pressed={mode === r}
-                className={`w-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`flex-1 lg:flex-none px-3.5 py-2 text-sm font-medium transition-colors ${
                   mode === r
                     ? "bg-emerald-600 text-white"
                     : "text-slate-600 hover:bg-slate-50"

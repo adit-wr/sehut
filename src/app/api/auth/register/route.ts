@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { clearSessionCookie, hashPassword } from "@/lib/auth";
 import { generateRecoveryCodes, hashRecoveryCode } from "@/lib/recovery";
 import {
   consumeRateLimit,
@@ -79,7 +79,8 @@ export async function POST(req: Request) {
       select: { id: true, username: true, name: true },
     });
 
-    await setSessionCookie({ userId: user.id, username: user.username, v: 0 });
+    // Register tidak membuat sesi: user harus login manual.
+    await clearSessionCookie();
 
     // Kode pemulihan hanya ditampilkan SEKALI di sini (disimpan sebagai hash).
     return NextResponse.json({ user, recoveryCodes }, { status: 201 });
