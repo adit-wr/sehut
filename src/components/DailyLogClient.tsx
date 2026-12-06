@@ -4,75 +4,31 @@ import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
   Check,
-  Copy,
   Loader2,
   Moon,
-  Activity as ActivityIcon,
   Pencil,
   Plus,
-  Save,
-  Scale,
   Trash2,
 } from "lucide-react";
 import {
   encodeCatatanAktivitas,
   formatDurasi,
-  parseCatatanAktivitas,
   formatTanggalIndo,
   getNowLocalString,
   getTodayString,
-  JENIS_MAKAN_LABEL,
   type JenisMakan,
 } from "@/lib/calc";
 import { AddFoodDialog, type EntryPayload } from "./AddFoodDialog";
 import { AddActivityDialog } from "./AddActivityDialog";
-import { INTENSITAS_LABEL } from "@/lib/olahraga";
+import type { ActivityEntry, Entry, LogData, SleepEntry } from "./log/types";
+import { AsupanSection } from "./log/AsupanSection";
+import { ActivitySection } from "./log/ActivitySection";
+import { WeighInSection } from "./log/WeighInSection";
+import { NotesSection } from "./log/NotesSection";
 import { konfirmasi } from "@/lib/alert";
-import { LoadingState } from "./LoadingState";
 import { EditFoodDialog } from "./EditFoodDialog";
 import { EditSleepDialog } from "./EditSleepDialog";
 import { EditActivityDialog } from "./EditActivityDialog";
-
-interface Entry {
-  id: string;
-  jenisMakan: string;
-  namaSnapshot: string;
-  jumlah: number;
-  satuan: string;
-  gramDihitung: number;
-  kalori: number;
-  protein: number;
-  karbo: number;
-  lemak: number;
-}
-
-interface SleepEntry {
-  id: string;
-  mulai: string;
-  bangun: string;
-  durasiMenit: number;
-  tipe: string;
-}
-
-interface ActivityEntry {
-  id: string;
-  nama: string;
-  durasiMenit: number;
-  intensitas: string;
-  catatan: string | null;
-}
-
-interface LogData {
-  id: string;
-  tanggal: string;
-  isGym: boolean;
-  catatanWorkout: string | null;
-  catatan: string | null;
-  entries: Entry[];
-  sleeps: SleepEntry[];
-  activities: ActivityEntry[];
-  weighIn: { id: string; bbKg: number } | null;
-}
 
 export function DailyLogClient({
   initialTanggal,
@@ -136,10 +92,6 @@ export function DailyLogClient({
   const entries = useMemo(() => log?.entries ?? [], [log]);
   const sleeps = useMemo(() => log?.sleeps ?? [], [log]);
   const activities = useMemo(() => log?.activities ?? [], [log]);
-  const totalOlahraga = useMemo(
-    () => activities.reduce((acc, a) => acc + a.durasiMenit, 0),
-    [activities]
-  );
   const totalTidur = useMemo(
     () => sleeps.reduce((acc, s) => acc + s.durasiMenit, 0),
     [sleeps]
@@ -597,91 +549,16 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 className="font-semibold text-slate-900">
-            Asupan {formatTanggalIndo(tanggal)}
-          </h2>
-          <div className="flex gap-2">
-            <button
-              onClick={handleCopyYesterday}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-none border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium"
-            >
-              <Copy className="w-3.5 h-3.5" /> Salin kemarin
-            </button>
-            <button
-              onClick={() => setShowPicker(true)}
-              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
-            >
-              <Plus className="w-4 h-4" /> Tambah Asupan
-            </button>
-          </div>
-        </div>
-
-        {loading ? (
-          <LoadingState compact />
-        ) : entries.length === 0 ? (
-          <div className="py-10 text-center text-slate-500">
-            Belum ada asupan tercatat untuk tanggal ini.
-          </div>
-        ) : (
-          <div className="mt-4 space-y-4">
-            {(Object.keys(JENIS_MAKAN_LABEL) as JenisMakan[]).map((key) => {
-              const items = grouped[key];
-              if (!items || items.length === 0) return null;
-              return (
-                <div key={key}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
-                    {JENIS_MAKAN_LABEL[key]}
-                  </h3>
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
-                    {items.map((e) => (
-                      <div
-                        key={e.id}
-                        className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-medium text-slate-800 break-words">
-                            {e.namaSnapshot}
-                          </p>
-                          <p className="text-xs text-slate-500 tabular-nums">
-                            {e.satuan === "GRAM"
-                              ? `${e.gramDihitung} g`
-                              : `${e.jumlah} porsi`}
-                          </p>
-                          <p className="text-sm font-semibold text-slate-800 tabular-nums mt-1">
-                            {Math.round(e.kalori)} kkal
-                          </p>
-                          <p className="text-[11px] text-slate-500 tabular-nums">
-                            Protein {Math.round(e.protein)}g · Karbo{" "}
-                            {Math.round(e.karbo)}g · Lemak {Math.round(e.lemak)}g
-                          </p>
-                        </div>
-                        <div className="flex items-center justify-self-end">
-                          <button
-                            onClick={() => setEditingEntry(e)}
-                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-                            aria-label="Ubah entri"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            onClick={() => handleDeleteEntry(e.id)}
-                            className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
-                            aria-label="Hapus entri"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <AsupanSection
+        tanggal={tanggal}
+        entries={entries}
+        grouped={grouped}
+        loading={loading}
+        onCopyYesterday={handleCopyYesterday}
+        onAdd={() => setShowPicker(true)}
+        onEdit={setEditingEntry}
+        onDelete={handleDeleteEntry}
+      />
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between gap-3">
@@ -828,168 +705,28 @@ export function DailyLogClient({
         </div>
       </div>
 
-      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-            <ActivityIcon className="w-5 h-5" />
-          </span>
-          <div>
-            <h2 className="font-semibold text-slate-900">Olahraga</h2>
-            <p className="text-xs text-slate-500">
-              Total {formatDurasi(totalOlahraga)}
-            </p>
-          </div>
-        </div>
+      <ActivitySection
+        activities={activities}
+        onAdd={() => setShowActivityDialog(true)}
+        onEdit={setEditingActivity}
+        onDelete={handleDeleteActivity}
+      />
 
-        {activities.length > 0 && (
-          <div className="divide-y divide-slate-100 border border-slate-200 rounded-none overflow-hidden">
-            {activities.map((a) => (
-              <div
-                key={a.id}
-                className="px-3.5 py-3 grid grid-cols-[1fr_auto] items-start gap-3 hover:bg-slate-50"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-800 break-words">
-                    {a.nama}
-                  </p>
-                  <p className="text-xs text-slate-500 tabular-nums">
-                    {INTENSITAS_LABEL[a.intensitas] ?? a.intensitas} ·{" "}
-                    {formatDurasi(a.durasiMenit)}
-                  </p>
-                  {(() => {
-                    const { kaloriAi, catatan } = parseCatatanAktivitas(
-                      a.catatan
-                    );
-                    return (
-                      <>
-                        {kaloriAi !== null && (
-                          <p className="text-sm font-semibold text-slate-800 tabular-nums mt-1">
-                            {Math.round(kaloriAi)} kkal
-                          </p>
-                        )}
-                        {catatan && (
-                          <p className="text-[11px] text-slate-500 break-words">
-                            {catatan}
-                          </p>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-                <div className="flex items-center justify-self-end">
-                  <button
-                    onClick={() => setEditingActivity(a)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-emerald-50 hover:text-emerald-600"
-                    aria-label="Ubah olahraga"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteActivity(a.id)}
-                    className="w-8 h-8 flex items-center justify-center text-slate-400 hover:bg-red-50 hover:text-red-600"
-                    aria-label="Hapus olahraga"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+      <WeighInSection
+        weighIn={log?.weighIn ?? null}
+        bbInput={bbInput}
+        savingBb={savingBb}
+        onInput={setBbInput}
+        onSave={handleSaveBb}
+        onDelete={handleDeleteBb}
+      />
 
-        <button
-          onClick={() => setShowActivityDialog(true)}
-          className="w-full px-4 py-2.5 rounded-none border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-sm font-semibold flex items-center justify-center gap-2"
-        >
-          <Plus className="w-4 h-4" /> Tambah Olahraga
-        </button>
-      </div>
-
-      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-            <Scale className="w-5 h-5" />
-          </span>
-          <div>
-            <h2 className="font-semibold text-slate-900">Timbang Berat Badan</h2>
-            <p className="text-xs text-slate-500">
-              Catat berat badan pada tanggal ini
-            </p>
-          </div>
-        </div>
-        <div className="flex gap-2 items-end">
-          <div className="flex-1">
-            <label className="block text-xs font-medium text-slate-600 mb-1">
-              Berat Badan (kg)
-            </label>
-            <input
-              type="number"
-              step="0.1"
-              min={20}
-              max={300}
-              value={bbInput}
-              onChange={(e) => setBbInput(e.target.value)}
-              placeholder="65.5"
-              className={inputCls}
-            />
-          </div>
-          <button
-            onClick={handleSaveBb}
-            disabled={savingBb || !bbInput}
-            className="px-4 py-2 rounded-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2"
-          >
-            {savingBb && <Loader2 className="w-4 h-4 animate-spin" />}
-            Simpan BB
-          </button>
-        </div>
-        {log?.weighIn && (
-          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-            <p className="text-xs text-emerald-700 flex items-center gap-1">
-              <Check className="w-3.5 h-3.5" /> Tersimpan: {log.weighIn.bbKg} kg
-            </p>
-            <button
-              onClick={handleDeleteBb}
-              className="text-xs text-slate-400 hover:text-red-600 underline"
-            >
-              Hapus
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6 space-y-4">
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-none flex items-center justify-center bg-emerald-600 text-white">
-            <Save className="w-5 h-5" />
-          </span>
-          <div>
-            <h2 className="font-semibold text-slate-900">Catatan Harian</h2>
-            <p className="text-xs text-slate-500">Opsional</p>
-          </div>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex-1">
-            <input
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              placeholder="Contoh: tidur kurang, agak lemas"
-              className={inputCls}
-            />
-          </div>
-          <button
-            onClick={() => saveLog()}
-            disabled={savingLog}
-            className="px-4 py-2.5 rounded-none border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2 disabled:opacity-60"
-          >
-            {savingLog ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Save className="w-4 h-4" />
-            )}
-            Simpan Catatan
-          </button>
-        </div>
-      </div>
+      <NotesSection
+        catatan={catatan}
+        saving={savingLog}
+        onChange={setCatatan}
+        onSave={() => saveLog()}
+      />
 
       {editingEntry && (
         <EditFoodDialog
