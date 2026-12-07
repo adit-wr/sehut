@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isTanggalWajarUser } from "@/lib/timezone";
+import { BATAS_TIDUR_PER_TIPE, pesanBatasTidur } from "@/lib/limits";
 import { guardMutation } from "@/lib/api-guard";
 import { hitungDurasiTidur } from "@/lib/calc";
 
@@ -66,6 +67,23 @@ export async function PUT(req: Request, { params }: Params) {
       update: {},
       create: { userId: user.id, tanggal: tanggalBangun },
     });
+
+    // Pindah tanggal/tipe tetap mengikuti batas harian tujuan
+    if (targetLog.id !== existing.dailyLogId || tipe !== existing.tipe) {
+      const jumlahTujuan = await prisma.sleepEntry.count({
+        where: {
+          dailyLogId: targetLog.id,
+          tipe,
+          id: { not: id },
+        },
+      });
+      if (jumlahTujuan >= BATAS_TIDUR_PER_TIPE) {
+        return NextResponse.json(
+          { error: pesanBatasTidur(tipe) },
+          { status: 409 }
+        );
+      }
+    }
 
     const sleep = await prisma.sleepEntry.update({
       where: { id },

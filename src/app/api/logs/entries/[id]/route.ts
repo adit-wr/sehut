@@ -3,6 +3,8 @@ import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
+import { BATAS_MAKAN, pesanBatasMakan } from "@/lib/limits";
+import type { JenisMakan } from "@/lib/calc";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -37,6 +39,22 @@ export async function PUT(req: Request, { params }: Params) {
         { status: 400 }
       );
     }
+    // Pindah waktu makan tetap mengikuti batas harian tujuan
+    if (jenisMakan !== existing.jenisMakan) {
+      const batas = BATAS_MAKAN[jenisMakan as JenisMakan];
+      if (batas !== null) {
+        const jumlah = await prisma.foodEntry.count({
+          where: { dailyLogId: existing.dailyLogId, jenisMakan },
+        });
+        if (jumlah >= batas) {
+          return NextResponse.json(
+            { error: pesanBatasMakan(jenisMakan as JenisMakan) },
+            { status: 409 }
+          );
+        }
+      }
+    }
+
     const angka = (value: unknown, fallback: number, max: number) => {
       const n = Number(value);
       return Number.isFinite(n) && n >= 0 && n <= max ? n : fallback;

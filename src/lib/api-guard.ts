@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   consumeRateLimit,
+  consumeSlidingLimit,
   getClientIp,
   isAllowedOrigin,
 } from "./security";
@@ -63,11 +64,14 @@ export async function guardMutation(
   const userKey = options.perUser ?? session?.userId;
 
   // Utamakan per user (IP bisa berpindah); IP hanya untuk request tanpa sesi.
+  const kunci = userKey ? `user:${userKey}` : `ip:${ip}`;
   const checks = [
-    userKey
-      ? consumeRateLimit(`${options.key}:user:${userKey}`, limit, windowMs)
-      : consumeRateLimit(`${options.key}:ip:${ip}`, limit, windowMs),
+    consumeSlidingLimit(`${options.key}:${kunci}`, limit, windowMs),
   ];
+  if (userKey) {
+    // Jeda minimal 2 detik antar mutasi, ditegakkan di server.
+    checks.push(consumeRateLimit(`${options.key}:jeda:${kunci}`, 1, 2000));
+  }
 
   const results = await Promise.all(checks);
   const blocked = results.find((r) => !r.allowed);

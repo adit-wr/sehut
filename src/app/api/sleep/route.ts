@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { isTanggalWajarUser } from "@/lib/timezone";
 import { guardAddBurst, guardMutation } from "@/lib/api-guard";
 import { hitungDurasiTidur } from "@/lib/calc";
+import { BATAS_TIDUR_PER_TIPE, pesanBatasTidur } from "@/lib/limits";
 
 const DATETIME_LOCAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
@@ -61,6 +62,16 @@ export async function POST(req: Request) {
       update: {},
       create: { userId: user.id, tanggal: tanggalBangun },
     });
+
+    const jumlahTidur = await prisma.sleepEntry.count({
+      where: { dailyLogId: log.id, tipe },
+    });
+    if (jumlahTidur >= BATAS_TIDUR_PER_TIPE) {
+      return NextResponse.json(
+        { error: pesanBatasTidur(tipe) },
+        { status: 409 }
+      );
+    }
 
     const sleep = await prisma.sleepEntry.create({
       data: {

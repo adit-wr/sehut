@@ -92,20 +92,28 @@ export function hitungTargetNutrisi(params: {
 
   const targetKalori = Math.max(1200, Math.round(tdee + surplus));
 
-  // Protein: 2.0g/kg for bulking/cutting, 1.8g/kg for maintain
-  const proteinPerKg =
-    goal === "MAINTAIN" ? 1.8 : goal === "REKOMPOSISI" ? 2.2 : 2.0;
-  const targetProteinG = Math.round(bbKg * proteinPerKg);
+  // Rentang makro; target = titik tengah minimal & maksimal
+  const proteinMinPerKg = goal === "MAINTAIN" ? 1.4 : 1.6;
+  const proteinMaxPerKg = goal === "REKOMPOSISI" ? 2.4 : 2.2;
+  const proteinMinG = Math.round(bbKg * proteinMinPerKg);
+  const proteinMaxG = Math.round(bbKg * proteinMaxPerKg);
+  const targetProteinG = Math.round((proteinMinG + proteinMaxG) / 2);
 
-  // Fat: 25% of target calories (9 kcal/g)
-  const targetLemakG = Math.round((targetKalori * 0.25) / 9);
+  // Lemak 20–30% kalori (9 kkal/g)
+  const lemakMinG = Math.round((targetKalori * 0.2) / 9);
+  const lemakMaxG = Math.round((targetKalori * 0.3) / 9);
+  const targetLemakG = Math.round((lemakMinG + lemakMaxG) / 2);
 
-  // Carbs: remaining calories (4 kcal/g)
-  const kaloriDariProteinDanLemak = targetProteinG * 4 + targetLemakG * 9;
-  const targetKarboG = Math.max(
-    50,
-    Math.round((targetKalori - kaloriDariProteinDanLemak) / 4)
+  // Karbo menyesuaikan sisa kalori (4 kkal/g)
+  const karboMinG = Math.max(
+    0,
+    Math.round((targetKalori - proteinMaxG * 4 - lemakMaxG * 9) / 4)
   );
+  const karboMaxG = Math.max(
+    0,
+    Math.round((targetKalori - proteinMinG * 4 - lemakMinG * 9) / 4)
+  );
+  const targetKarboG = Math.max(50, Math.round((karboMinG + karboMaxG) / 2));
 
   return {
     bmr: Math.round(bmr),
@@ -115,6 +123,12 @@ export function hitungTargetNutrisi(params: {
     targetProteinG,
     targetKarboG,
     targetLemakG,
+    proteinMinG,
+    proteinMaxG,
+    karboMinG,
+    karboMaxG,
+    lemakMinG,
+    lemakMaxG,
   };
 }
 

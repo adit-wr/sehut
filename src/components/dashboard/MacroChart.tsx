@@ -23,12 +23,16 @@ export function MacroChart({
   dataKey,
   color,
   target,
+  targetMin,
+  targetMax,
   data,
 }: {
   title: string;
   dataKey: "protein" | "karbo" | "lemak";
   color: string;
   target: number;
+  targetMin?: number;
+  targetMax?: number;
   data: { label: string; protein: number; karbo: number; lemak: number }[];
 }) {
   const chart = data.map((d) => ({
@@ -49,6 +53,9 @@ export function MacroChart({
         </h2>
         <span className="text-xs text-slate-500 tabular-nums">
           Target {target} g
+          {targetMin !== undefined && targetMax !== undefined
+            ? ` (${targetMin}–${targetMax})`
+            : ""}
         </span>
       </div>
       {!adaData ? (

@@ -103,6 +103,12 @@ interface DashboardData {
     targetKarboG: number;
     targetLemakG: number;
     bbAwalKg: number;
+    proteinMinG?: number;
+    proteinMaxG?: number;
+    karboMinG?: number;
+    karboMaxG?: number;
+    lemakMinG?: number;
+    lemakMaxG?: number;
   };
   daily: DailyPoint[];
   weekly: WeekPoint[];
@@ -650,6 +656,8 @@ export function DashboardClient({ name }: { name: string }) {
           dataKey="protein"
           color="#dc2626"
           target={data.profile.targetProteinG}
+          targetMin={data.profile.proteinMinG}
+          targetMax={data.profile.proteinMaxG}
           data={visibleChart}
         />
         <MacroChart
@@ -657,6 +665,8 @@ export function DashboardClient({ name }: { name: string }) {
           dataKey="karbo"
           color="#f87171"
           target={data.profile.targetKarboG}
+          targetMin={data.profile.karboMinG}
+          targetMax={data.profile.karboMaxG}
           data={visibleChart}
         />
         <MacroChart
@@ -664,6 +674,8 @@ export function DashboardClient({ name }: { name: string }) {
           dataKey="lemak"
           color="#94a3b8"
           target={data.profile.targetLemakG}
+          targetMin={data.profile.lemakMinG}
+          targetMax={data.profile.lemakMaxG}
           data={visibleChart}
         />
       </div>

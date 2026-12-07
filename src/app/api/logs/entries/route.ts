@@ -5,6 +5,7 @@ import { guardAddBurst, guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
 import { isTanggalWajarUser } from "@/lib/timezone";
 import type { JenisMakan } from "@/lib/calc";
+import { BATAS_MAKAN, pesanBatasMakan } from "@/lib/limits";
 
 export async function POST(req: Request) {
   const guardError = await guardMutation(req, {
@@ -53,6 +54,19 @@ export async function POST(req: Request) {
         { error: "Jenis makan tidak valid" },
         { status: 400 }
       );
+    }
+
+    const batas = BATAS_MAKAN[jenisMakan];
+    if (batas !== null) {
+      const jumlahMakan = await prisma.foodEntry.count({
+        where: { dailyLogId: log.id, jenisMakan },
+      });
+      if (jumlahMakan >= batas) {
+        return NextResponse.json(
+          { error: pesanBatasMakan(jenisMakan) },
+          { status: 409 }
+        );
+      }
     }
 
     const kalori = Number(body.kalori);

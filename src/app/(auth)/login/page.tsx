@@ -8,7 +8,6 @@ import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { tujuanSetelahLogin } from "@/lib/nav";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogoutOnMount } from "@/components/LogoutOnMount";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -39,7 +38,9 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.replace(tujuanSetelahLogin(data.user ?? {}));
+      router.replace(
+        data.destination ?? tujuanSetelahLogin(data.user ?? {})
+      );
     } catch {
       setError("Terjadi kesalahan jaringan");
       setLoading(false);
@@ -84,7 +85,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 relative">
-      <LogoutOnMount />
       <div className="absolute top-4 right-4">
         <ThemeToggle compact />
       </div>

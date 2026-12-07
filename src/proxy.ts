@@ -1,7 +1,20 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
-export function proxy() {
+export function proxy(request: NextRequest) {
   const response = NextResponse.next();
+
+  // Membuka halaman login/register menghapus sesi lama (hanya kunjungan nyata,
+  // bukan prefetch) agar tidak ada balapan dengan proses login.
+  const { pathname } = request.nextUrl;
+  const prefetch = request.headers.get("next-router-prefetch") === "1";
+  if (
+    (pathname === "/login" || pathname === "/register" || pathname === "/privasi") &&
+    !prefetch &&
+    request.cookies.has("sehut_session")
+  ) {
+    response.cookies.set("sehut_session", "", { path: "/", maxAge: 0 });
+  }
 
   // Security headers untuk melindungi dari XSS, clickjacking, MIME sniffing, dll
   response.headers.set(

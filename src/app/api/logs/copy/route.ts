@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { isTanggalWajarUser } from "@/lib/timezone";
+import { consumeRateLimit } from "@/lib/security";
+import { BATAS_MAKAN } from "@/lib/limits";
+import type { JenisMakan } from "@/lib/calc";
 import { guardMutation } from "@/lib/api-guard";
 import { addDays } from "@/lib/calc";
 
@@ -25,6 +28,19 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    // Hanya sekali per hari
+    const sekali = await consumeRateLimit(
+      `copy:${user.id}:${tanggal}`,
+      1,
+      24 * 60 * 60 * 1000
+    );
+    if (!sekali.allowed) {
+      return NextResponse.json(
+        { error: "Salin kemarin hanya bisa sekali per hari." },
+        { status: 409 }
+      );
+    }
+
     const sumberTanggal = addDays(tanggal, -1);
 
     const sumber = await prisma.dailyLog.findUnique({
@@ -63,7 +79,20 @@ export async function POST(req: Request) {
       [e.jenisMakan, e.namaSnapshot, e.jumlah, e.satuan, e.kalori, e.protein, e.karbo, e.lemak].join("|");
     const sudahAda = new Set(existing.map(signature));
 
-    const unik = sumber.entries.filter((e) => !sudahAda.has(signature(e)));
+    // Batas harian per waktu makan juga berlaku saat menyalin
+    const jumlahPerJenis = new Map<string, number>();
+    for (const e of existing) {
+      jumlahPerJenis.set(e.jenisMakan, (jumlahPerJenis.get(e.jenisMakan) ?? 0) + 1);
+    }
+    const unik = sumber.entries.filter((e) => {
+      if (sudahAda.has(signature(e))) return false;
+      const batas = BATAS_MAKAN[e.jenisMakan as JenisMakan];
+      if (batas === null) return true;
+      const sekarang = jumlahPerJenis.get(e.jenisMakan) ?? 0;
+      if (sekarang >= batas) return false;
+      jumlahPerJenis.set(e.jenisMakan, sekarang + 1);
+      return true;
+    });
 
     if (unik.length === 0) {
       return NextResponse.json({ copied: 0 });

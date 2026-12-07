@@ -5,6 +5,7 @@ import { guardMutation } from "@/lib/api-guard";
 import { cleanText } from "@/lib/security";
 import { isTanggalWajarUser } from "@/lib/timezone";
 import { isGymActivityName, syncDailyLogGym } from "@/lib/activity-gym";
+import { BATAS_OLAHRAGA, pesanBatasOlahraga } from "@/lib/limits";
 
 const INTENSITAS = ["RINGAN", "SEDANG", "BERAT"];
 
@@ -63,6 +64,18 @@ export async function PUT(req: Request, { params }: Params) {
       update: {},
       create: { userId: user.id, tanggal },
     });
+
+    if (targetLog.id !== existing.dailyLogId) {
+      const jumlahTujuan = await prisma.activity.count({
+        where: { dailyLogId: targetLog.id },
+      });
+      if (jumlahTujuan >= BATAS_OLAHRAGA) {
+        return NextResponse.json(
+          { error: pesanBatasOlahraga() },
+          { status: 409 }
+        );
+      }
+    }
 
     const activity = await prisma.activity.update({
       where: { id },

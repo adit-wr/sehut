@@ -70,19 +70,21 @@ ACUAN NUTRISI (per 100 g, gunakan ini bila cocok):
 - Minyak goreng (1 sdm ≈ 14 g): 884 kkal, L 100
 - Ayam goreng paha (per 100 g): 229 kkal, P 24, K 0, L 14
 
-FORMAT WAJIB (rincian dulu, lalu total):
+FORMAT WAJIB (rincian dulu, lalu total berupa rentang minimal-maksimal):
 {
   "nama": "ringkasan singkat",
   "items": [
     { "nama": "beras", "jumlah": "250 ml kering ≈ 200 g", "gram": 200, "kalori": 720, "protein": 14, "karbo": 158, "lemak": 1.4 }
   ],
-  "kalori": 1420,
-  "protein": 40,
-  "karbo": 200,
-  "lemak": 35,
+  "kaloriMin": 1300, "kaloriMax": 1540,
+  "proteinMin": 35, "proteinMax": 45,
+  "karboMin": 180, "karboMax": 220,
+  "lemakMin": 30, "lemakMax": 40,
   "catatan": "asumsi singkat"
 }
-Total kalori/protein/karbo/lemak HARUS sama dengan jumlah seluruh item.`;
+- Nilai Min/Max adalah perkiraan terendah dan tertinggi untuk TOTAL seluruh asupan.
+- Min harus <= Max.
+- Total perkiraan diambil dari titik tengah Min dan Max.`;
 
 const MODEL_JSON_CONFIG = {
   temperature: 0,
@@ -164,6 +166,14 @@ async function estimasiMakananSegar(
     items?: unknown;
     error?: string;
     pesan?: string;
+    kaloriMin?: number;
+    kaloriMax?: number;
+    proteinMin?: number;
+    proteinMax?: number;
+    karboMin?: number;
+    karboMax?: number;
+    lemakMin?: number;
+    lemakMax?: number;
   };
 
   if (parsed.error === "BUKAN_MAKANAN") {
@@ -197,22 +207,46 @@ async function estimasiMakananSegar(
     { kalori: 0, protein: 0, karbo: 0, lemak: 0 }
   );
 
+  // Ambil titik tengah dari rentang Min–Max yang diberikan AI
+  const tengah = (min: unknown, max: unknown, cadangan: number, batas: number) => {
+    const a = Number(min);
+    const b = Number(max);
+    if (Number.isFinite(a) && Number.isFinite(b) && b >= a && b > 0) {
+      return Math.min(batas, Math.round(((a + b) / 2) * 10) / 10);
+    }
+    return cadangan;
+  };
+
   const hasil: GeminiFoodEstimate = {
     nama:
       typeof parsed.nama === "string"
         ? parsed.nama.trim().slice(0, 80)
         : "Asupan",
     items,
-    kalori: items.length ? Math.round(jumlahItem.kalori) : angka(parsed.kalori, 10000),
-    protein: items.length
-      ? Math.round(jumlahItem.protein * 10) / 10
-      : angka(parsed.protein, 1000),
-    karbo: items.length
-      ? Math.round(jumlahItem.karbo * 10) / 10
-      : angka(parsed.karbo, 2000),
-    lemak: items.length
-      ? Math.round(jumlahItem.lemak * 10) / 10
-      : angka(parsed.lemak, 1000),
+    kalori: tengah(
+      parsed.kaloriMin,
+      parsed.kaloriMax,
+      items.length ? Math.round(jumlahItem.kalori) : angka(parsed.kalori, 10000),
+      10000
+    ),
+    protein: tengah(
+      parsed.proteinMin,
+      parsed.proteinMax,
+      items.length ? Math.round(jumlahItem.protein * 10) / 10 : angka(parsed.protein, 1000),
+      1000
+    ),
+    karbo: tengah(
+      parsed.karboMin,
+      parsed.karboMax,
+      items.length ? Math.round(jumlahItem.karbo * 10) / 10 : angka(parsed.karbo, 2000),
+      2000
+    ),
+    lemak: tengah(
+      parsed.lemakMin,
+      parsed.lemakMax,
+      items.length ? Math.round(jumlahItem.lemak * 10) / 10 : angka(parsed.lemak, 1000),
+      1000
+    ),
     catatan:
       typeof parsed.catatan === "string" ? parsed.catatan.slice(0, 200) : undefined,
   };

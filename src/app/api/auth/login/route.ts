@@ -9,6 +9,7 @@ import {
 } from "@/lib/auth";
 import { adminPassword, adminUsername } from "@/lib/env";
 import { catatLogin } from "@/lib/session-tracking";
+import { tujuanSetelahLogin } from "@/lib/nav";
 import {
   consumeRateLimit,
   getClientIp,
@@ -101,6 +102,10 @@ export async function POST(req: Request) {
       v: admin.sessionVersion,
     });
     return NextResponse.json({
+      destination: tujuanSetelahLogin({
+        isSuperAdmin: true,
+        hasProfile: Boolean(admin.profile),
+      }),
       user: {
         id: admin.id,
         username: admin.username,
@@ -135,6 +140,7 @@ export async function POST(req: Request) {
   });
 
   return NextResponse.json({
+    destination: tujuanSetelahLogin({ hasProfile: Boolean(user.profile) }),
     user: {
       id: user.id,
       username: user.username,

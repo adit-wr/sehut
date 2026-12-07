@@ -132,6 +132,44 @@ export async function consumeRateLimit(
   };
 }
 
+/**
+ * Rate limit sliding-window: memperhitungkan sisa jendela sebelumnya
+ * agar tidak bisa dilipatgandakan tepat di batas menit.
+ */
+export async function consumeSlidingLimit(
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  const now = Date.now();
+  const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+  const prevStart = new Date(windowStart.getTime() - windowMs);
+  const safeKey = createHash("sha256").update(key).digest("hex").slice(0, 32);
+
+  const [current, previous] = await Promise.all([
+    prisma.rateLimit.upsert({
+      where: { key_windowStart: { key: safeKey, windowStart } },
+      update: { count: { increment: 1 } },
+      create: { key: safeKey, windowStart, count: 1 },
+    }),
+    prisma.rateLimit.findUnique({
+      where: { key_windowStart: { key: safeKey, windowStart: prevStart } },
+    }),
+  ]);
+
+  const elapsed = now - windowStart.getTime();
+  const bobotSebelumnya = 1 - elapsed / windowMs;
+  const perkiraan = (previous?.count ?? 0) * bobotSebelumnya + current.count;
+
+  return {
+    allowed: perkiraan <= limit,
+    retryAfter: Math.max(
+      1,
+      Math.ceil((windowStart.getTime() + windowMs - now) / 1000)
+    ),
+  };
+}
+
 /** Set cooldown untuk sebuah kunci (mis. input AI di luar konteks). */
 export async function setCooldown(key: string, windowMs: number): Promise<void> {
   const now = Date.now();

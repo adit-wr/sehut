@@ -388,10 +388,22 @@ export function ProfileForm({
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { label: "Kalori (kkal)", value: targetTampil.targetKalori },
-            { label: "Protein (g)", value: targetTampil.targetProteinG },
-            { label: "Karbo (g)", value: targetTampil.targetKarboG },
-            { label: "Lemak (g)", value: targetTampil.targetLemakG },
+            { label: "Kalori (kkal)", value: targetTampil.targetKalori, range: null },
+            {
+              label: "Protein (g)",
+              value: targetTampil.targetProteinG,
+              range: preview ? `${preview.proteinMinG}–${preview.proteinMaxG}` : null,
+            },
+            {
+              label: "Karbo (g)",
+              value: targetTampil.targetKarboG,
+              range: preview ? `${preview.karboMinG}–${preview.karboMaxG}` : null,
+            },
+            {
+              label: "Lemak (g)",
+              value: targetTampil.targetLemakG,
+              range: preview ? `${preview.lemakMinG}–${preview.lemakMaxG}` : null,
+            },
           ].map((item) => (
             <div
               key={item.label}
@@ -403,6 +415,11 @@ export function ProfileForm({
               <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
                 {item.value || "—"}
               </p>
+              {item.range && (
+                <p className="text-[10px] text-slate-500 tabular-nums">
+                  {item.range}
+                </p>
+              )}
             </div>
           ))}
         </div>
