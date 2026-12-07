@@ -63,7 +63,7 @@ test("target nutrisi: surplus mempengaruhi kalori", () => {
     bbKg: 65,
     umur: 25,
     jenisKelamin: "L" as const,
-    aktivitasLevel: "MODERATE" as const,
+    aktivitasLevel: "LATIHAN_4X" as const,
     goal: "BULKING" as const,
   };
   const maintain = hitungTargetNutrisi({ ...base, surplusKkal: 0 });

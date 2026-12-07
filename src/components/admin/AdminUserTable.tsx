@@ -4,7 +4,11 @@ import { Users, ChevronRight, ShieldCheck } from "lucide-react";
 import { formatTanggalIndo } from "@/lib/calc";
 import { getUserTimeZone } from "@/lib/timezone";
 import { isSuperAdminName } from "@/lib/admin";
-import { hitungTargetNutrisi, type AktivitasLevel, type GoalType } from "@/lib/calc";
+import {
+  hitungTargetNutrisi,
+  normalizeAktivitasLevel,
+  type GoalType,
+} from "@/lib/calc";
 import { pastikanKolomLogin, ONLINE_WINDOW_MS } from "@/lib/session-tracking";
 
 const PER_PAGE = 25;
@@ -87,7 +91,7 @@ export async function AdminUserTable({
       bbKg: bb,
       umur: u.profile.umur,
       jenisKelamin: u.profile.jenisKelamin as "L" | "P",
-      aktivitasLevel: u.profile.aktivitasLevel as AktivitasLevel,
+      aktivitasLevel: normalizeAktivitasLevel(u.profile.aktivitasLevel),
       goal: u.profile.goal as GoalType,
       surplusKkal: u.profile.targetSurplusKkal,
     });

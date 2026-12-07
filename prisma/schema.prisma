@@ -35,7 +35,7 @@ model Profile {
   umur              Int
   tanggalLahir      String?
   jenisKelamin      String   // "L" | "P"
-  aktivitasLevel    String   // "SEDENTARY" | "LIGHT" | "MODERATE" | "ACTIVE" | "VERY_ACTIVE"
+  aktivitasLevel    String   // lihat src/lib/calc.ts (AktivitasLevel)
   goal              String   @default("BULKING") // "BULKING" | "CUTTING" | "MAINTAIN"
   targetSurplusKkal Int      @default(300) // +300 bulking, 0 maintain, -400 cutting
   targetKalori      Int

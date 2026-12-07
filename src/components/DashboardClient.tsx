@@ -589,16 +589,14 @@ export function DashboardClient({ name }: { name: string }) {
         </div>
 
         <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-emerald-600" />
-                Grafik Kalori Harian
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Target harian: {data.profile.targetKalori} kkal
-              </p>
-            </div>
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2">
+              <Flame className="w-4 h-4 text-emerald-600" />
+              Grafik Kalori Harian
+            </h2>
+            <span className="text-xs text-slate-500 tabular-nums">
+              Target {data.profile.targetKalori} kkal
+            </span>
           </div>
           {visibleChart.every((d) => d.kalori === 0) ? (
             <p className="py-16 text-center text-sm text-slate-500">

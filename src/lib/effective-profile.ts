@@ -1,7 +1,7 @@
 import { prisma } from "./db";
 import {
   hitungTargetNutrisi,
-  type AktivitasLevel,
+  normalizeAktivitasLevel,
   type GoalType,
 } from "./calc";
 
@@ -27,7 +27,7 @@ export async function getEffectiveProfile(userId: string) {
     bbKg: bbSaatIni,
     umur: profile.umur,
     jenisKelamin: profile.jenisKelamin as "L" | "P",
-    aktivitasLevel: profile.aktivitasLevel as AktivitasLevel,
+    aktivitasLevel: normalizeAktivitasLevel(profile.aktivitasLevel),
     goal: profile.goal as GoalType,
     surplusKkal: profile.targetSurplusKkal,
   });

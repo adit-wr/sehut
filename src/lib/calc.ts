@@ -1,20 +1,46 @@
 export type JenisKelamin = "L" | "P";
 export type AktivitasLevel =
-  | "SEDENTARY"
-  | "LIGHT"
-  | "MODERATE"
-  | "ACTIVE"
-  | "VERY_ACTIVE";
+  | "JARANG_DUDUK"
+  | "JARANG_FISIK"
+  | "LATIHAN_1X"
+  | "LATIHAN_2X"
+  | "LATIHAN_3X"
+  | "LATIHAN_4X"
+  | "LATIHAN_5X"
+  | "LATIHAN_6X"
+  | "LATIHAN_7X"
+  | "INTENS_FISIK";
+
+/** Level lama -> level baru (konversi ke nilai MAKSIMAL rentang lama). */
+export const AKTIVITAS_LEGACY_MAP: Record<string, AktivitasLevel> = {
+  SEDENTARY: "JARANG_DUDUK",
+  LIGHT: "LATIHAN_3X", // 1-3x -> maksimal 3x
+  MODERATE: "LATIHAN_5X", // 3-5x -> maksimal 5x
+  ACTIVE: "LATIHAN_7X", // 6-7x -> maksimal 7x
+  VERY_ACTIVE: "INTENS_FISIK",
+};
+
+export function normalizeAktivitasLevel(value: unknown): AktivitasLevel {
+  const key = String(value ?? "");
+  if (key in AKTIVITAS_LEGACY_MAP) return AKTIVITAS_LEGACY_MAP[key];
+  if (key in AKTIVITAS_MULTIPLIER) return key as AktivitasLevel;
+  return "LATIHAN_4X";
+}
 export type GoalType = "BULKING" | "MAINTAIN" | "REKOMPOSISI" | "CUTTING";
 export type SatuanAsupan = "GRAM" | "PORSI" | "BUTIR" | "SDM";
 export type JenisMakan = "SARAPAN" | "SIANG" | "MALAM" | "SNACK";
 
 export const AKTIVITAS_MULTIPLIER: Record<AktivitasLevel, number> = {
-  SEDENTARY: 1.2,
-  LIGHT: 1.375,
-  MODERATE: 1.55,
-  ACTIVE: 1.725,
-  VERY_ACTIVE: 1.9,
+  JARANG_DUDUK: 1.2,
+  JARANG_FISIK: 1.55,
+  LATIHAN_1X: 1.3,
+  LATIHAN_2X: 1.375,
+  LATIHAN_3X: 1.45,
+  LATIHAN_4X: 1.55,
+  LATIHAN_5X: 1.65,
+  LATIHAN_6X: 1.725,
+  LATIHAN_7X: 1.8,
+  INTENS_FISIK: 1.9,
 };
 
 /**
@@ -25,19 +51,29 @@ export const AKTIVITAS_TARGET: Record<
   AktivitasLevel,
   { sesi: number; menit: number }
 > = {
-  SEDENTARY: { sesi: 1, menit: 60 },
-  LIGHT: { sesi: 3, menit: 150 },
-  MODERATE: { sesi: 5, menit: 250 },
-  ACTIVE: { sesi: 6, menit: 350 },
-  VERY_ACTIVE: { sesi: 7, menit: 450 },
+  JARANG_DUDUK: { sesi: 0, menit: 0 },
+  JARANG_FISIK: { sesi: 0, menit: 0 },
+  LATIHAN_1X: { sesi: 1, menit: 60 },
+  LATIHAN_2X: { sesi: 2, menit: 120 },
+  LATIHAN_3X: { sesi: 3, menit: 180 },
+  LATIHAN_4X: { sesi: 4, menit: 240 },
+  LATIHAN_5X: { sesi: 5, menit: 300 },
+  LATIHAN_6X: { sesi: 6, menit: 360 },
+  LATIHAN_7X: { sesi: 7, menit: 420 },
+  INTENS_FISIK: { sesi: 7, menit: 450 },
 };
 
 export const AKTIVITAS_LABEL: Record<AktivitasLevel, string> = {
-  SEDENTARY: "Sangat jarang olahraga (kerja duduk)",
-  LIGHT: "Olahraga ringan 1–3x / minggu",
-  MODERATE: "Olahraga sedang 3–5x / minggu",
-  ACTIVE: "Olahraga berat 6–7x / minggu",
-  VERY_ACTIVE: "Latihan sangat intens / pekerjaan fisik",
+  JARANG_DUDUK: "Sangat jarang olahraga (kerja duduk)",
+  JARANG_FISIK: "Sangat jarang olahraga (kerja fisik)",
+  LATIHAN_1X: "Olahraga 1x seminggu",
+  LATIHAN_2X: "Olahraga 2x seminggu",
+  LATIHAN_3X: "Olahraga 3x seminggu",
+  LATIHAN_4X: "Olahraga 4x seminggu",
+  LATIHAN_5X: "Olahraga 5x seminggu",
+  LATIHAN_6X: "Olahraga 6x seminggu",
+  LATIHAN_7X: "Olahraga 7x seminggu",
+  INTENS_FISIK: "Olahraga intens dan kerja fisik",
 };
 
 export const GOAL_LABEL: Record<GoalType, string> = {
@@ -82,7 +118,8 @@ export function hitungTargetNutrisi(params: {
   // Mifflin-St Jeor
   const s = jenisKelamin === "L" ? 5 : -161;
   const bmr = 10 * bbKg + 6.25 * tinggiCm - 5 * umur + s;
-  const multiplier = AKTIVITAS_MULTIPLIER[aktivitasLevel] ?? 1.55;
+  const multiplier =
+    AKTIVITAS_MULTIPLIER[normalizeAktivitasLevel(aktivitasLevel)] ?? 1.55;
   const tdee = Math.round(bmr * multiplier);
 
   const surplus =

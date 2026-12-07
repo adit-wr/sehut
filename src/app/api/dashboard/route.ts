@@ -5,10 +5,10 @@ import {
   addDays,
   diffDays,
   AKTIVITAS_TARGET,
+  normalizeAktivitasLevel,
   hitungKaloriTerbakar,
   hitungTargetNutrisi,
   parseCatatanAktivitas,
-  type AktivitasLevel,
   type GoalType,
 } from "@/lib/calc";
 import { getUserTimeZone, getUserToday } from "@/lib/timezone";
@@ -85,7 +85,7 @@ export async function GET(req: Request) {
       bbKg: bbEfektif,
       umur: profile.umur,
       jenisKelamin: profile.jenisKelamin as "L" | "P",
-      aktivitasLevel: profile.aktivitasLevel as AktivitasLevel,
+      aktivitasLevel: normalizeAktivitasLevel(profile.aktivitasLevel),
       goal: profile.goal as GoalType,
       surplusKkal: profile.targetSurplusKkal,
     });
@@ -360,8 +360,8 @@ export async function GET(req: Request) {
 
     // Pengingat olahraga sesuai level aktivitas di profil
     const targetOlahraga =
-      AKTIVITAS_TARGET[profile.aktivitasLevel as AktivitasLevel] ??
-      AKTIVITAS_TARGET.MODERATE;
+      AKTIVITAS_TARGET[normalizeAktivitasLevel(profile.aktivitasLevel)] ??
+      AKTIVITAS_TARGET.LATIHAN_4X;
     if (olahragaMingguIniMenit < targetOlahraga.menit) {
       pengingat.push(
         `Olahraga minggu ini ${olahragaMingguIniMenit} mnt (${sesiMingguIni} sesi), kurang ${targetOlahraga.menit - olahragaMingguIniMenit} mnt dari target level aktivitasmu (${targetOlahraga.menit} mnt/minggu).`

@@ -11,6 +11,7 @@ import {
   getTodayString,
   hitungTargetNutrisi,
   hitungUmur,
+  normalizeAktivitasLevel,
   type AktivitasLevel,
   type GoalType,
 } from "@/lib/calc";
@@ -58,7 +59,7 @@ export function ProfileForm({
     (initialProfile?.jenisKelamin as "L" | "P") ?? "L"
   );
   const [aktivitasLevel, setAktivitasLevel] = useState<AktivitasLevel>(
-    (initialProfile?.aktivitasLevel as AktivitasLevel) ?? "MODERATE"
+    normalizeAktivitasLevel(initialProfile?.aktivitasLevel)
   );
   const [goal, setGoal] = useState<GoalType>(
     (initialProfile?.goal as GoalType) ?? "BULKING"

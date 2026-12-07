@@ -2,7 +2,12 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { guardMutation } from "@/lib/api-guard";
-import { hitungTargetNutrisi, hitungUmur } from "@/lib/calc";
+import {
+  hitungTargetNutrisi,
+  hitungUmur,
+  normalizeAktivitasLevel,
+  AKTIVITAS_MULTIPLIER,
+} from "@/lib/calc";
 import { getUserToday } from "@/lib/timezone";
 
 export async function GET() {
@@ -55,7 +60,9 @@ export async function PUT(req: Request) {
     const umurDariLahir = tanggalLahir ? hitungUmur(tanggalLahir) : null;
     const umur = umurDariLahir ?? umurInput;
     const jenisKelamin = String(body.jenisKelamin || "L");
-    const aktivitasLevel = String(body.aktivitasLevel || "MODERATE");
+    const aktivitasLevel = normalizeAktivitasLevel(
+      body.aktivitasLevel || "LATIHAN_4X"
+    );
     const goal = String(body.goal || "BULKING");
     const surplusInput = Number(body.targetSurplusKkal);
 
@@ -96,11 +103,7 @@ export async function PUT(req: Request) {
         { status: 400 }
       );
     }
-    if (
-      !["SEDENTARY", "LIGHT", "MODERATE", "ACTIVE", "VERY_ACTIVE"].includes(
-        aktivitasLevel
-      )
-    ) {
+    if (!(aktivitasLevel in AKTIVITAS_MULTIPLIER)) {
       return NextResponse.json(
         { error: "Level aktivitas tidak valid" },
         { status: 400 }
@@ -137,12 +140,7 @@ export async function PUT(req: Request) {
       bbKg: bbHitung,
       umur,
       jenisKelamin: jenisKelamin as "L" | "P",
-      aktivitasLevel: aktivitasLevel as
-        | "SEDENTARY"
-        | "LIGHT"
-        | "MODERATE"
-        | "ACTIVE"
-        | "VERY_ACTIVE",
+      aktivitasLevel,
       goal: goal as "BULKING" | "CUTTING" | "MAINTAIN",
       surplusKkal: targetSurplusKkal,
     });

@@ -6,6 +6,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { isSuperAdminName } from "@/lib/admin";
 import {
   hitungTargetNutrisi,
+  normalizeAktivitasLevel,
+  AKTIVITAS_LABEL,
   formatDurasi,
   parseCatatanAktivitas,
   formatTanggalIndo,
@@ -58,12 +60,7 @@ export async function AdminUserDetail({
           bbKg: bbTerbaru,
           umur: user.profile.umur,
           jenisKelamin: user.profile.jenisKelamin as "L" | "P",
-          aktivitasLevel: user.profile.aktivitasLevel as
-            | "SEDENTARY"
-            | "LIGHT"
-            | "MODERATE"
-            | "ACTIVE"
-            | "VERY_ACTIVE",
+          aktivitasLevel: normalizeAktivitasLevel(user.profile.aktivitasLevel),
           goal: user.profile.goal as "BULKING" | "CUTTING" | "MAINTAIN",
           surplusKkal: user.profile.targetSurplusKkal,
         })
@@ -199,7 +196,12 @@ export async function AdminUserDetail({
                   : "—",
               ],
               ["Jenis kelamin", user.profile?.jenisKelamin === "P" ? "Perempuan" : user.profile ? "Laki-laki" : "—"],
-              ["Aktivitas", user.profile?.aktivitasLevel ?? "—"],
+              [
+                "Aktivitas",
+                user.profile
+                  ? AKTIVITAS_LABEL[normalizeAktivitasLevel(user.profile.aktivitasLevel)]
+                  : "—",
+              ],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3">
                 <dt className="text-slate-500">{k}</dt>
