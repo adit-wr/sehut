@@ -89,8 +89,63 @@ FORMAT WAJIB (rincian dulu, lalu total berupa rentang minimal-maksimal):
 const MODEL_JSON_CONFIG = {
   temperature: 0,
   responseMimeType: "application/json",
-  maxOutputTokens: 512,
+  maxOutputTokens: 2048,
 } as const;
+
+let cacheModel: { key: string; at: number; models: string[] } | null = null;
+
+/** Daftar model chat yang benar-benar tersedia untuk API key ini. */
+async function modelChatTersedia(apiKey: string): Promise<string[]> {
+  if (
+    cacheModel &&
+    cacheModel.key === apiKey &&
+    Date.now() - cacheModel.at < 10 * 60 * 1000
+  ) {
+    return cacheModel.models;
+  }
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      models?: { name?: string; supportedGenerationMethods?: string[] }[];
+    };
+    const models = (data.models ?? [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes("generateContent")
+      )
+      .map((m) => String(m.name ?? "").replace(/^models\//, ""))
+      .filter(
+        (n) =>
+          n &&
+          !/(embedding|image|tts|aqa|veo|imagen|audio|live|transcribe)/i.test(n)
+      );
+    cacheModel = { key: apiKey, at: Date.now(), models };
+    return models;
+  } catch {
+    return [];
+  }
+}
+
+function parseJsonAman(raw: string): Record<string, unknown> {
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    // Coba potong pada kurung kurawal terakhir (respons terpotong)
+    const akhir = raw.lastIndexOf("}");
+    if (akhir > 0) {
+      try {
+        return JSON.parse(raw.slice(0, akhir + 1)) as Record<string, unknown>;
+      } catch {
+        // jatuh ke error di bawah
+      }
+    }
+    throw new Error("Respons AI tidak lengkap. Coba lagi.");
+  }
+}
 
 async function mintaJson(
   systemPrompt: string,
@@ -104,16 +159,19 @@ async function mintaJson(
   const genAI = new GoogleGenerativeAI(apiKey);
 
   // Coba model free-tier lain bila model utama sedang sibuk/tidak tersedia.
-  const modelsToTry = Array.from(
-    new Set([
-      preferredModel,
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-3.1-flash-lite",
-      "gemini-flash-lite-latest",
-      "gemini-flash-latest",
-    ])
-  ).slice(0, 4);
+  // Daftar diambil dari API agar tidak memakai nama model yang sudah tidak ada.
+  const tersedia = await modelChatTersedia(apiKey);
+  const prioritas = [...tersedia].sort(
+    (a, b) => Number(b.includes("flash")) - Number(a.includes("flash"))
+  );
+  // Model dari env hanya dipakai bila memang tersedia untuk key ini
+  const kandidat =
+    tersedia.length > 0
+      ? tersedia.includes(preferredModel)
+        ? [preferredModel, ...prioritas]
+        : prioritas
+      : [preferredModel, "gemini-3.5-flash-lite"];
+  const modelsToTry = Array.from(new Set(kandidat)).slice(0, 4);
 
   let lastError: unknown = null;
 
@@ -141,7 +199,7 @@ async function mintaJson(
         .replace(/\s*```$/i, "")
         .trim();
 
-      return JSON.parse(cleaned) as Record<string, unknown>;
+      return parseJsonAman(cleaned);
     } catch (err) {
       const pesan = err instanceof Error ? err.message : String(err);
       if (/429|quota|RESOURCE_EXHAUSTED|rate limit/i.test(pesan)) {
