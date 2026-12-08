@@ -46,7 +46,6 @@ export function DailyLogClient({
 }) {
   const [tanggal, setTanggal] = useState(initialTanggal);
   const [log, setLog] = useState<LogData | null>(initialLog);
-  const [isGym, setIsGym] = useState(initialLog?.isGym ?? false);
   const [catatan, setCatatan] = useState(initialLog?.catatan ?? "");
   const [bbInput, setBbInput] = useState(
     initialLog?.weighIn ? String(initialLog.weighIn.bbKg) : ""
@@ -62,6 +61,9 @@ export function DailyLogClient({
   const [savingBb, setSavingBb] = useState(false);
   const [copying, setCopying] = useState(false);
   const [busyEntryId, setBusyEntryId] = useState<string | null>(null);
+  const [menyimpanAsupan, setMenyimpanAsupan] = useState(false);
+  const [menyimpanOlahraga, setMenyimpanOlahraga] = useState(false);
+  const [menyimpanTidur, setMenyimpanTidur] = useState(false);
   const [busySleepId, setBusySleepId] = useState<string | null>(null);
   const [busyActivityId, setBusyActivityId] = useState<string | null>(null);
   const [showSleepDialog, setShowSleepDialog] = useState(false);
@@ -77,7 +79,6 @@ export function DailyLogClient({
         if (!active) return;
         const l = data.log as LogData | null;
         setLog(l);
-        setIsGym(l?.isGym ?? false);
         setCatatan(l?.catatan ?? "");
         setBbInput(l?.weighIn ? String(l.weighIn.bbKg) : "");
       })
@@ -91,6 +92,11 @@ export function DailyLogClient({
       active = false;
     };
   }, [tanggal]);
+
+  async function muatUlangLog(t: string) {
+    const data = await fetch(`/api/logs?tanggal=${t}`).then((r) => r.json());
+    if (data?.log !== undefined) setLog(data.log);
+  }
 
   const entries = useMemo(() => log?.entries ?? [], [log]);
   const sleeps = useMemo(() => log?.sleeps ?? [], [log]);
@@ -143,7 +149,6 @@ export function DailyLogClient({
         catatan: l.catatan,
         weighIn: l.weighIn,
       }));
-      setIsGym(l.isGym);
       setNotice("Log tersimpan");
       setTimeout(() => setNotice(""), 2000);
       return true;
@@ -160,6 +165,8 @@ export function DailyLogClient({
     bangun: string;
     tipe: "MALAM" | "SIANG";
   }) {
+    setMenyimpanTidur(true);
+    try {
     const res = await fetch("/api/sleep", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -170,16 +177,18 @@ export function DailyLogClient({
 
     setShowSleepDialog(false);
     if (data.tanggal === tanggal) {
-      setLog((prev) =>
-        prev
-          ? {
-              ...prev,
-              sleeps: [...(prev.sleeps ?? []), data.sleep].sort((a, b) =>
-                a.mulai.localeCompare(b.mulai)
-              ),
-            }
-          : prev
-      );
+      if (log) {
+        setLog({
+          ...log,
+          sleeps: [...(log.sleeps ?? []), data.sleep].sort((a, b) =>
+            a.mulai.localeCompare(b.mulai)
+          ),
+        });
+      } else {
+        setLoading(true);
+        await muatUlangLog(tanggal);
+        setLoading(false);
+      }
       setNotice("Jadwal tidur tersimpan");
       setTimeout(() => setNotice(""), 2500);
     } else {
@@ -187,6 +196,9 @@ export function DailyLogClient({
         `Tidur dicatat pada tanggal bangun: ${formatTanggalIndo(data.tanggal)}`
       );
       setTanggal(data.tanggal);
+    }
+    } finally {
+      setMenyimpanTidur(false);
     }
   }
 
@@ -197,6 +209,8 @@ export function DailyLogClient({
     detail: string;
     kaloriTerbakar: number;
   }) {
+    setMenyimpanOlahraga(true);
+    try {
     const res = await fetch("/api/activities", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -210,14 +224,22 @@ export function DailyLogClient({
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Gagal menyimpan olahraga");
-    setLog((prev) =>
-      prev
-        ? { ...prev, activities: [...(prev.activities ?? []), data.activity] }
-        : prev
-    );
+    if (log) {
+      setLog({
+        ...log,
+        activities: [...(log.activities ?? []), data.activity],
+      });
+    } else {
+      setLoading(true);
+      await muatUlangLog(tanggal);
+      setLoading(false);
+    }
     setShowActivityDialog(false);
     setNotice("Olahraga tersimpan");
     setTimeout(() => setNotice(""), 2500);
+    } finally {
+      setMenyimpanOlahraga(false);
+    }
   }
 
   async function handleDeleteActivity(id: string) {
@@ -356,6 +378,8 @@ export function DailyLogClient({
 
   async function handleAddFood(payload: EntryPayload) {
     setError("");
+    setMenyimpanAsupan(true);
+    try {
     const res = await fetch("/api/logs/entries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -363,22 +387,17 @@ export function DailyLogClient({
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Gagal menambah asupan");
-    setLog((prev) =>
-      prev
-        ? { ...prev, entries: [...prev.entries, data.entry] }
-        : {
-            id: "",
-            tanggal,
-            isGym,
-            catatanWorkout: null,
-            catatan: catatan || null,
-            entries: [data.entry],
-            sleeps: [],
-            activities: [],
-            weighIn: null,
-          }
-    );
+    if (log) {
+      setLog({ ...log, entries: [...log.entries, data.entry] });
+    } else {
+      setLoading(true);
+      await muatUlangLog(tanggal);
+      setLoading(false);
+    }
     setShowPicker(false);
+    } finally {
+      setMenyimpanAsupan(false);
+    }
   }
 
   async function handleDeleteEntry(id: string) {
@@ -596,6 +615,7 @@ export function DailyLogClient({
         onEdit={setEditingEntry}
         onDelete={handleDeleteEntry}
         busyId={busyEntryId}
+        saving={menyimpanAsupan}
       />
 
       <SleepSection
@@ -606,6 +626,7 @@ export function DailyLogClient({
         onAdd={() => setShowSleepDialog(true)}
         onEdit={setEditingSleep}
         onDelete={handleDeleteSleep}
+        saving={menyimpanTidur}
       />
 
       <ActivitySection
@@ -615,6 +636,7 @@ export function DailyLogClient({
         onEdit={setEditingActivity}
         onDelete={handleDeleteActivity}
         busyId={busyActivityId}
+        saving={menyimpanOlahraga}
         loading={loading}
       />
 

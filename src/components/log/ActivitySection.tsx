@@ -15,6 +15,7 @@ export function ActivitySection({
   onDelete,
   busyId,
   loading,
+  saving,
 }: {
   tanggal: string;
   activities: ActivityEntry[];
@@ -23,6 +24,7 @@ export function ActivitySection({
   onDelete: (id: string) => void;
   busyId: string | null;
   loading: boolean;
+  saving: boolean;
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
@@ -33,9 +35,15 @@ export function ActivitySection({
         actions={
           <button
             onClick={onAdd}
-            className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+            disabled={saving}
+            className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold disabled:opacity-60"
           >
-            <Plus className="w-4 h-4" /> Tambah Olahraga
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            Tambah Olahraga
           </button>
         }
       />

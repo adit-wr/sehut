@@ -11,6 +11,7 @@ export function SleepSection({
   sleeps,
   loading,
   busyId,
+  saving,
   onAdd,
   onEdit,
   onDelete,
@@ -19,6 +20,7 @@ export function SleepSection({
   sleeps: SleepEntry[];
   loading: boolean;
   busyId: string | null;
+  saving: boolean;
   onAdd: () => void;
   onEdit: (sleep: SleepEntry) => void;
   onDelete: (id: string) => void;
@@ -34,9 +36,15 @@ export function SleepSection({
         actions={
           <button
             onClick={onAdd}
-            className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+            disabled={saving}
+            className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold disabled:opacity-60"
           >
-            <Plus className="w-4 h-4" /> Tambah Tidur
+            {saving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Plus className="w-4 h-4" />
+            )}
+            Tambah Tidur
           </button>
         }
       />

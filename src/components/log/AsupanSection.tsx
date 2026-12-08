@@ -21,6 +21,7 @@ export function AsupanSection({
   onEdit,
   onDelete,
   busyId,
+  saving,
 }: {
   tanggal: string;
   entries: Entry[];
@@ -32,6 +33,7 @@ export function AsupanSection({
   onEdit: (entry: Entry) => void;
   onDelete: (id: string) => void;
   busyId: string | null;
+  saving: boolean;
 }) {
   return (
     <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-5 sm:p-6">
@@ -55,9 +57,15 @@ export function AsupanSection({
             </button>
             <button
               onClick={onAdd}
-              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold"
+              disabled={saving}
+              className="flex items-center gap-1.5 text-sm px-3.5 py-2 rounded-none bg-emerald-600 text-white hover:bg-emerald-700 font-semibold disabled:opacity-60"
             >
-              <Plus className="w-4 h-4" /> Tambah Asupan
+              {saving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4" />
+              )}
+              Tambah Asupan
             </button>
           </>
         }
