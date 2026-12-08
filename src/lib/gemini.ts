@@ -102,8 +102,18 @@ async function mintaJson(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Satu model saja agar hasil konsisten antar pemanggilan
-  const modelsToTry = [preferredModel];
+
+  // Coba model free-tier lain bila model utama sedang sibuk/tidak tersedia.
+  const modelsToTry = Array.from(
+    new Set([
+      preferredModel,
+      "gemini-3.5-flash-lite",
+      "gemini-3.5-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-lite-latest",
+      "gemini-flash-latest",
+    ])
+  ).slice(0, 4);
 
   let lastError: unknown = null;
 
@@ -120,7 +130,7 @@ async function mintaJson(
           { text: userText },
         ]),
         new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("Timeout AI")), 20000)
+          setTimeout(() => reject(new Error("Timeout AI")), 12000)
         ),
       ]);
 
@@ -143,6 +153,12 @@ async function mintaJson(
     }
   }
 
+  const pesan = lastError instanceof Error ? lastError.message : "";
+  if (/503|404|not found|high demand|overloaded|unavailable/i.test(pesan)) {
+    throw new Error(
+      "Semua model AI sedang sibuk atau tidak tersedia. Coba lagi beberapa saat."
+    );
+  }
   throw new Error(
     lastError instanceof Error
       ? `Gagal estimasi dengan Gemini: ${lastError.message}`
