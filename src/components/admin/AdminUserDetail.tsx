@@ -48,9 +48,22 @@ export async function AdminUserDetail({
 
   if (!user) notFound();
 
-  await prisma.adminAuditLog.create({
-    data: { adminId: me?.id ?? "unknown", action: "VIEW_USER", targetId: user.id },
-  });
+  // Catat akses, tapi jangan spam saat halaman dimuat ulang otomatis
+  if (me) {
+    const terakhir = await prisma.adminAuditLog.findFirst({
+      where: { adminId: me.id, action: "VIEW_USER", targetId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+    // eslint-disable-next-line react-hooks/purity
+    const sekarang = Date.now();
+    const sudahBaruDicatat =
+      terakhir && sekarang - terakhir.createdAt.getTime() < 10 * 60 * 1000;
+    if (!sudahBaruDicatat) {
+      await prisma.adminAuditLog.create({
+        data: { adminId: me.id, action: "VIEW_USER", targetId: user.id },
+      });
+    }
+  }
 
   const bbTerbaru = user.weighIns[0]?.bbKg ?? user.profile?.bbAwalKg ?? null;
   const targetEfektif =

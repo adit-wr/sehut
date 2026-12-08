@@ -35,13 +35,13 @@ export async function catatLogin(userId: string): Promise<void> {
   }
 }
 
-// Throttle: maksimal 1 update lastSeenAt per 5 menit per user per instance
+// Throttle: maksimal 1 update lastSeenAt per menit per user per instance
 const sentuhTerakhir = new Map<string, number>();
 
 export function sentuhAktif(userId: string): void {
   const now = Date.now();
   const last = sentuhTerakhir.get(userId) ?? 0;
-  if (now - last < 5 * 60 * 1000) return;
+  if (now - last < 60 * 1000) return;
   sentuhTerakhir.set(userId, now);
   pastikanKolomLogin()
     .then(() =>

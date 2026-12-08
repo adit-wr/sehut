@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { isSuperAdminName, requireAdmin } from "@/lib/admin";
+import { AutoRefresh } from "@/components/AutoRefresh";
 
 export default async function AdminSectionLayout({
   children,
@@ -10,5 +11,10 @@ export default async function AdminSectionLayout({
   if (isSuperAdminName(admin.username)) {
     redirect("/superadmin");
   }
-  return children;
+  return (
+    <>
+      <AutoRefresh />
+      {children}
+    </>
+  );
 }
