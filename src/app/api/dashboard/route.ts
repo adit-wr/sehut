@@ -137,19 +137,29 @@ export async function GET(req: Request) {
       const sesiOlahraga =
         log.activities.length + (log.isGym && !adaAktivitasGym ? 1 : 0);
       const bbHari = log.weighIn?.bbKg ?? bbEfektif;
-      const kaloriTerbakar = log.activities.reduce((acc, a) => {
+      const aktivitas = log.activities.map((a) => {
         const { kaloriAi } = parseCatatanAktivitas(a.catatan);
-        return (
-          acc +
-          (kaloriAi ??
-            hitungKaloriTerbakar({
-              nama: a.nama,
-              intensitas: a.intensitas,
-              durasiMenit: a.durasiMenit,
-              bbKg: bbHari,
-            }))
-        );
-      }, 0);
+        return {
+          nama: a.nama,
+          durasiMenit: a.durasiMenit,
+          kaloriTerbakar: Math.round(
+            kaloriAi ??
+              hitungKaloriTerbakar({
+                nama: a.nama,
+                intensitas: a.intensitas,
+                durasiMenit: a.durasiMenit,
+                bbKg: bbHari,
+              })
+          ),
+        };
+      });
+      if (log.isGym && !adaAktivitasGym) {
+        aktivitas.push({ nama: "Gym", durasiMenit: 0, kaloriTerbakar: 0 });
+      }
+      const kaloriTerbakar = aktivitas.reduce(
+        (acc, a) => acc + a.kaloriTerbakar,
+        0
+      );
       const tidurMalamMenit = log.sleeps
         .filter((s) => s.tipe !== "SIANG")
         .reduce((acc, s) => acc + s.durasiMenit, 0);
@@ -172,6 +182,7 @@ export async function GET(req: Request) {
         olahragaMenit,
         sesiOlahraga,
         kaloriTerbakar: Math.round(kaloriTerbakar),
+        aktivitas,
         jumlahOlahraga: log.activities.length,
       };
     });
@@ -450,6 +461,8 @@ export async function GET(req: Request) {
         lemakMaxG: targetEfektif.lemakMaxG,
         bbAwalKg: profile.bbAwalKg,
         bbSaatIni: bbEfektif,
+        targetOlahragaMinggu: targetOlahraga.menit,
+        targetOlahragaSesi: targetOlahraga.sesi,
       },
       daily,
       weekly,

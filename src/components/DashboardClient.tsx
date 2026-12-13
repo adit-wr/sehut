@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { LoadingState } from "./LoadingState";
 import { MacroChart } from "./dashboard/MacroChart";
+import { ActivityChart } from "./dashboard/ActivityChart";
 import {
   addDays,
   formatTanggalIndo,
@@ -47,6 +48,7 @@ interface DailyPoint {
   olahragaMenit: number;
   sesiOlahraga: number;
   kaloriTerbakar: number;
+  aktivitas: { nama: string; durasiMenit: number; kaloriTerbakar: number }[];
   jumlahOlahraga: number;
   tidurMalamMenit: number;
   tidurSiangMenit: number;
@@ -103,6 +105,8 @@ interface DashboardData {
     targetKarboG: number;
     targetLemakG: number;
     bbAwalKg: number;
+    targetOlahragaMinggu?: number;
+    targetOlahragaSesi?: number;
     proteinMinG?: number;
     proteinMaxG?: number;
     karboMinG?: number;
@@ -221,6 +225,7 @@ export function DashboardClient({ name }: { name: string }) {
     olahragaMenit: 0,
     sesiOlahraga: 0,
     kaloriTerbakar: 0,
+    aktivitas: [],
     jumlahOlahraga: 0,
     tidurMalamMenit: 0,
     tidurSiangMenit: 0,
@@ -798,6 +803,15 @@ export function DashboardClient({ name }: { name: string }) {
           </>
         )}
       </div>
+
+      <ActivityChart
+        data={visibleChart}
+        targetHarian={Math.max(
+          1,
+          Math.round((data.profile.targetOlahragaMinggu ?? 180) / 7)
+        )}
+        targetMingguan={data.profile.targetOlahragaMinggu ?? 180}
+      />
 
       <div className="bg-white rounded-none border-2 border-slate-900 dark:border-slate-200 p-4 sm:p-5">
         <h2 className="text-sm font-bold uppercase tracking-[0.12em] text-slate-900 flex items-center gap-2 mb-4">
